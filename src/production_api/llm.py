@@ -19,7 +19,11 @@ def build_chat_model(model: str, settings: Settings) -> BaseChatModel:
     }
     if model.startswith("claude"):
         # No temperature: current Claude models reject non-default sampling values.
-        return ChatAnthropic(api_key=settings.anthropic_api_key, **common)
+        return ChatAnthropic(
+            api_key=settings.anthropic_api_key,
+            reasoning_effort=settings.llm_effort,
+            **common,
+        )
     if model.startswith("gpt"):
         return ChatOpenAI(api_key=settings.openai_api_key, temperature=0, **common)
     raise ValueError(f"Unsupported model: {model!r}")

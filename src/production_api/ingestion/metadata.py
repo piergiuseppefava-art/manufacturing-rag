@@ -3,14 +3,16 @@
 
 import re
 
-# Frequent function words; enough to tell Italian from English text.
+# Frequent function and question words; enough to tell Italian from English,
+# in documents and in short questions alike.
 _ITALIAN = frozenset(
     "il lo la gli le di del della delle dei che per con non una uno sono nel "
-    "nella alla alle dal è si come anche più".split()
+    "nella alla alle dal è si come anche più cosa quale quali qual dove quando "
+    "perché devo posso significa".split()
 )
 _ENGLISH = frozenset(
     "the of and to is for with that are this be on not from by as an it at "
-    "or which".split()
+    "or which what how does do where when why can should mean".split()
 )
 
 

@@ -51,3 +51,17 @@ def test_parse_levels(value, levels):
 def test_parse_levels_rejects_invalid(value):
     with pytest.raises(argparse.ArgumentTypeError):
         parse_levels(value)
+
+
+@pytest.mark.parametrize(
+    "question, language",
+    [
+        ("What does alarm E-4521 mean?", "en"),
+        ("How often should the guides be greased?", "en"),
+        ("Cosa significa l'allarme E-4521?", "it"),
+        ("Quale grasso devo usare?", "it"),
+        ("E-4521", None),
+    ],
+)
+def test_detects_language_of_short_questions(question, language):
+    assert detect_language(question, min_hits=1) == language

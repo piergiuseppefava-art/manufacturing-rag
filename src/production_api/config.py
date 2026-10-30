@@ -4,6 +4,7 @@
 
 import os
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,6 +21,9 @@ class Settings(BaseSettings):
     guard_model: str = "gpt-4o-mini"
     llm_timeout_seconds: float = 60
     llm_max_tokens: int = 16000
+    # Claude reasoning effort: "medium" is enough to answer from given passages
+    # and keeps latency and cost down (the model default is "high").
+    llm_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
     max_retries: int = 2
 
     # Database (Supabase Postgres with pgvector)

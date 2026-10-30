@@ -14,6 +14,7 @@ def test_claude_model_uses_anthropic_without_temperature():
     assert llm.temperature is None
     assert llm.default_request_timeout == get_settings().llm_timeout_seconds
     assert llm.max_tokens == get_settings().llm_max_tokens
+    assert llm.reasoning_effort == "medium"
 
 
 def test_gpt_model_uses_openai_with_zero_temperature():

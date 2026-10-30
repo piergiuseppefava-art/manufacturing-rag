@@ -1,0 +1,214 @@
+import pytest
+from langchain_core.messages import AIMessage
+from langchain_core.runnables import RunnableLambda
+
+from production_api.answering.generator import (
+    Answer,
+    AnswerGenerator,
+    Citation,
+    SYSTEM_PROMPT,
+    answer_chain,
+    source_label,
+)
+from production_api.retrieval.search import Passage
+
+TORQUES = Passage(
+    chunk_id=1, document_id=1, title="Manuale pressa 3", doc_code="SOP-012", revision="C",
+    source_id="/docs/SOP-012_rev C.pdf", source_url=None, section="5 Coppie di serraggio",
+    page_start=2, page_end=2, content="| M10 | 8.8 | 49 |", score=0.03,
+)
+ALARMS = Passage(
+    chunk_id=2, document_id=1, title="Manuale pressa 3", doc_code="SOP-012", revision="C",
+    source_id="/docs/SOP-012_rev C.pdf", source_url=None, section="6 Allarmi",
+    page_start=3, page_end=3, content="Allarme E-4521: pressione olio insufficiente.", score=0.02,
+)
+PASSAGES = [TORQUES, ALARMS]
+
+
+def output(answer=None, stop_reason="end_turn", model="claude-sonnet-5-5", parsing_error=None):
+    """What with_structured_output(..., include_raw=True) returns."""
+    raw = AIMessage(content="", response_metadata={"stop_reason": stop_reason, "model_name": model})
+    return {"raw": raw, "parsed": answer, "parsing_error": parsing_error}
+
+
+class FakeModel:
+    """Records the prompts it receives and returns a canned output (or raises)."""
+
+    def __init__(self, result):
+        self.result = result
+        self.prompts = []
+
+    def __call__(self, messages):
+        self.prompts.append(messages)
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
+
+
+def generator(primary, fallback=None):
+    fallback = fallback or FakeModel(RuntimeError("fallback not expected"))
+    return AnswerGenerator(answer_chain(RunnableLambda(primary), RunnableLambda(fallback)))
+
+
+def found(text, citations):
+    return output(Answer(found=True, answer=text, citations=citations))
+
+
+# === Answered ===
+
+
+@pytest.mark.anyio
+async def test_answer_with_citations():
+    model = FakeModel(found("Serrare la vite M10 a 49 Nm [1].", [1]))
+    result = await generator(model).answer("Coppia della vite M10?", PASSAGES)
+
+    assert result.status == "answered"
+    assert result.text == "Serrare la vite M10 a 49 Nm [1]."
+    assert result.citations == [Citation(1, TORQUES)]
+    assert result.model_used == "claude-sonnet-5-5"
+
+
+@pytest.mark.anyio
+async def test_prompt_contains_numbered_passages_and_question():
+    model = FakeModel(found("49 Nm [1].", [1]))
+    await generator(model).answer("Coppia della vite M10?", PASSAGES)
+
+    system, human = model.prompts[0]
+    assert system.content == SYSTEM_PROMPT
+    assert "[1] SOP-012 | rev. C | 5 Coppie di serraggio | p. 2\n| M10 | 8.8 | 49 |" in human.content
+    assert "[2] SOP-012 | rev. C | 6 Allarmi | p. 3" in human.content
+    assert human.content.endswith("Answer in Italian.\nQuestion: Coppia della vite M10?")
+
+
+@pytest.mark.parametrize(
+    "question, instruction",
+    [
+        ("What grease should be used on the guides?", "Answer in English."),
+        ("Quale grasso devo usare?", "Answer in Italian."),
+        ("E-4521", "Answer in the same language as the question."),
+    ],
+)
+@pytest.mark.anyio
+async def test_prompt_names_the_answer_language(question, instruction):
+    model = FakeModel(found("x [1]", [1]))
+    await generator(model).answer(question, PASSAGES)
+
+    assert instruction in model.prompts[0][1].content
+
+
+@pytest.mark.anyio
+async def test_numbers_from_the_question_and_source_label_are_allowed():
+    model = FakeModel(found("Per la vite M10 della pressa 3: 49 Nm (rev. C, p. 2) [1].", [1]))
+    result = await generator(model).answer("Coppia M10 sulla pressa 3?", PASSAGES)
+
+    assert result.status == "answered"
+
+
+@pytest.mark.anyio
+async def test_inline_citation_missing_from_list_is_still_returned():
+    model = FakeModel(found("49 Nm [1]; l'allarme E-4521 indica olio insufficiente [2].", [1]))
+    result = await generator(model).answer("Coppia M10 e allarme?", PASSAGES)
+
+    assert [c.number for c in result.citations] == [1, 2]
+
+
+# === Withheld answers ===
+
+
+@pytest.mark.anyio
+async def test_no_passages_means_not_found_without_calling_the_model():
+    model = FakeModel(found("inventato", [1]))
+    result = await generator(model).answer("Coppia della vite M10?", [])
+
+    assert result.status == "not_found"
+    assert result.text == "Non ho trovato questa informazione nei documenti a cui hai accesso."
+    assert model.prompts == []
+
+
+@pytest.mark.anyio
+async def test_model_says_not_found():
+    model = FakeModel(output(Answer(found=False, answer="I documenti non lo indicano.", citations=[])))
+    result = await generator(model).answer("Coppia della vite M30?", PASSAGES)
+
+    assert (result.status, result.text, result.citations) == ("not_found", "I documenti non lo indicano.", [])
+
+
+@pytest.mark.anyio
+async def test_invented_number_is_withheld():
+    # 52 appears in no cited passage: the answer must not reach the user.
+    model = FakeModel(found("Serrare la vite M10 a 52 Nm [1].", [1]))
+    result = await generator(model).answer("Coppia della vite M10?", PASSAGES)
+
+    assert result.status == "unverified"
+    assert "52" not in result.text
+    assert "['52']" in result.detail
+    assert [c.number for c in result.citations] == [1, 2]  # sources to check by hand
+
+
+@pytest.mark.anyio
+async def test_number_must_come_from_a_cited_passage():
+    model = FakeModel(found("Serrare la vite M10 a 49 Nm [2].", [2]))
+    result = await generator(model).answer("Coppia della vite M10?", PASSAGES)
+
+    assert result.status == "unverified"
+
+
+@pytest.mark.parametrize(
+    "text, citations, detail",
+    [("Olio insufficiente [3].", [3], "invalid citations [3]"),
+     ("Olio insufficiente.", [], "no citations")],
+)
+@pytest.mark.anyio
+async def test_bad_citations_are_withheld(text, citations, detail):
+    result = await generator(FakeModel(found(text, citations))).answer("Allarme?", PASSAGES)
+
+    assert (result.status, result.detail) == ("unverified", detail)
+
+
+# === Refusals and failures ===
+
+
+@pytest.mark.anyio
+async def test_refusal_falls_back_to_second_model():
+    primary = FakeModel(output(stop_reason="refusal"))
+    fallback = FakeModel(found("49 Nm [1].", [1]) | {"raw": AIMessage(
+        content="", response_metadata={"stop_reason": "stop", "model_name": "gpt-4o-mini"})})
+    result = await generator(primary, fallback).answer("Coppia M10?", PASSAGES)
+
+    assert (result.status, result.model_used) == ("answered", "gpt-4o-mini")
+
+
+@pytest.mark.anyio
+async def test_api_error_falls_back_to_second_model():
+    primary = FakeModel(RuntimeError("503 overloaded"))
+    result = await generator(primary, FakeModel(found("49 Nm [1].", [1]))).answer("Coppia M10?", PASSAGES)
+
+    assert result.status == "answered"
+
+
+@pytest.mark.anyio
+async def test_both_models_refuse():
+    refusal = output(stop_reason="refusal")
+    result = await generator(FakeModel(refusal), FakeModel(refusal)).answer("Domanda?", PASSAGES)
+
+    assert (result.status, result.text) == ("refused", "Non posso rispondere a questa domanda.")
+
+
+@pytest.mark.anyio
+async def test_malformed_output_from_both_models():
+    bad = output(parsing_error=ValueError("not json"))
+    result = await generator(FakeModel(bad), FakeModel(bad)).answer("Domanda?", PASSAGES)
+
+    assert result.status == "failed"
+
+
+@pytest.mark.anyio
+async def test_fixed_messages_follow_the_question_language():
+    result = await generator(FakeModel(found("x", [1]))).answer("What does alarm E-4521 mean?", [])
+
+    assert result.text == "I could not find this information in the documents you have access to."
+
+
+def test_source_label_page_range():
+    passage = Passage(**{**TORQUES.__dict__, "page_start": 2, "page_end": 4, "revision": None})
+    assert source_label(passage) == "SOP-012 | 5 Coppie di serraggio | p. 2-4"
