@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     supabase_url: str | None = None
     access_cache_seconds: float = 60  # how long a revoked level may still work
     metrics_token: SecretStr | None = None  # /metrics is disabled without it
+    # Audit log retention: agree on the period with the data protection officer.
+    audit_retention_days: int = 365
 
     # Embeddings: local model by default, so documents never leave the machine.
     # "text-embedding-*" names select OpenAI instead.

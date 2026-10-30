@@ -169,6 +169,7 @@ def api(monkeypatch):
         main, "build_authenticator",
         lambda settings, rag: Authenticator(verifier(), FakeLevels({"user-1": 1, "user-2": 2})),
     )
+    monkeypatch.setattr(main, "build_audit_log", lambda rag: None)
     monkeypatch.setattr(main, "cache", ResponseCache(ttl_seconds=60))
     main.app.dependency_overrides.clear()
     main.limiter.reset()

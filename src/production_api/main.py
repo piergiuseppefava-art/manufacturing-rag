@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import jwt
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from slowapi import Limiter
@@ -14,6 +14,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
 from production_api.answering.generator import Citation
+from production_api.audit import AuditEntry, AuditLog
 from production_api.auth import AccessLevels, Authenticator, TokenVerifier, User, supabase_url
 from production_api.cache import ResponseCache
 from production_api.config import Settings, configure_langsmith, get_settings
@@ -47,6 +48,7 @@ bearer = HTTPBearer(auto_error=False)
 
 rag: RagService | None = None
 authenticator: Authenticator | None = None
+audit: AuditLog | None = None
 
 # Only complete outcomes are cached; failures are retried on the next request.
 CACHEABLE = ("answered", "not_found")
@@ -70,12 +72,17 @@ def build_authenticator(settings: Settings, rag: RagService | None) -> Authentic
     )
 
 
+def build_audit_log(rag: RagService | None) -> AuditLog | None:
+    return AuditLog(rag.pool) if rag is not None else None
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global rag, authenticator
+    global rag, authenticator, audit
     # Loads the embedding model (seconds): off the event loop.
     rag = await asyncio.to_thread(build_rag_service, settings)
     authenticator = build_authenticator(settings, rag)
+    audit = build_audit_log(rag)
     logger.info("Application started")
     yield
     if rag is not None:
@@ -153,6 +160,16 @@ def require_metrics_token(
         raise HTTPException(status_code=401, detail="Invalid metrics token")
 
 
+def _record(entry: AuditEntry) -> None:
+    """Write to the audit log; a failure is logged, never shown to the user."""
+    if audit is None:
+        return
+    try:
+        audit.record(entry)
+    except Exception as exc:
+        logger.error(f"Audit log write failed [{entry.reference}]: {exc}")
+
+
 def _source(citation: Citation) -> Source:
     p = citation.passage
     return Source(
@@ -192,10 +209,20 @@ async def get_metrics():
 
 @app.post("/chat", response_model=ChatResponse)
 @limiter.limit(settings.rate_limit)
-async def chat(request: Request, body: ChatRequest, user: User = Depends(current_user)):
+async def chat(
+    request: Request,
+    body: ChatRequest,
+    background_tasks: BackgroundTasks,
+    user: User = Depends(current_user),
+):
     if rag is None:
         raise HTTPException(status_code=503, detail="Document search is not configured")
     start = time.perf_counter()
+    reference = uuid.uuid4().hex[:12]
+
+    def audit_entry(status: str, elapsed_ms: float, **fields) -> AuditEntry:
+        return AuditEntry(reference, user.id, user.level, body.message, status,
+                          latency_ms=elapsed_ms, **fields)
 
     # Per access level and index version: an answer built from documents one
     # level may read is never served to another, nor after documents change.
@@ -204,11 +231,18 @@ async def chat(request: Request, body: ChatRequest, user: User = Depends(current
     if cached is not None:
         elapsed_ms = (time.perf_counter() - start) * 1000
         metrics.record_request(elapsed_ms, 0, 0, cache_hit=True)
+        # Written after the response is sent: the audit never slows an answer.
+        background_tasks.add_task(_record, audit_entry(
+            cached["status"], elapsed_ms, answer=cached["response"],
+            sources=[s.model_dump() for s in cached["sources"]],
+            model_used=cached["model_used"], cached=True,
+        ))
         return ChatResponse(
             **cached,
             thread_id=body.thread_id,
             cached=True,
             processing_time_ms=round(elapsed_ms, 2),
+            reference=reference,
         )
 
     try:
@@ -225,10 +259,12 @@ async def chat(request: Request, body: ChatRequest, user: User = Depends(current
 
     if result.blocked:
         metrics.record_request(elapsed_ms, 0, 0, error=True)
-        # The reason stays in the log: telling the caller which rule fired
+        # The reason stays in the logs: telling the caller which rule fired
         # would show them how to rephrase around it.
-        reference = uuid.uuid4().hex[:12]
-        logger.warning(f"Request blocked [{reference}] user={user.id}: {'; '.join(result.notes)}")
+        reason = "; ".join(result.notes)
+        logger.warning(f"Request blocked [{reference}] user={user.id}: {reason}")
+        # Background tasks do not run on an error response: write it now.
+        await asyncio.to_thread(_record, audit_entry("blocked", elapsed_ms, detail=reason))
         raise HTTPException(
             status_code=400,
             detail=f"Request blocked by security checks (reference {reference})",
@@ -246,10 +282,16 @@ async def chat(request: Request, body: ChatRequest, user: User = Depends(current
     }
     if answer.status in CACHEABLE:
         cache.set(key, content)
+    background_tasks.add_task(_record, audit_entry(
+        answer.status, elapsed_ms, answer=answer.text,
+        sources=[s.model_dump() for s in content["sources"]],
+        model_used=answer.model_used, detail=answer.detail,
+    ))
     return ChatResponse(
         **content,
         thread_id=body.thread_id,
         processing_time_ms=round(elapsed_ms, 2),
+        reference=reference,
     )
 
 

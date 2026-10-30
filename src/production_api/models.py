@@ -47,6 +47,7 @@ class ChatResponse(BaseModel):
     thread_id: str
     model_used: str | None = None
     cached: bool = False
+    reference: str  # quote it when reporting a wrong answer: finds it in the audit log
     processing_time_ms: float
     timestamp: str = Field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat()

@@ -26,6 +26,7 @@ production-api-migrate = "production_api.db.migrate:main"
 production-api-ingest = "production_api.ingestion.pipeline:main"
 production-api-eval = "production_api.retrieval.evaluate:main"
 production-api-users = "production_api.users:main"
+production-api-audit = "production_api.audit:main"
 
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14.0"]

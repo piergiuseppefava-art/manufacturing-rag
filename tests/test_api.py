@@ -19,6 +19,17 @@ PASSAGE = Passage(
 ANSWERED = GeneratedAnswer("answered", "49 Nm [1].", [Citation(1, PASSAGE)], "claude-sonnet-5-5")
 
 
+class FakeAudit:
+    def __init__(self, error=None):
+        self.entries = []
+        self.error = error
+
+    def record(self, entry):
+        if self.error:
+            raise self.error
+        self.entries.append(entry)
+
+
 class FakeRag:
     def __init__(self, answer=ANSWERED, blocked=False, error=None):
         self.answer = answer
@@ -52,9 +63,15 @@ def rag():
 
 
 @pytest.fixture
-def client(monkeypatch, rag):
+def audit():
+    return FakeAudit()
+
+
+@pytest.fixture
+def client(monkeypatch, rag, audit):
     monkeypatch.setattr(main, "build_rag_service", lambda settings: rag)
     monkeypatch.setattr(main, "build_authenticator", lambda settings, rag: None)
+    monkeypatch.setattr(main, "build_audit_log", lambda rag: audit)
     monkeypatch.setattr(main, "cache", ResponseCache(ttl_seconds=60))
     monkeypatch.setattr(main, "metrics", MetricsCollector())
     main.app.dependency_overrides[main.current_user] = lambda: User("u1", None, 1)
@@ -178,6 +195,7 @@ def test_health(client):
 def test_without_database_chat_is_unavailable(monkeypatch):
     monkeypatch.setattr(main, "build_rag_service", lambda settings: None)
     monkeypatch.setattr(main, "build_authenticator", lambda settings, rag: None)
+    monkeypatch.setattr(main, "build_audit_log", lambda rag: None)
     main.app.dependency_overrides[main.current_user] = lambda: User("u1", None, 1)
     try:
         with TestClient(main.app) as c:
@@ -191,6 +209,7 @@ def test_service_is_closed_on_shutdown(monkeypatch):
     rag = FakeRag()
     monkeypatch.setattr(main, "build_rag_service", lambda settings: rag)
     monkeypatch.setattr(main, "build_authenticator", lambda settings, rag: None)
+    monkeypatch.setattr(main, "build_audit_log", lambda rag: None)
     with TestClient(main.app):
         assert not rag.closed
     assert rag.closed
@@ -217,3 +236,50 @@ def test_metrics_disabled_without_token_setting(client, monkeypatch):
 def test_metrics_require_the_token(client, monkeypatch, headers):
     monkeypatch.setattr(main.settings, "metrics_token", SecretStr("m-token"))
     assert client.get("/metrics", headers=headers).status_code == 401
+
+
+# === Audit log ===
+
+
+def test_answer_is_recorded_with_its_reference(client, audit):
+    body = ask(client).json()
+
+    [entry] = audit.entries
+    assert entry.reference == body["reference"]
+    assert (entry.user_id, entry.user_level, entry.question) == ("u1", 1, "Coppia della vite M10?")
+    assert (entry.status, entry.answer, entry.model_used, entry.cached) == (
+        "answered", "49 Nm [1].", "claude-sonnet-5-5", False)
+    assert entry.sources[0]["doc_code"] == "SOP-012"
+
+
+def test_cached_answer_is_recorded_too(client, audit):
+    ask(client)
+    second = ask(client).json()
+
+    assert [e.cached for e in audit.entries] == [False, True]
+    assert audit.entries[1].reference == second["reference"] != audit.entries[0].reference
+
+
+def test_blocked_question_is_recorded_with_the_reason(client, rag, audit):
+    rag.blocked = True
+    response = ask(client)
+
+    [entry] = audit.entries
+    assert entry.status == "blocked"
+    assert entry.detail == "Input blocked: pattern"  # the reason the caller does not see
+    assert entry.reference in response.json()["detail"]
+
+
+def test_withheld_answer_is_recorded_with_why(client, rag, audit):
+    rag.answer = GeneratedAnswer("unverified", "Non verificata.", [], "m", "numbers not in cited passages: ['52']")
+    ask(client)
+
+    assert audit.entries[0].detail == "numbers not in cited passages: ['52']"
+
+
+def test_audit_failure_does_not_break_the_answer(client, audit):
+    audit.error = RuntimeError("database down")
+    response = ask(client)
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "answered"
