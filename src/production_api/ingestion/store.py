@@ -122,7 +122,7 @@ def save_version(
                     (
                         document_id, index, chunk.content, chunk.section,
                         chunk.page_start, chunk.page_end, chunk.token_count,
-                        _vector_literal(embedding), embedding_model,
+                        vector_literal(embedding), embedding_model,
                     )
                     for index, (chunk, embedding) in enumerate(zip(chunks, embeddings))
                 ],
@@ -160,5 +160,5 @@ def archive_missing(
     return sorted(row[0] for row in rows)
 
 
-def _vector_literal(values: Sequence[float]) -> str:
+def vector_literal(values: Sequence[float]) -> str:
     return "[" + ",".join(repr(float(v)) for v in values) + "]"

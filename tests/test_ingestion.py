@@ -1,13 +1,11 @@
-import hashlib
 import re
 
 import pytest
-from docling_core.transforms.chunker.tokenizer.base import BaseTokenizer
 
 from production_api.config import get_settings
-from production_api.ingestion.embeddings import EMBEDDING_DIMENSIONS
 from production_api.ingestion.parsing import DocumentParser
 from production_api.ingestion.pipeline import Ingestor
+from tests.fakes import FakeEmbedder, WordTokenizer
 
 LUBRIFICAZIONE = """# Manutenzione pressa 3
 
@@ -16,44 +14,6 @@ LUBRIFICAZIONE = """# Manutenzione pressa 3
 Lubrificare le guide ogni 500 ore di funzionamento con grasso al litio.
 Non usare olio motore per la lubrificazione delle guide della pressa.
 """
-
-
-class WordTokenizer(BaseTokenizer):
-    """Counts words: no tokenizer download in tests."""
-
-    max_tokens: int = 30
-
-    def count_tokens(self, text):
-        return len(text.split())
-
-    def get_max_tokens(self):
-        return self.max_tokens
-
-    def get_tokenizer(self):
-        return None
-
-
-class FakeEmbedder:
-    """Deterministic one-hot vectors, chosen by a hash of the text."""
-
-    def __init__(self, model_name="fake-model", dimensions=EMBEDDING_DIMENSIONS, value=1.0):
-        self.model_name = model_name
-        self.dimensions = dimensions
-        self.value = value
-        self.calls = 0
-
-    def embed_documents(self, texts):
-        self.calls += 1
-        vectors = []
-        for text in texts:
-            axis = int(hashlib.sha256(text.encode()).hexdigest(), 16) % self.dimensions
-            vector = [0.0] * self.dimensions
-            vector[axis] = self.value
-            vectors.append(vector)
-        return vectors
-
-    def embed_query(self, text):
-        return self.embed_documents([text])[0]
 
 
 @pytest.fixture(scope="module")
@@ -103,13 +63,26 @@ def test_new_file_is_added_with_metadata_and_sections(conn, make_ingestor, docs)
     results = make_ingestor().ingest(docs, [1])
 
     assert statuses(results) == {"SOP-012_rev C.md": "added"}
-    assert documents(conn) == [("SOP-012_rev C", "active", [1], "SOP-012", "C", "it")]
+    assert documents(conn) == [("Manutenzione pressa 3", "active", [1], "SOP-012", "C", "it")]
     chunks = conn.execute("select section, embedding_model, content from chunks").fetchall()
     assert len(chunks) == 1
     section, model, content = chunks[0]
     assert section == "Manutenzione pressa 3 > 4 Lubrificazione"
     assert model == "fake-model"
     assert "500 ore" in content
+    # The chunk names its document, so near-identical manuals stay distinguishable.
+    assert content.startswith("SOP-012_rev C – Manutenzione pressa 3\n")
+
+
+def test_document_without_title_is_named_by_file(conn, make_ingestor, docs):
+    (docs / "SOP-012_rev C.md").write_text(
+        "Lubrificare le guide della pressa ogni 500 ore con il grasso indicato nella tabella.\n"
+    )
+    make_ingestor().ingest(docs, [1])
+
+    assert documents(conn)[0][0] == "SOP-012_rev C"
+    content = conn.execute("select content from chunks").fetchone()[0]
+    assert content.startswith("SOP-012_rev C\n")
 
 
 def test_unchanged_file_is_not_parsed_again(conn, make_ingestor, docs):
@@ -265,3 +238,39 @@ def test_table_rows_are_never_split(parser, tmp_path):
         found += re.findall(r"\| (M\d+) +\| +8\.8 +\| +(\d+) +\|", chunk.content)
     # ...but every row appears whole, with its own torque value, exactly once.
     assert found == [(bolt, str(torque)) for bolt, torque in rows]
+
+
+# === Document title ===
+
+
+def _doc(*items):
+    from docling_core.types.doc import DocItemLabel, DoclingDocument
+
+    document = DoclingDocument(name="x")
+    for kind, text in items:
+        if kind == "title":
+            document.add_title(text=text)
+        elif kind == "heading":
+            document.add_heading(text=text, level=1)
+        elif kind == "page_header":
+            document.add_text(label=DocItemLabel.PAGE_HEADER, text=text)
+        else:
+            document.add_text(label=DocItemLabel.TEXT, text=text)
+    return document
+
+
+@pytest.mark.parametrize(
+    "items, title",
+    [
+        ([("title", "Manuale pressa 3"), ("heading", "1 Scopo")], "Manuale pressa 3"),
+        ([("heading", "Manuale pressa 4"), ("heading", "4 Lubrificazione")], "Manuale pressa 4"),
+        ([("page_header", "SOP-012 Rev. C"), ("heading", "Manuale pressa 4"),
+          ("heading", "4 Lubrificazione")], "Manuale pressa 4"),
+        ([("heading", "1 Scopo"), ("text", "Questa procedura descrive...")], None),
+        ([("text", "Solo testo.")], None),
+    ],
+)
+def test_document_title(items, title):
+    from production_api.ingestion.parsing import _document_title
+
+    assert _document_title(_doc(*items)) == title

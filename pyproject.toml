@@ -23,6 +23,7 @@ dependencies = [
 production-api = "production_api.main:run"
 production-api-migrate = "production_api.db.migrate:main"
 production-api-ingest = "production_api.ingestion.pipeline:main"
+production-api-eval = "production_api.retrieval.evaluate:main"
 
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14.0"]

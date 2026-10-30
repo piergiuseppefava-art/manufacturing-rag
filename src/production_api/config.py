@@ -31,6 +31,11 @@ class Settings(BaseSettings):
     embedding_device: str | None = None  # None: pick cuda, mps or cpu
     embedding_batch_size: int = 16
 
+    # Retrieval
+    retrieval_candidates: int = 30  # per search method, and passed to the reranker
+    retrieval_top_k: int = 5  # passages given to the LLM
+    reranker_model: str | None = None  # e.g. "BAAI/bge-reranker-v2-m3"; None: off
+
     # Ingestion
     chunk_tokenizer: str = "BAAI/bge-m3"
     chunk_max_tokens: int = 512

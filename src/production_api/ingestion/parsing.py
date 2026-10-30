@@ -15,6 +15,7 @@ from docling_core.transforms.chunker.hybrid_chunker import HybridChunker
 from docling_core.transforms.chunker.tokenizer.base import BaseTokenizer
 from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
 from docling_core.transforms.serializer.markdown import MarkdownTableSerializer
+from docling_core.types.doc import DocItemLabel, DoclingDocument
 
 from production_api.config import Settings
 
@@ -68,11 +69,16 @@ class DocumentParser:
 
     def parse(self, path: Path) -> ParsedDocument:
         document = self._converter.convert(path).document
+        title = _document_title(document)
+        # Every chunk names its document. Without this, the same section of two
+        # near-identical manuals (press 3 and press 4) cannot be told apart.
+        header = f"{path.stem} – {title}" if title else path.stem
         chunks = []
         for raw in self._chunker.chunk(document):
-            content = self._chunker.contextualize(raw)
-            if not content.strip():
+            body = self._chunker.contextualize(raw)
+            if not body.strip():
                 continue
+            content = f"{header}\n{body}"
             pages = sorted(
                 prov.page_no for item in raw.meta.doc_items for prov in item.prov
             )
@@ -85,4 +91,25 @@ class DocumentParser:
                     token_count=self._tokenizer.count_tokens(content),
                 )
             )
-        return ParsedDocument(title=path.stem, chunks=chunks)
+        return ParsedDocument(title=title or path.stem, chunks=chunks)
+
+
+def _document_title(document: DoclingDocument) -> str | None:
+    """A TITLE item, else a leading heading directly followed by another one.
+
+    PDF cover titles are often labelled as ordinary headings; one with no text
+    of its own before the next heading is the document's title, while "1 Scope"
+    followed by a paragraph is not.
+    """
+    body = [
+        item for item in document.texts
+        if item.label not in (DocItemLabel.PAGE_HEADER, DocItemLabel.PAGE_FOOTER)
+        and item.text.strip()
+    ]
+    for item in body:
+        if item.label == DocItemLabel.TITLE:
+            return item.text.strip()
+    headings = (DocItemLabel.SECTION_HEADER, DocItemLabel.TITLE)
+    if len(body) >= 2 and body[0].label in headings and body[1].label in headings:
+        return body[0].text.strip()
+    return None

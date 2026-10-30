@@ -1,0 +1,144 @@
+# Hybrid Search
+# Vector search (meaning, across languages) and keyword search (exact codes
+# such as E-4521 or 4500123456) run in one query and are merged with
+# Reciprocal Rank Fusion. Access level, document status and embedding model
+# are filtered inside each search, never after.
+
+from dataclasses import dataclass, replace
+
+import psycopg
+
+from production_api.ingestion.embeddings import Embedder
+from production_api.ingestion.store import vector_literal
+from production_api.retrieval.reranker import Reranker
+
+# Standard RRF constant: dampens the advantage of the very first ranks.
+RRF_K = 60
+
+# Words too common to help keyword search; vector search still sees them.
+STOPWORDS = sorted(
+    set(
+        "il lo la i gli le un una uno di da del della dei delle degli al alla ai "
+        "alle dal dalla nel nella nei sul sulla per con su tra fra che chi cosa "
+        "come dove quando quale quali qual quanto quanti è e o non si ci mi ti "
+        "devo deve posso può sono ho ha questo questa quello quella "
+        "the a an of to in on at by for with from and or not is are be do does "
+        "what which who how where when should can could i my it this that".split()
+    )
+)
+
+_SEARCH_SQL = """
+with
+query_terms as (
+    select string_agg(quote_literal(lexeme), ' | ')::tsquery as q
+    from unnest(to_tsvector('simple', %(query)s))
+    where not (lexeme = any(%(stopwords)s))
+),
+vector_hits as (
+    select id, row_number() over (order by distance) as rank
+    from (
+        select c.id, c.embedding <=> %(vector)s::vector as distance
+        from chunks c
+        join documents d on d.id = c.document_id
+        where d.status = 'active'
+          and can_read(d.allowed_levels, %(user_level)s::smallint)
+          and c.embedding_model = %(model)s
+        order by distance
+        limit %(candidates)s
+    ) nearest
+),
+keyword_hits as (
+    select c.id, row_number() over (order by ts_rank_cd(c.fts, t.q) desc, c.id) as rank
+    from chunks c
+    join documents d on d.id = c.document_id
+    cross join query_terms t
+    where c.fts @@ t.q
+      and d.status = 'active'
+      and can_read(d.allowed_levels, %(user_level)s::smallint)
+      and c.embedding_model = %(model)s
+    order by ts_rank_cd(c.fts, t.q) desc, c.id
+    limit %(candidates)s
+),
+fused as (
+    select id,
+           sum(1.0 / (%(rrf_k)s + rank)) as score,
+           min(rank) filter (where method = 'keyword') as keyword_rank
+    from (select id, rank, 'vector' as method from vector_hits
+          union all
+          select id, rank, 'keyword' from keyword_hits) hits
+    group by id
+)
+select c.id, d.id, d.title, d.doc_code, d.revision, d.source_id, d.source_url,
+       c.section, c.page_start, c.page_end, c.content, f.score::float
+from fused f
+join chunks c on c.id = f.id
+join documents d on d.id = c.document_id
+-- On equal scores, the exact word/code match wins (e.g. alarm E-4621 over E-4521).
+order by f.score desc, f.keyword_rank nulls last, c.id
+limit %(candidates)s
+"""
+
+
+@dataclass(frozen=True)
+class Passage:
+    chunk_id: int
+    document_id: int
+    title: str
+    doc_code: str | None
+    revision: str | None
+    source_id: str
+    source_url: str | None
+    section: str | None
+    page_start: int | None
+    page_end: int | None
+    content: str
+    score: float  # fusion score, or reranker score when a reranker ran
+
+
+class Retriever:
+    def __init__(
+        self,
+        conn: psycopg.Connection,
+        embedder: Embedder,
+        reranker: Reranker | None = None,
+        candidates: int = 30,
+        top_k: int = 5,
+    ):
+        self.conn = conn
+        self.embedder = embedder
+        self.reranker = reranker
+        self.candidates = candidates
+        self.top_k = top_k
+        # pgvector 0.8+ keeps scanning the index until enough rows pass the
+        # access filters; older versions may return fewer than `candidates`.
+        version = conn.execute(
+            "select extversion from pg_extension where extname = 'vector'"
+        ).fetchone()[0]
+        self._iterative_scan = tuple(int(p) for p in version.split(".")[:2]) >= (0, 8)
+
+    def search(self, query: str, user_level: int | None) -> list[Passage]:
+        """Best passages for `query` that a user of `user_level` may read."""
+        if user_level is None:
+            return []
+        params = {
+            "query": query,
+            "stopwords": STOPWORDS,
+            "vector": vector_literal(self.embedder.embed_query(query)),
+            "user_level": user_level,
+            "model": self.embedder.model_name,
+            "candidates": self.candidates,
+            "rrf_k": RRF_K,
+        }
+        with self.conn.transaction():
+            if self._iterative_scan:
+                self.conn.execute("set local hnsw.iterative_scan = relaxed_order")
+            rows = self.conn.execute(_SEARCH_SQL, params).fetchall()
+        passages = [Passage(*row) for row in rows]
+
+        if self.reranker is not None and passages:
+            scores = self.reranker.score(query, [p.content for p in passages])
+            passages = [
+                replace(p, score=s)
+                for p, s in sorted(zip(passages, scores), key=lambda ps: -ps[1])
+            ]
+        return passages[: self.top_k]
