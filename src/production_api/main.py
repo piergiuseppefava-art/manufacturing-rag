@@ -1,16 +1,20 @@
 import asyncio
+import hmac
 import time
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+import jwt
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
 from production_api.answering.generator import Citation
+from production_api.auth import AccessLevels, Authenticator, TokenVerifier, User, supabase_url
 from production_api.cache import ResponseCache
 from production_api.config import Settings, configure_langsmith, get_settings
 from production_api.models import (
@@ -31,9 +35,18 @@ configure_langsmith(settings)
 logger = setup_logging()
 metrics = MetricsCollector()
 cache = ResponseCache(ttl_seconds=settings.cache_ttl_seconds)
-limiter = Limiter(key_func=get_remote_address)
+
+
+def _rate_limit_key(request: Request) -> str:
+    # Per user: behind the company network everyone shares one IP address.
+    return getattr(request.state, "user_id", None) or get_remote_address(request)
+
+
+limiter = Limiter(key_func=_rate_limit_key)
+bearer = HTTPBearer(auto_error=False)
 
 rag: RagService | None = None
+authenticator: Authenticator | None = None
 
 # Only complete outcomes are cached; failures are retried on the next request.
 CACHEABLE = ("answered", "not_found")
@@ -46,11 +59,23 @@ def build_rag_service(settings: Settings) -> RagService | None:
     return RagService.from_settings(settings)
 
 
+def build_authenticator(settings: Settings, rag: RagService | None) -> Authenticator | None:
+    """None without a Supabase project: only development requests get through."""
+    url = supabase_url(settings)
+    if rag is None or url is None:
+        return None
+    return Authenticator(
+        TokenVerifier(f"{url}/auth/v1"),
+        AccessLevels(rag.pool, settings.access_cache_seconds),
+    )
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global rag
+    global rag, authenticator
     # Loads the embedding model (seconds): off the event loop.
     rag = await asyncio.to_thread(build_rag_service, settings)
+    authenticator = build_authenticator(settings, rag)
     logger.info("Application started")
     yield
     if rag is not None:
@@ -80,18 +105,52 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content=body.model_dump())
 
 
-def get_user_level() -> int:
-    """Access level of the caller.
+async def current_user(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+) -> User:
+    """The caller, from their Supabase login token.
 
-    Placeholder until authentication exists: a fixed level in development,
-    and every request refused in production, so the app can never run there
-    with an access control that trusts nobody's identity.
+    Without a token, only APP_ENV=development with DEV_USER_LEVEL set lets a
+    request through, to try the API before the web app exists.
     """
-    if settings.is_production:
-        raise HTTPException(status_code=503, detail="Authentication is not configured")
-    if settings.dev_user_level is None:
-        raise HTTPException(status_code=503, detail="DEV_USER_LEVEL is not set")
-    return settings.dev_user_level
+    if credentials is None:
+        if settings.is_development and settings.dev_user_level is not None:
+            user = User("development", None, settings.dev_user_level)
+        else:
+            raise HTTPException(
+                status_code=401,
+                detail="Authentication required",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+    else:
+        if authenticator is None:
+            raise HTTPException(status_code=503, detail="Authentication is not configured")
+        try:
+            user = await asyncio.to_thread(authenticator.authenticate, credentials.credentials)
+        except jwt.PyJWKClientConnectionError as exc:
+            logger.error(f"Cannot fetch login signing keys: {exc}")
+            raise HTTPException(status_code=503, detail="Authentication unavailable, retry shortly")
+        except jwt.PyJWTError:
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid or expired token",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        if user is None:
+            raise HTTPException(status_code=403, detail="No access level assigned")
+    request.state.user_id = user.id
+    return user
+
+
+def require_metrics_token(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+) -> None:
+    if settings.metrics_token is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    expected = settings.metrics_token.get_secret_value()
+    if credentials is None or not hmac.compare_digest(credentials.credentials, expected):
+        raise HTTPException(status_code=401, detail="Invalid metrics token")
 
 
 def _source(citation: Citation) -> Source:
@@ -126,21 +185,21 @@ async def health():
     )
 
 
-@app.get("/metrics", response_model=MetricsResponse)
+@app.get("/metrics", response_model=MetricsResponse, dependencies=[Depends(require_metrics_token)])
 async def get_metrics():
     return MetricsResponse(**metrics.get_summary())
 
 
 @app.post("/chat", response_model=ChatResponse)
 @limiter.limit(settings.rate_limit)
-async def chat(request: Request, body: ChatRequest, user_level: int = Depends(get_user_level)):
+async def chat(request: Request, body: ChatRequest, user: User = Depends(current_user)):
     if rag is None:
         raise HTTPException(status_code=503, detail="Document search is not configured")
     start = time.perf_counter()
 
     # Per access level and index version: an answer built from documents one
     # level may read is never served to another, nor after documents change.
-    key = f"{user_level}|{await rag.index_version()}|{body.message}"
+    key = f"{user.level}|{await rag.index_version()}|{body.message}"
     cached = cache.get(key)
     if cached is not None:
         elapsed_ms = (time.perf_counter() - start) * 1000
@@ -153,7 +212,7 @@ async def chat(request: Request, body: ChatRequest, user_level: int = Depends(ge
         )
 
     try:
-        result = await rag.ask(body.message, user_level)
+        result = await rag.ask(body.message, user.level)
     except GuardUnavailable as exc:
         metrics.record_request((time.perf_counter() - start) * 1000, 0, 0, error=True)
         logger.error(f"Security check unavailable: {exc}")

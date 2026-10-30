@@ -1,8 +1,10 @@
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 
 from production_api import main
 from production_api.answering.generator import Citation, GeneratedAnswer
+from production_api.auth import User
 from production_api.cache import ResponseCache
 from production_api.monitoring import MetricsCollector
 from production_api.rag import RagResult
@@ -52,9 +54,10 @@ def rag():
 @pytest.fixture
 def client(monkeypatch, rag):
     monkeypatch.setattr(main, "build_rag_service", lambda settings: rag)
+    monkeypatch.setattr(main, "build_authenticator", lambda settings, rag: None)
     monkeypatch.setattr(main, "cache", ResponseCache(ttl_seconds=60))
     monkeypatch.setattr(main, "metrics", MetricsCollector())
-    main.app.dependency_overrides[main.get_user_level] = lambda: 1
+    main.app.dependency_overrides[main.current_user] = lambda: User("u1", None, 1)
     main.limiter.reset()
     # raise_server_exceptions=False so the app's 500 handler is exercised.
     with TestClient(main.app, raise_server_exceptions=False) as c:
@@ -134,7 +137,7 @@ def test_repeated_question_is_served_from_cache(client, rag):
 
 def test_cache_is_separate_per_access_level(client, rag):
     ask(client)
-    main.app.dependency_overrides[main.get_user_level] = lambda: 2
+    main.app.dependency_overrides[main.current_user] = lambda: User("u2", None, 2)
     second = ask(client).json()
 
     assert second["cached"] is False
@@ -158,36 +161,6 @@ def test_incomplete_outcomes_are_not_cached(client, rag, status):
     assert len(rag.calls) == 2
 
 
-# === User level placeholder ===
-
-
-def test_production_refuses_until_authentication_exists(client, rag, monkeypatch):
-    main.app.dependency_overrides.clear()
-    monkeypatch.setattr(main.settings, "app_env", "production")
-    monkeypatch.setattr(main.settings, "dev_user_level", 3)
-    response = ask(client)
-
-    assert response.status_code == 503
-    assert response.json()["detail"] == "Authentication is not configured"
-    assert rag.calls == []
-
-
-def test_development_uses_dev_user_level(client, rag, monkeypatch):
-    main.app.dependency_overrides.clear()
-    monkeypatch.setattr(main.settings, "dev_user_level", 2)
-    ask(client)
-
-    assert rag.calls[0][1] == 2
-
-
-def test_missing_dev_user_level_refuses(client, rag, monkeypatch):
-    main.app.dependency_overrides.clear()
-    monkeypatch.setattr(main.settings, "dev_user_level", None)
-
-    assert ask(client).status_code == 503
-    assert rag.calls == []
-
-
 # === Service availability ===
 
 
@@ -200,7 +173,8 @@ def test_health(client):
 
 def test_without_database_chat_is_unavailable(monkeypatch):
     monkeypatch.setattr(main, "build_rag_service", lambda settings: None)
-    main.app.dependency_overrides[main.get_user_level] = lambda: 1
+    monkeypatch.setattr(main, "build_authenticator", lambda settings, rag: None)
+    main.app.dependency_overrides[main.current_user] = lambda: User("u1", None, 1)
     try:
         with TestClient(main.app) as c:
             assert c.get("/health").json()["status"] == "degraded"
@@ -212,6 +186,7 @@ def test_without_database_chat_is_unavailable(monkeypatch):
 def test_service_is_closed_on_shutdown(monkeypatch):
     rag = FakeRag()
     monkeypatch.setattr(main, "build_rag_service", lambda settings: rag)
+    monkeypatch.setattr(main, "build_authenticator", lambda settings, rag: None)
     with TestClient(main.app):
         assert not rag.closed
     assert rag.closed
@@ -222,6 +197,19 @@ def test_rate_limit_returns_429(client):
     assert statuses == [200] * 5 + [429]
 
 
-def test_metrics_count_requests(client):
+def test_metrics_count_requests(client, monkeypatch):
+    monkeypatch.setattr(main.settings, "metrics_token", SecretStr("m-token"))
     ask(client)
-    assert client.get("/metrics").json()["total_requests"] == 1
+    response = client.get("/metrics", headers={"Authorization": "Bearer m-token"})
+    assert response.json()["total_requests"] == 1
+
+
+def test_metrics_disabled_without_token_setting(client, monkeypatch):
+    monkeypatch.setattr(main.settings, "metrics_token", None)
+    assert client.get("/metrics").status_code == 404
+
+
+@pytest.mark.parametrize("headers", [{}, {"Authorization": "Bearer wrong"}])
+def test_metrics_require_the_token(client, monkeypatch, headers):
+    monkeypatch.setattr(main.settings, "metrics_token", SecretStr("m-token"))
+    assert client.get("/metrics", headers=headers).status_code == 401

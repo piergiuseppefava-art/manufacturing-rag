@@ -44,6 +44,7 @@ def test_migrations_are_applied_once(db_uri):
         "0001_rag_schema.sql",
         "0002_doc_code_unique_null_language.sql",
         "0003_change_tracking.sql",
+        "0004_user_access.sql",
     ]
     assert apply_migrations(db_uri) == []
 

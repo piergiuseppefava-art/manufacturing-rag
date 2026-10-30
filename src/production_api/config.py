@@ -29,6 +29,11 @@ class Settings(BaseSettings):
 
     # Database (Supabase Postgres with pgvector)
     supabase_db_url: SecretStr | None = None
+    # Project URL, e.g. https://<ref>.supabase.co. Derived from
+    # SUPABASE_DB_URL when unset; used to verify login tokens.
+    supabase_url: str | None = None
+    access_cache_seconds: float = 60  # how long a revoked level may still work
+    metrics_token: SecretStr | None = None  # /metrics is disabled without it
 
     # Embeddings: local model by default, so documents never leave the machine.
     # "text-embedding-*" names select OpenAI instead.
@@ -56,9 +61,11 @@ class Settings(BaseSettings):
     langsmith_project: str = "production-api"
 
     # Application
-    app_env: str = "development"
-    # Access level used for every request until authentication exists.
-    # Ignored in production, where requests are refused instead.
+    # Production unless stated: a server where APP_ENV was forgotten must not
+    # accept development shortcuts.
+    app_env: str = "production"
+    # Development only (APP_ENV=development): level for requests without a
+    # login token, to try the API without the web app.
     dev_user_level: int | None = Field(default=None, ge=1, le=3)
     host: str = "127.0.0.1"
     port: int = 8000
@@ -69,6 +76,10 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
+
+    @property
+    def is_development(self) -> bool:
+        return self.app_env == "development"
 
 
 @lru_cache
