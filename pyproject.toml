@@ -1,0 +1,39 @@
+[project]
+name = "production-api"
+version = "0.1.0"
+description = "RAG API over company documents for manufacturing"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "docling>=2.145.0",
+    "fastapi>=0.162.0",
+    "langchain-anthropic>=1.7.7",
+    "langchain-openai>=1.7.3",
+    "langgraph>=1.2.18",
+    "langsmith>=0.14.15",
+    "pgvector>=0.4",
+    "psycopg[binary,pool]>=3.2",
+    "pydantic-settings>=2.16.2",
+    "sentence-transformers>=6.2.0",
+    "slowapi>=0.1.10",
+    "uvicorn>=0.54.0",
+]
+
+[project.scripts]
+production-api = "production_api.main:run"
+production-api-migrate = "production_api.db.migrate:main"
+production-api-ingest = "production_api.ingestion.pipeline:main"
+
+[build-system]
+requires = ["uv_build>=0.13.0,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pgserver>=0.1.4",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

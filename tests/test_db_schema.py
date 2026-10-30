@@ -1,0 +1,183 @@
+import psycopg
+import pytest
+
+from production_api.db.migrate import apply_migrations
+
+DIMENSIONS = 1024
+
+
+def unit_vector(axis: int) -> str:
+    return "[" + ",".join("1" if i == axis else "0" for i in range(DIMENSIONS)) + "]"
+
+
+def insert_document(conn, **overrides) -> int:
+    values = {
+        "source": "filesystem",
+        "source_id": "manuali/pressa-3.pdf",
+        "title": "Manuale pressa 3",
+        "allowed_levels": [1],
+        "content_hash": "hash-1",
+        "doc_code": None,
+        "language": "it",
+    } | overrides
+    columns = ", ".join(values)
+    placeholders = ", ".join(f"%({k})s" for k in values)
+    return conn.execute(
+        f"insert into documents ({columns}) values ({placeholders}) returning id",
+        values,
+    ).fetchone()[0]
+
+
+def insert_chunk(conn, document_id, content, index=0, embedding=None):
+    conn.execute(
+        "insert into chunks (document_id, chunk_index, content, embedding, embedding_model)"
+        " values (%s, %s, %s, %s::vector, 'test-model')",
+        (document_id, index, content, embedding or unit_vector(0)),
+    )
+
+
+# === Migrations ===
+
+
+def test_migrations_are_applied_once(db_uri):
+    assert apply_migrations(db_uri) == [
+        "0001_rag_schema.sql",
+        "0002_doc_code_unique_null_language.sql",
+    ]
+    assert apply_migrations(db_uri) == []
+
+
+def test_rls_is_enabled_on_all_tables(conn):
+    rows = conn.execute(
+        "select relname, relrowsecurity from pg_class"
+        " where relnamespace = 'rag'::regnamespace and relname in ('documents', 'chunks')"
+        " order by relname"
+    ).fetchall()
+    assert rows == [("chunks", True), ("documents", True)]
+
+
+# === Revisions ===
+
+
+def test_only_one_active_version_per_file(conn):
+    insert_document(conn, content_hash="rev-b")
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        insert_document(conn, content_hash="rev-c")
+
+
+def test_new_version_allowed_once_old_one_is_superseded(conn):
+    old = insert_document(conn, content_hash="rev-b")
+    conn.execute(
+        "update documents set status = 'superseded', superseded_at = now() where id = %s",
+        (old,),
+    )
+    insert_document(conn, content_hash="rev-c")
+
+
+def test_same_document_code_active_once_per_language(conn):
+    insert_document(conn, source_id="sop-012-it.pdf", doc_code="SOP-012", language="it")
+    insert_document(conn, source_id="sop-012-en.pdf", doc_code="SOP-012", language="en")
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        insert_document(
+            conn, source_id="copia/sop-012-it.pdf", doc_code="SOP-012", language="it"
+        )
+
+
+def test_same_document_code_conflicts_when_language_is_unknown(conn):
+    insert_document(conn, source_id="a.pdf", doc_code="SOP-012", language=None)
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        insert_document(conn, source_id="b.pdf", doc_code="SOP-012", language=None)
+
+
+def test_same_file_content_is_not_ingested_twice(conn):
+    old = insert_document(conn, content_hash="same")
+    conn.execute("update documents set status = 'superseded' where id = %s", (old,))
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        insert_document(conn, content_hash="same")
+
+
+# === Access levels ===
+
+
+@pytest.mark.parametrize("levels", [[0], [3], [1, 4], [None]])
+def test_allowed_levels_only_accepts_1_and_2(conn, levels):
+    with pytest.raises(psycopg.errors.CheckViolation):
+        insert_document(conn, allowed_levels=levels)
+
+
+def test_unclassified_document_is_readable_only_by_level_3(conn):
+    doc = conn.execute(
+        "insert into documents (source, source_id, title, content_hash)"
+        " values ('filesystem', 'x.pdf', 'x', 'h') returning allowed_levels"
+    ).fetchone()
+    assert doc == ([],)
+
+
+@pytest.mark.parametrize(
+    "allowed_levels, readable_by",
+    [
+        ([1], {1, 3}),
+        ([2], {2, 3}),
+        ([1, 2], {1, 2, 3}),
+        ([], {3}),
+    ],
+)
+def test_can_read(conn, allowed_levels, readable_by):
+    for user_level in (1, 2, 3, 4, None):
+        allowed = conn.execute(
+            "select coalesce(can_read(%s::smallint[], %s::smallint), false)",
+            (allowed_levels, user_level),
+        ).fetchone()[0]
+        assert allowed == (user_level in readable_by), user_level
+
+
+# === Chunks ===
+
+
+def test_deleting_a_document_deletes_its_chunks(conn):
+    doc = insert_document(conn)
+    insert_chunk(conn, doc, "Lubrificare ogni 500 ore.")
+    conn.execute("delete from documents where id = %s", (doc,))
+    assert conn.execute("select count(*) from chunks").fetchone() == (0,)
+
+
+def test_embedding_dimension_is_enforced(conn):
+    doc = insert_document(conn)
+    with pytest.raises(psycopg.errors.DataException):
+        insert_chunk(conn, doc, "x", embedding="[1,2,3]")
+
+
+def test_vector_search_returns_nearest_chunk(conn):
+    doc = insert_document(conn)
+    insert_chunk(conn, doc, "cambio stampo", index=0, embedding=unit_vector(0))
+    insert_chunk(conn, doc, "lubrificazione", index=1, embedding=unit_vector(1))
+    row = conn.execute(
+        "select content from chunks order by embedding <=> %s::vector limit 1",
+        (unit_vector(1),),
+    ).fetchone()
+    assert row == ("lubrificazione",)
+
+
+@pytest.mark.parametrize(
+    "query, expected",
+    [
+        ("E-4521", "Allarme E-4521: pressione olio insufficiente."),
+        ("4500123456", "Ricambio articolo 4500123456, guarnizione."),
+        ("pressure", "Alarm E-4522: low oil pressure."),
+    ],
+)
+def test_keyword_search_matches_codes_exactly(conn, query, expected):
+    doc = insert_document(conn)
+    texts = [
+        "Allarme E-4521: pressione olio insufficiente.",
+        "Alarm E-4522: low oil pressure.",
+        "Ricambio articolo 4500123456, guarnizione.",
+        "Ricambio articolo 4500123457, filtro.",
+    ]
+    for i, text in enumerate(texts):
+        insert_chunk(conn, doc, text, index=i)
+    rows = conn.execute(
+        "select content from chunks where fts @@ websearch_to_tsquery('simple', %s)",
+        (query,),
+    ).fetchall()
+    assert rows == [(expected,)]

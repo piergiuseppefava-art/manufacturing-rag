@@ -1,0 +1,75 @@
+# Centralized Configuration
+# Uses pydantic-settings for validated environment variables.
+# This is the only place that reads .env.
+
+import os
+from functools import lru_cache
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    # LLM Configuration
+    anthropic_api_key: SecretStr
+    openai_api_key: SecretStr
+    primary_model: str = "claude-sonnet-5-5"
+    fallback_model: str = "gpt-4o-mini"
+    guard_model: str = "gpt-4o-mini"
+    llm_timeout_seconds: float = 60
+    llm_max_tokens: int = 16000
+    max_retries: int = 2
+
+    # Database (Supabase Postgres with pgvector)
+    supabase_db_url: SecretStr | None = None
+
+    # Embeddings: local model by default, so documents never leave the machine.
+    # "text-embedding-*" names select OpenAI instead.
+    embedding_model: str = "BAAI/bge-m3"
+    embedding_device: str | None = None  # None: pick cuda, mps or cpu
+    embedding_batch_size: int = 16
+
+    # Ingestion
+    chunk_tokenizer: str = "BAAI/bge-m3"
+    chunk_max_tokens: int = 512
+    # Read from file names; each pattern has exactly one capture group.
+    doc_code_pattern: str = r"(?<![A-Za-z0-9])([A-Z]{2,5}-\d{2,5})(?!\d)"
+    revision_pattern: str = (
+        r"(?i)(?<![A-Za-z])rev(?:isione|ision)?[\s._-]*([A-Z]|\d{1,3})(?![A-Za-z0-9])"
+    )
+
+    # LangSmith - off unless enabled: traces contain prompts and documents
+    langsmith_tracing: bool = False
+    langsmith_api_key: SecretStr | None = None
+    langsmith_project: str = "production-api"
+
+    # Application
+    app_env: str = "development"
+    host: str = "127.0.0.1"
+    port: int = 8000
+    log_level: str = "INFO"
+    rate_limit: str = "20/minute"
+    cache_ttl_seconds: int = 300
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env == "production"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Cached settings instance - loaded once, reused everywhere."""
+    return Settings()
+
+
+def configure_langsmith(settings: Settings) -> None:
+    """Export LangSmith settings to the env vars the langsmith SDK reads.
+
+    Must run before the first traced call: the SDK caches these values.
+    """
+    os.environ["LANGSMITH_TRACING"] = "true" if settings.langsmith_tracing else "false"
+    os.environ["LANGSMITH_PROJECT"] = settings.langsmith_project
+    if settings.langsmith_api_key is not None:
+        os.environ["LANGSMITH_API_KEY"] = settings.langsmith_api_key.get_secret_value()
