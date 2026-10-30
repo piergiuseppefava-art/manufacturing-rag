@@ -55,6 +55,12 @@ class Settings(BaseSettings):
         r"(?i)(?<![A-Za-z])rev(?:isione|ision)?[\s._-]*([A-Z]|\d{1,3})(?![A-Za-z0-9])"
     )
 
+    # Personal data masking. For the LLM: questions sent to external models
+    # (set false with a model hosted in-house). In answers: codice fiscale,
+    # IBAN and card numbers shown to users.
+    mask_pii_for_llm: bool = True
+    mask_pii_in_answers: bool = True
+
     # LangSmith - off unless enabled: traces contain prompts and documents
     langsmith_tracing: bool = False
     langsmith_api_key: SecretStr | None = None
@@ -95,5 +101,10 @@ def configure_langsmith(settings: Settings) -> None:
     """
     os.environ["LANGSMITH_TRACING"] = "true" if settings.langsmith_tracing else "false"
     os.environ["LANGSMITH_PROJECT"] = settings.langsmith_project
+    # Outside development, traces keep timings, errors and models but not the
+    # questions, documents and answers.
+    hide = "false" if settings.is_development else "true"
+    os.environ["LANGSMITH_HIDE_INPUTS"] = hide
+    os.environ["LANGSMITH_HIDE_OUTPUTS"] = hide
     if settings.langsmith_api_key is not None:
         os.environ["LANGSMITH_API_KEY"] = settings.langsmith_api_key.get_secret_value()

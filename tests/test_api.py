@@ -99,9 +99,13 @@ def test_other_outcomes_are_returned_with_their_status(client, rag, status):
     assert response.json()["status"] == status
 
 
-def test_blocked_request_returns_400(client, rag):
+def test_blocked_request_returns_400_without_the_reason(client, rag):
     rag.blocked = True
-    assert ask(client).status_code == 400
+    response = ask(client)
+
+    assert response.status_code == 400
+    assert response.json()["detail"].startswith("Request blocked by security checks (reference ")
+    assert "pattern" not in response.text  # which rule fired stays in the log
 
 
 def test_guard_unavailable_returns_503(client, rag):

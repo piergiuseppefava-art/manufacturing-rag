@@ -225,9 +225,13 @@ async def chat(request: Request, body: ChatRequest, user: User = Depends(current
 
     if result.blocked:
         metrics.record_request(elapsed_ms, 0, 0, error=True)
+        # The reason stays in the log: telling the caller which rule fired
+        # would show them how to rephrase around it.
+        reference = uuid.uuid4().hex[:12]
+        logger.warning(f"Request blocked [{reference}] user={user.id}: {'; '.join(result.notes)}")
         raise HTTPException(
             status_code=400,
-            detail="; ".join(result.notes) or "Request blocked",
+            detail=f"Request blocked by security checks (reference {reference})",
         )
 
     answer = result.answer

@@ -23,8 +23,10 @@ class RecordingGenerator:
     def __init__(self, text="Vedi i documenti [1]."):
         self.text = text
         self.received = []
+        self.questions = []
 
     async def answer(self, question, passages):
+        self.questions.append(question)
         self.received.append(passages)
         citations = [Citation(i, p) for i, p in enumerate(passages, start=1)]
         return GeneratedAnswer("answered", self.text, citations, "fake-model")
@@ -85,11 +87,21 @@ async def test_blocked_question_never_reaches_search_or_model(make_service, docu
 
 @pytest.mark.anyio
 async def test_output_check_runs_on_the_answer(make_service, documents):
-    generator = RecordingGenerator("Scrivere a manutenzione@azienda.it [1].")
+    generator = RecordingGenerator("Bonifico su IT60X0542811101000000123456 [1].")
     result = await make_service(generator=generator).ask("Allarme pressa", 1)
 
-    assert result.answer.text == "Scrivere a [EMAIL REDACTED] [1]."
+    assert result.answer.text == "Bonifico su [IBAN REDACTED] [1]."
     assert result.answer.citations  # sources are kept
+
+
+@pytest.mark.anyio
+async def test_search_uses_the_question_as_asked_and_the_model_the_masked_one(conn, make_service):
+    add_document(conn, "fornitori", "Referente qualità: mario.rossi@fornitore.it", [1])
+    generator = RecordingGenerator()
+    await make_service(generator=generator).ask("Chi è mario.rossi@fornitore.it?", 1)
+
+    assert [p.title for p in generator.received[0]] == ["fornitori"]  # found by the email
+    assert generator.questions == ["Chi è [EMAIL REDACTED]?"]
 
 
 @pytest.mark.anyio

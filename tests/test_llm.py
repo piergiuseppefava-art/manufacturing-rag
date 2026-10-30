@@ -51,5 +51,16 @@ def test_configure_langsmith_exports_settings(monkeypatch):
     assert os.environ["LANGSMITH_API_KEY"] == "ls-key"
 
 
+@pytest.mark.parametrize("app_env, hidden", [("production", "true"), ("staging", "true"),
+                                             ("development", "false")])
+def test_traces_hide_content_outside_development(monkeypatch, app_env, hidden):
+    # Registered with monkeypatch so the originals are restored afterwards.
+    for name in ("LANGSMITH_TRACING", "LANGSMITH_HIDE_INPUTS", "LANGSMITH_HIDE_OUTPUTS"):
+        monkeypatch.setenv(name, "false")
+    monkeypatch.setenv("LANGSMITH_PROJECT", "x")
+    configure_langsmith(Settings(anthropic_api_key="a", openai_api_key="o", app_env=app_env))
+    assert os.environ["LANGSMITH_HIDE_INPUTS"] == os.environ["LANGSMITH_HIDE_OUTPUTS"] == hidden
+
+
 def test_api_keys_are_not_exposed_in_repr():
     assert "test-key" not in repr(get_settings())

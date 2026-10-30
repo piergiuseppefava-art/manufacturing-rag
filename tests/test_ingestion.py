@@ -191,6 +191,18 @@ def test_code_conflict_detected_when_language_is_unknown(conn, make_ingestor, do
     assert [row[5] for row in documents(conn)] == [None]
 
 
+def test_document_with_credentials_is_indexed_with_a_warning(conn, make_ingestor, docs):
+    (docs / "HMI.md").write_text(
+        "# Pannello HMI pressa 3\n\n## Accesso\n\nUtente manutentore, password: Pr3ss4!2024\n"
+    )
+    results = make_ingestor().ingest(docs, [1])
+
+    hmi = next(r for r in results if r.path.endswith("HMI.md"))
+    assert hmi.status == "added"
+    assert "possible credentials (Pannello HMI pressa 3 > Accesso)" in hmi.warning
+    assert next(r for r in results if r.path.endswith("rev C.md")).warning is None
+
+
 def test_file_without_text_is_an_error(conn, make_ingestor, docs):
     (docs / "vuoto.md").write_text("")
     results = make_ingestor().ingest(docs, [1])

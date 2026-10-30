@@ -11,6 +11,7 @@ from pathlib import Path
 import psycopg
 
 from production_api.ingestion import store
+from production_api.ingestion.credentials import credential_locations
 from production_api.ingestion.embeddings import EMBEDDING_DIMENSIONS, Embedder
 from production_api.ingestion.metadata import detect_language, match_group
 from production_api.ingestion.parsing import SUPPORTED_SUFFIXES, DocumentParser
@@ -24,6 +25,7 @@ class FileResult:
     # added | updated | unchanged | reclassified | skipped | conflict | error | archived
     status: str
     detail: str = ""
+    warning: str | None = None  # e.g. the document seems to contain passwords
 
 
 class Ingestor:
@@ -117,7 +119,13 @@ class Ingestor:
                 "archive or rename one of the two files",
             )
         status = "added" if state is store.StoredState.NEW else "updated"
-        return FileResult(source_id, status, f"{len(parsed.chunks)} chunks")
+        locations = credential_locations(parsed.chunks)
+        warning = (
+            f"possible credentials ({', '.join(locations)}): anyone allowed to read "
+            "this document can get them as an answer; remove them from the source"
+            if locations else None
+        )
+        return FileResult(source_id, status, f"{len(parsed.chunks)} chunks", warning)
 
 
 def _sha256(path: Path) -> str:
@@ -177,9 +185,14 @@ def main(argv: list[str] | None = None) -> None:
 
     for result in results:
         print(f"{result.status:<12} {result.path}  {result.detail}".rstrip())
+        if result.warning:
+            print(f"{'':<12} WARNING: {result.warning}")
     counts: dict[str, int] = {}
     for result in results:
         counts[result.status] = counts.get(result.status, 0) + 1
     print("\n" + ", ".join(f"{n} {status}" for status, n in sorted(counts.items())))
+    warnings = sum(1 for result in results if result.warning)
+    if warnings:
+        print(f"{warnings} file(s) with warnings: see WARNING lines above")
     if counts.get("error") or counts.get("conflict"):
         raise SystemExit(1)

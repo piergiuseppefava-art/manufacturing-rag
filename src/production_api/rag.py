@@ -67,8 +67,10 @@ class RagService:
             return RagResult(True, None, checked.notes)
 
         # Embedding and database calls are blocking: keep them off the event loop.
+        # Search is local, so it uses the question as asked; the model gets
+        # the version prepared for external services.
         passages = await asyncio.to_thread(self._search, checked.text, user_level)
-        answer = await self.generator.answer(checked.text, passages)
+        answer = await self.generator.answer(checked.llm_text, passages)
 
         text, output_notes = self.security.check_output(answer.text)
         return RagResult(False, replace(answer, text=text), checked.notes + output_notes)
