@@ -26,14 +26,14 @@ from production_api.models import (
     MetricsResponse,
     Source,
 )
-from production_api.monitoring import MetricsCollector, setup_logging
+from production_api.monitoring import MetricsCollector, request_context, setup_logging
 from production_api.rag import RagService
 from production_api.security import GuardUnavailable
 
 
 settings = get_settings()
 configure_langsmith(settings)
-logger = setup_logging()
+logger = setup_logging(settings.log_level)
 metrics = MetricsCollector()
 cache = ResponseCache(ttl_seconds=settings.cache_ttl_seconds)
 
@@ -219,6 +219,7 @@ async def chat(
         raise HTTPException(status_code=503, detail="Document search is not configured")
     start = time.perf_counter()
     reference = uuid.uuid4().hex[:12]
+    request_context.set({"reference": reference, "user_id": user.id})
 
     def audit_entry(status: str, elapsed_ms: float, **fields) -> AuditEntry:
         return AuditEntry(reference, user.id, user.level, body.message, status,
@@ -262,7 +263,7 @@ async def chat(
         # The reason stays in the logs: telling the caller which rule fired
         # would show them how to rephrase around it.
         reason = "; ".join(result.notes)
-        logger.warning(f"Request blocked [{reference}] user={user.id}: {reason}")
+        logger.warning(f"Request blocked: {reason}")
         # Background tasks do not run on an error response: write it now.
         await asyncio.to_thread(_record, audit_entry("blocked", elapsed_ms, detail=reason))
         raise HTTPException(

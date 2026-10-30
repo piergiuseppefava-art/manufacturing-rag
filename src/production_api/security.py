@@ -267,9 +267,12 @@ class SecurePipeline:
             settings.mask_pii_in_answers,
         )
 
-    @traceable(name="input_check")
-    async def check_input(self, user_input: str) -> InputCheck:
-        """Steps 1-3. Raises GuardUnavailable if the guard cannot decide."""
+    def prepare_input(self, user_input: str) -> InputCheck:
+        """Steps 1-2, instant: rule-based filter and masking.
+
+        Step 3, the LLM guard, is `self.guard.check(checked.llm_text)`; the
+        caller runs it alongside the answer to save its latency.
+        """
         notes = []
 
         # Step 1: Input sanitization
@@ -288,15 +291,10 @@ class SecurePipeline:
                 llm_text = self.pii_detector.mask(sanitized)
                 notes.append(f"Input PII masked: {list(input_pii.keys())}")
 
-        # Step 3: LLM Guard check
-        verdict = await self.guard.check(llm_text)
-        if not verdict.safe:
-            return InputCheck(True, sanitized, llm_text, notes + [f"Guard blocked: {verdict.reason}"])
-
         return InputCheck(False, sanitized, llm_text, notes)
 
     def check_output(self, output: str) -> tuple[str, list[str]]:
-        """Step 4: the text to show, and notes on what was changed.
+        """Last step: the text to show, and notes on what was changed.
 
         Only high-risk identifiers are masked: work contacts in a procedure stay
         readable, since the user may read that document anyway.

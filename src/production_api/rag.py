@@ -16,6 +16,18 @@ from production_api.retrieval.search import Retriever, supports_iterative_scan
 from production_api.security import SecurePipeline
 
 
+async def _cancel(task: asyncio.Task) -> None:
+    """Cancel a task and wait for it to end.
+
+    asyncio.wait does not raise the task's outcome, but still lets a
+    cancellation of the caller itself (client gone) propagate.
+    """
+    task.cancel()
+    await asyncio.wait({task})
+    if not task.cancelled():
+        task.exception()  # retrieved, so asyncio does not report it as lost
+
+
 @dataclass(frozen=True)
 class RagResult:
     blocked: bool
@@ -62,18 +74,34 @@ class RagService:
 
     async def ask(self, question: str, user_level: int) -> RagResult:
         """Raises GuardUnavailable if the input cannot be checked."""
-        checked = await self.security.check_input(question)
+        checked = self.security.prepare_input(question)
         if checked.blocked:
             return RagResult(True, None, checked.notes)
 
+        # The guard (about a second) runs alongside search and generation
+        # instead of before them. An answer to a question the guard blocks is
+        # discarded, or cancelled if still being generated: it never reaches
+        # the user. The cost: blocked questions may still pay for a generation.
+        answering = asyncio.create_task(self._answer(checked.text, checked.llm_text, user_level))
+        try:
+            verdict = await self.security.guard.check(checked.llm_text)
+        except BaseException:
+            await _cancel(answering)
+            raise
+        if not verdict.safe:
+            await _cancel(answering)
+            return RagResult(True, None, checked.notes + [f"Guard blocked: {verdict.reason}"])
+
+        answer = await answering
+        text, output_notes = self.security.check_output(answer.text)
+        return RagResult(False, replace(answer, text=text), checked.notes + output_notes)
+
+    async def _answer(self, search_text: str, llm_text: str, user_level: int) -> GeneratedAnswer:
         # Embedding and database calls are blocking: keep them off the event loop.
         # Search is local, so it uses the question as asked; the model gets
         # the version prepared for external services.
-        passages = await asyncio.to_thread(self._search, checked.text, user_level)
-        answer = await self.generator.answer(checked.llm_text, passages)
-
-        text, output_notes = self.security.check_output(answer.text)
-        return RagResult(False, replace(answer, text=text), checked.notes + output_notes)
+        passages = await asyncio.to_thread(self._search, search_text, user_level)
+        return await self.generator.answer(llm_text, passages)
 
     async def index_version(self) -> str:
         """Changes whenever a document is added, changed, reclassified or removed."""
