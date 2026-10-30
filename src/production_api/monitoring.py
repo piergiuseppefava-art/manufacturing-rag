@@ -8,6 +8,8 @@ import logging
 from contextvars import ContextVar
 from datetime import datetime, timezone
 
+from prometheus_client import CollectorRegistry, Counter, Histogram, generate_latest
+
 from production_api.security import PIIDetector
 
 # Request reference and user, attached to every log line of that request.
@@ -62,68 +64,64 @@ def setup_logging(level: str = "INFO") -> logging.Logger:
 
 # === Metrics Collection ===
 
+# USD per million tokens (input, output), list prices as of 2026-10. Override
+# with MODEL_PRICES; a model without a price is counted in tokens only.
+DEFAULT_MODEL_PRICES: dict[str, tuple[float, float]] = {
+    "claude-opus-5-5": (4.00, 20.00),
+    "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-haiku-5-5": (0.10, 0.50),
+    "gpt-4o-mini": (0.15, 0.60),
+}
+
 
 class MetricsCollector:
-    """Collect and aggregate metrics."""
+    """Prometheus metrics: outcomes, latency, tokens and estimated cost."""
 
-    def __init__(self):
-        self.metrics = {
-            "requests_total": 0,
-            "errors_total": 0,
-            "latency_sum": 0,
-            "latency_count": 0,
-            "tokens_input": 0,
-            "tokens_output": 0,
-            "cache_hits": 0,
-            "cache_misses": 0,
-        }
-
-    def record_request(
-        self,
-        latency_ms: float,
-        input_tokens: int,
-        output_tokens: int,
-        error: bool = False,
-        cache_hit: bool = False,
-    ):
-        self.metrics["requests_total"] += 1
-        self.metrics["latency_sum"] += latency_ms
-        self.metrics["latency_count"] += 1
-        self.metrics["tokens_input"] += input_tokens
-        self.metrics["tokens_output"] += output_tokens
-
-        if error:
-            self.metrics["errors_total"] += 1
-
-        if cache_hit:
-            self.metrics["cache_hits"] += 1
-        else:
-            self.metrics["cache_misses"] += 1
-
-    def get_summary(self) -> dict:
-        avg_latency = (
-            self.metrics["latency_sum"] / self.metrics["latency_count"]
-            if self.metrics["latency_count"] > 0
-            else 0
+    def __init__(self, prices: dict[str, tuple[float, float]] | None = None):
+        self.prices = DEFAULT_MODEL_PRICES if prices is None else prices
+        self.registry = CollectorRegistry()  # own registry: no clash between instances
+        self.requests = Counter(
+            "production_api_requests", "Chat requests by outcome",
+            ["status", "cached"], registry=self.registry,
         )
-        error_rate = (
-            self.metrics["errors_total"] / self.metrics["requests_total"]
-            if self.metrics["requests_total"] > 0
-            else 0
+        self.duration = Histogram(
+            "production_api_request_duration_seconds", "Chat request duration",
+            buckets=(0.1, 0.5, 1, 2, 3, 5, 8, 13, 20, 30), registry=self.registry,
         )
-        cache_hit_rate = (
-            self.metrics["cache_hits"]
-            / (self.metrics["cache_hits"] + self.metrics["cache_misses"])
-            if (self.metrics["cache_hits"] + self.metrics["cache_misses"]) > 0
-            else 0
+        self.tokens = Counter(
+            "production_api_llm_tokens", "LLM tokens used",
+            ["model", "type"], registry=self.registry,
+        )
+        self.cost = Counter(
+            "production_api_llm_cost_usd", "Estimated LLM cost from list prices",
+            ["model"], registry=self.registry,
         )
 
-        return {
-            "total_requests": self.metrics["requests_total"],
-            "total_errors": self.metrics["errors_total"],
-            "error_rate": f"{error_rate:.2%}",
-            "avg_latency_ms": round(avg_latency, 2),
-            "total_input_tokens": self.metrics["tokens_input"],
-            "total_output_tokens": self.metrics["tokens_output"],
-            "cache_hit_rate": f"{cache_hit_rate:.2%}",
-        }
+    def record_request(self, status: str, duration_seconds: float, cached: bool = False) -> None:
+        """status: an answer status, "blocked" or "error"."""
+        self.requests.labels(status=status, cached=str(cached).lower()).inc()
+        self.duration.observe(duration_seconds)
+
+    def record_usage(self, usage_by_model: dict[str, dict]) -> None:
+        """Token usage as collected by LangChain's get_usage_metadata_callback."""
+        for model, usage in usage_by_model.items():
+            input_tokens = usage.get("input_tokens", 0)
+            output_tokens = usage.get("output_tokens", 0)
+            self.tokens.labels(model=model, type="input").inc(input_tokens)
+            self.tokens.labels(model=model, type="output").inc(output_tokens)
+            price = self._price(model)
+            if price is not None:
+                self.cost.labels(model=model).inc(
+                    (input_tokens * price[0] + output_tokens * price[1]) / 1_000_000
+                )
+
+    def _price(self, model: str) -> tuple[float, float] | None:
+        # Responses may name a dated snapshot of a priced model.
+        for name, price in self.prices.items():
+            if model == name or model.startswith(name + "-"):
+                return price
+        return None
+
+    def render(self) -> bytes:
+        """Prometheus text exposition format."""
+        return generate_latest(self.registry)

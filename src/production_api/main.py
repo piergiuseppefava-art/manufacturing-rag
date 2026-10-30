@@ -7,8 +7,10 @@ from pathlib import Path
 
 import jwt
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from langchain_core.callbacks import get_usage_metadata_callback
+from prometheus_client import CONTENT_TYPE_LATEST
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
@@ -23,7 +25,6 @@ from production_api.models import (
     ChatResponse,
     ErrorResponse,
     HealthResponse,
-    MetricsResponse,
     Source,
 )
 from production_api.monitoring import MetricsCollector, request_context, setup_logging
@@ -34,8 +35,8 @@ from production_api.security import GuardUnavailable
 settings = get_settings()
 configure_langsmith(settings)
 logger = setup_logging(settings.log_level)
-metrics = MetricsCollector()
-cache = ResponseCache(ttl_seconds=settings.cache_ttl_seconds)
+metrics = MetricsCollector(settings.model_prices)
+cache = ResponseCache(settings.cache_ttl_seconds, settings.cache_max_entries)
 
 
 def _rate_limit_key(request: Request) -> str:
@@ -202,9 +203,10 @@ async def health():
     )
 
 
-@app.get("/metrics", response_model=MetricsResponse, dependencies=[Depends(require_metrics_token)])
+@app.get("/metrics", dependencies=[Depends(require_metrics_token)])
 async def get_metrics():
-    return MetricsResponse(**metrics.get_summary())
+    """Prometheus format: outcomes, latency, tokens and estimated cost."""
+    return Response(metrics.render(), media_type=CONTENT_TYPE_LATEST)
 
 
 @app.post("/chat", response_model=ChatResponse)
@@ -231,7 +233,7 @@ async def chat(
     cached = cache.get(key)
     if cached is not None:
         elapsed_ms = (time.perf_counter() - start) * 1000
-        metrics.record_request(elapsed_ms, 0, 0, cache_hit=True)
+        metrics.record_request(cached["status"], elapsed_ms / 1000, cached=True)
         # Written after the response is sent: the audit never slows an answer.
         background_tasks.add_task(_record, audit_entry(
             cached["status"], elapsed_ms, answer=cached["response"],
@@ -246,20 +248,25 @@ async def chat(
             reference=reference,
         )
 
-    try:
-        result = await rag.ask(body.message, user.level)
-    except GuardUnavailable as exc:
-        metrics.record_request((time.perf_counter() - start) * 1000, 0, 0, error=True)
-        logger.error(f"Security check unavailable: {exc}")
-        raise HTTPException(status_code=503, detail="Security check unavailable, retry shortly")
-    except Exception:
-        metrics.record_request((time.perf_counter() - start) * 1000, 0, 0, error=True)
-        raise
+    # Collects the tokens of every model call made for this request (guard
+    # and answer, also when they run in parallel).
+    with get_usage_metadata_callback() as usage:
+        try:
+            result = await rag.ask(body.message, user.level)
+        except GuardUnavailable as exc:
+            metrics.record_request("error", time.perf_counter() - start)
+            logger.error(f"Security check unavailable: {exc}")
+            raise HTTPException(status_code=503, detail="Security check unavailable, retry shortly")
+        except Exception:
+            metrics.record_request("error", time.perf_counter() - start)
+            raise
+        finally:
+            metrics.record_usage(usage.usage_metadata)
 
     elapsed_ms = (time.perf_counter() - start) * 1000
 
     if result.blocked:
-        metrics.record_request(elapsed_ms, 0, 0, error=True)
+        metrics.record_request("blocked", elapsed_ms / 1000)
         # The reason stays in the logs: telling the caller which rule fired
         # would show them how to rephrase around it.
         reason = "; ".join(result.notes)
@@ -274,7 +281,7 @@ async def chat(
     answer = result.answer
     if answer.detail:
         logger.info(f"Answer {answer.status}: {answer.detail}")
-    metrics.record_request(elapsed_ms, 0, 0, error=answer.status == "failed")
+    metrics.record_request(answer.status, elapsed_ms / 1000)
     content = {
         "response": answer.text,
         "status": answer.status,

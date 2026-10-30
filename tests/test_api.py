@@ -220,11 +220,39 @@ def test_rate_limit_returns_429(client):
     assert statuses == [200] * 5 + [429]
 
 
-def test_metrics_count_requests(client, monkeypatch):
+def test_metrics_in_prometheus_format(client, monkeypatch, rag):
     monkeypatch.setattr(main.settings, "metrics_token", SecretStr("m-token"))
     ask(client)
+    ask(client)  # cached
+    rag.answer = GeneratedAnswer("unverified", "Non verificata.", [])
+    ask(client, "Altra domanda")
     response = client.get("/metrics", headers={"Authorization": "Bearer m-token"})
-    assert response.json()["total_requests"] == 1
+
+    assert response.headers["content-type"].startswith("text/plain")
+    assert 'production_api_requests_total{cached="false",status="answered"} 1.0' in response.text
+    assert 'production_api_requests_total{cached="true",status="answered"} 1.0' in response.text
+    assert 'production_api_requests_total{cached="false",status="unverified"} 1.0' in response.text
+
+
+def test_tokens_of_every_model_call_are_counted(client, monkeypatch, rag):
+    from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+    from langchain_core.messages import AIMessage
+
+    model = GenericFakeChatModel(messages=iter([AIMessage(
+        content="x", usage_metadata={"input_tokens": 1500, "output_tokens": 200, "total_tokens": 1700},
+        response_metadata={"model_name": "claude-sonnet-5-5"})]))
+    original_ask = rag.ask
+
+    async def ask_calling_a_model(question, level):
+        await model.ainvoke(question)
+        return await original_ask(question, level)
+
+    rag.ask = ask_calling_a_model
+    ask(client)
+
+    tokens = main.metrics.registry.get_sample_value(
+        "production_api_llm_tokens_total", {"model": "claude-sonnet-5-5", "type": "input"})
+    assert tokens == 1500
 
 
 def test_metrics_disabled_without_token_setting(client, monkeypatch):

@@ -12,6 +12,7 @@ dependencies = [
     "langgraph>=1.2.18",
     "langsmith>=0.14.15",
     "pgvector>=0.4",
+    "prometheus-client>=0.26.0",
     "psycopg[binary,pool]>=3.2",
     "pydantic-settings>=2.16.2",
     "pyjwt[crypto]>=2.9",

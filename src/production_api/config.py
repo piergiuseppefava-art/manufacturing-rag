@@ -80,6 +80,10 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     rate_limit: str = "20/minute"
     cache_ttl_seconds: int = 300
+    cache_max_entries: int = 1000
+    # USD per million tokens, as JSON: {"model": [input, output]}. Unset: the
+    # list prices in monitoring.DEFAULT_MODEL_PRICES.
+    model_prices: dict[str, tuple[float, float]] | None = None
 
     @property
     def is_production(self) -> bool:
