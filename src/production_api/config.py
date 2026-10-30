@@ -6,7 +6,7 @@ import os
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,7 +18,8 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr
     primary_model: str = "claude-sonnet-5-5"
     fallback_model: str = "gpt-4o-mini"
-    guard_model: str = "gpt-4o-mini"
+    # Same provider as the primary model: user questions go to one vendor only.
+    guard_model: str = "claude-haiku-5-5"
     llm_timeout_seconds: float = 60
     llm_max_tokens: int = 16000
     # Claude reasoning effort: "medium" is enough to answer from given passages
@@ -56,6 +57,9 @@ class Settings(BaseSettings):
 
     # Application
     app_env: str = "development"
+    # Access level used for every request until authentication exists.
+    # Ignored in production, where requests are refused instead.
+    dev_user_level: int | None = Field(default=None, ge=1, le=3)
     host: str = "127.0.0.1"
     port: int = 8000
     log_level: str = "INFO"

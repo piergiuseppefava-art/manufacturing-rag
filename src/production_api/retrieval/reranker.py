@@ -2,6 +2,7 @@
 # A cross-encoder reads question and passage together, so it orders candidates
 # more precisely than embeddings, which encode each passage on its own.
 
+import threading
 from typing import Protocol, Sequence
 
 from production_api.config import Settings
@@ -21,11 +22,13 @@ class CrossEncoderReranker:
 
         self.model_name = model_name
         self._model = CrossEncoder(model_name, device=device)
+        self._lock = threading.Lock()  # one model call at a time across threads
 
     def score(self, query: str, passages: Sequence[str]) -> list[float]:
         if not passages:
             return []
-        scores = self._model.predict([(query, passage) for passage in passages])
+        with self._lock:
+            scores = self._model.predict([(query, passage) for passage in passages])
         return [float(s) for s in scores]
 
 

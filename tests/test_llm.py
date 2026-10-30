@@ -5,7 +5,7 @@ from langchain_anthropic import ChatAnthropic
 from langchain_openai import ChatOpenAI
 
 from production_api.config import Settings, configure_langsmith, get_settings
-from production_api.llm import build_chat_model, build_llm
+from production_api.llm import build_chat_model
 
 
 def test_claude_model_uses_anthropic_without_temperature():
@@ -29,11 +29,8 @@ def test_unknown_model_is_rejected():
         build_chat_model("llama-3", get_settings())
 
 
-def test_build_llm_falls_back_to_secondary_model():
-    settings = get_settings()
-    llm = build_llm(settings)
-    assert llm.runnable.model == settings.primary_model
-    assert [f.model_name for f in llm.fallbacks] == [settings.fallback_model]
+def test_effort_can_be_overridden_per_model():
+    assert build_chat_model("claude-haiku-5-5", get_settings(), effort="low").reasoning_effort == "low"
 
 
 def test_configure_langsmith_exports_settings(monkeypatch):

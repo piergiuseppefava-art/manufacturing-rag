@@ -95,6 +95,15 @@ class Passage:
     score: float  # fusion score, or reranker score when a reranker ran
 
 
+def supports_iterative_scan(conn: psycopg.Connection) -> bool:
+    """pgvector 0.8+ keeps scanning the index until enough rows pass the
+    access filters; older versions may return fewer than `candidates`."""
+    version = conn.execute(
+        "select extversion from pg_extension where extname = 'vector'"
+    ).fetchone()[0]
+    return tuple(int(part) for part in version.split(".")[:2]) >= (0, 8)
+
+
 class Retriever:
     def __init__(
         self,
@@ -103,18 +112,17 @@ class Retriever:
         reranker: Reranker | None = None,
         candidates: int = 30,
         top_k: int = 5,
+        iterative_scan: bool | None = None,
     ):
         self.conn = conn
         self.embedder = embedder
         self.reranker = reranker
         self.candidates = candidates
         self.top_k = top_k
-        # pgvector 0.8+ keeps scanning the index until enough rows pass the
-        # access filters; older versions may return fewer than `candidates`.
-        version = conn.execute(
-            "select extversion from pg_extension where extname = 'vector'"
-        ).fetchone()[0]
-        self._iterative_scan = tuple(int(p) for p in version.split(".")[:2]) >= (0, 8)
+        # None: detect now. Pass it when creating many retrievers.
+        self._iterative_scan = (
+            supports_iterative_scan(conn) if iterative_scan is None else iterative_scan
+        )
 
     def search(self, query: str, user_level: int | None) -> list[Passage]:
         """Best passages for `query` that a user of `user_level` may read."""

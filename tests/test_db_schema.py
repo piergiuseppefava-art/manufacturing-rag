@@ -43,6 +43,7 @@ def test_migrations_are_applied_once(db_uri):
     assert apply_migrations(db_uri) == [
         "0001_rag_schema.sql",
         "0002_doc_code_unique_null_language.sql",
+        "0003_change_tracking.sql",
     ]
     assert apply_migrations(db_uri) == []
 
@@ -181,3 +182,11 @@ def test_keyword_search_matches_codes_exactly(conn, query, expected):
         (query,),
     ).fetchall()
     assert rows == [(expected,)]
+
+
+def test_updated_at_changes_on_every_update(conn):
+    doc = insert_document(conn)
+    before = conn.execute("select updated_at from documents where id = %s", (doc,)).fetchone()[0]
+    conn.execute("update documents set allowed_levels = '{1,2}' where id = %s", (doc,))
+    after = conn.execute("select updated_at from documents where id = %s", (doc,)).fetchone()[0]
+    assert after > before

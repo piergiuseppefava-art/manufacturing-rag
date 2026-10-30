@@ -2,6 +2,7 @@
 # Pydantic models for input validation and response structure.
 
 from datetime import datetime, timezone
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -20,12 +21,31 @@ class ChatRequest(BaseModel):
     )
 
 
+class Source(BaseModel):
+    """A document passage the answer cites as [number]."""
+
+    number: int
+    title: str
+    doc_code: str | None
+    revision: str | None
+    section: str | None
+    page_start: int | None
+    page_end: int | None
+    file: str  # file name only: server paths are not exposed
+    url: str | None
+
+
 class ChatResponse(BaseModel):
     """Chat response returned to the client."""
 
     response: str
+    # answered: verified answer with sources; not_found: the documents the
+    # user may read do not contain it; unverified: withheld, check `sources`;
+    # refused / failed: no answer could be produced.
+    status: Literal["answered", "not_found", "unverified", "refused", "failed"]
+    sources: list[Source] = Field(default_factory=list)
     thread_id: str
-    model_used: str
+    model_used: str | None = None
     cached: bool = False
     processing_time_ms: float
     timestamp: str = Field(
@@ -60,6 +80,3 @@ class ErrorResponse(BaseModel):
     error: str
     detail: str | None = None
     request_id: str | None = None
-
-
-

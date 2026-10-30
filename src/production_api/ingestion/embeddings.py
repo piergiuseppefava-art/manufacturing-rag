@@ -1,6 +1,7 @@
 # Embedding Models
 # Built from Settings, like the chat models in llm.py.
 
+import threading
 from typing import Protocol, Sequence
 
 from production_api.config import Settings
@@ -27,6 +28,8 @@ class SentenceTransformerEmbedder:
         self.model_name = model_name
         self._model = SentenceTransformer(model_name, device=device)
         self._batch_size = batch_size
+        # The API embeds queries from several threads; one model call at a time.
+        self._lock = threading.Lock()
         dimensions = self._model.get_embedding_dimension()
         if dimensions != EMBEDDING_DIMENSIONS:
             raise ValueError(
@@ -35,13 +38,15 @@ class SentenceTransformerEmbedder:
             )
 
     def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
-        vectors = self._model.encode_document(
-            list(texts), batch_size=self._batch_size, normalize_embeddings=True
-        )
+        with self._lock:
+            vectors = self._model.encode_document(
+                list(texts), batch_size=self._batch_size, normalize_embeddings=True
+            )
         return vectors.tolist()
 
     def embed_query(self, text: str) -> list[float]:
-        return self._model.encode_query(text, normalize_embeddings=True).tolist()
+        with self._lock:
+            return self._model.encode_query(text, normalize_embeddings=True).tolist()
 
 
 class OpenAIEmbedder:

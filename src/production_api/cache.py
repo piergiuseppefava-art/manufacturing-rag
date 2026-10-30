@@ -1,6 +1,6 @@
 import hashlib
 import time
-from typing import Optional
+from typing import Any, Optional
 
 
 class ResponseCache:
@@ -23,7 +23,7 @@ class ResponseCache:
         normalized = query.lower().strip()
         return hashlib.sha256(normalized.encode()).hexdigest()
 
-    def get(self, query: str) -> Optional[str]:
+    def get(self, query: str) -> Optional[Any]:
         """
         Get cached response if it exists and hasn't expired.
         Returns None on cache miss.
@@ -39,7 +39,7 @@ class ResponseCache:
         self._misses += 1
         return None
 
-    def set(self, query: str, response: str) -> None:
+    def set(self, query: str, response: Any) -> None:
         """Store a response for the given query."""
         self._cache[self._make_key(query)] = {
             "response": response,
