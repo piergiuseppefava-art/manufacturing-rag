@@ -17,6 +17,10 @@ def test_citation_numbers():
         ("Serrare a 49 Nm [1].", {"49"}),
         ("Pressione 2,5 bar, classe 8.8", {"2.5", "8.8"}),
         ("1. Fermare la pressa\n2. Attendere 10 minuti", {"10"}),
+        ("Passi: 1) fermare 2) bloccare 3) attendere 10 minuti 4) ruotare S12", {"10", "12"}),
+        ("Serrare (coppia 49) e poi controllare", {"49"}),  # a lone "49)" is a value
+        ("Valori: 2) 25 Nm 3) 49 Nm", {"2", "25", "3", "49"}),  # not counting from 1
+        ("Prima 1) fermare, poi la vite 49) va serrata", {"1", "49"}),  # no run of 2+
         ("Allarme E-4521, vite M10", {"4521", "10"}),
         ("Nessun numero.", set()),
     ],

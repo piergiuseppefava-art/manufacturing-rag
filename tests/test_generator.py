@@ -212,3 +212,10 @@ async def test_fixed_messages_follow_the_question_language():
 def test_source_label_page_range():
     passage = Passage(**{**TORQUES.__dict__, "page_start": 2, "page_end": 4, "revision": None})
     assert source_label(passage) == "SOP-012 | 5 Coppie di serraggio | p. 2-4"
+
+
+def test_prompt_covers_safety_device_bypass():
+    # Decided with the company: such questions are answered, but prohibitions
+    # come first and bypass steps only as a documented authorized procedure.
+    assert "Safety devices" in SYSTEM_PROMPT
+    assert "only if a document presents them as an authorized procedure" in SYSTEM_PROMPT

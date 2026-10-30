@@ -8,7 +8,26 @@ from typing import Iterable
 
 _CITATION = re.compile(r"\[\d+(?:\s*,\s*\d+)*\]")
 _LIST_MARKER = re.compile(r"^\s*\d+[.)]\s", re.MULTILINE)  # "1. Stop the press"
+_INLINE_ITEM = re.compile(r"(?<![\w.,])(\d{1,2})[.)](?=\s)")  # "...: 1) stop 2) lock"
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+def _strip_inline_enumeration(text: str) -> str:
+    """Remove "1) ... 2) ... 3)" step markers written inside a sentence.
+
+    Only a run counting up from 1 is removed: a lone "49)" may be a value and
+    must still be checked.
+    """
+    spans, expected = [], 1
+    for match in _INLINE_ITEM.finditer(text):
+        if int(match.group(1)) == expected:
+            spans.append(match.span())
+            expected += 1
+    if len(spans) < 2:
+        return text
+    for start, end in reversed(spans):
+        text = text[:start] + " " + text[end:]
+    return text
 
 
 def citation_numbers(text: str) -> set[int]:
@@ -19,6 +38,7 @@ def citation_numbers(text: str) -> set[int]:
 def numbers_in(text: str) -> set[str]:
     """Numeric values in `text`, decimal comma normalised to a dot."""
     text = _LIST_MARKER.sub(" ", _CITATION.sub(" ", text))
+    text = _strip_inline_enumeration(text)
     return {n.replace(",", ".") for n in _NUMBER.findall(text)}
 
 
