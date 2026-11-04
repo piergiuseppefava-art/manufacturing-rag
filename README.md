@@ -153,7 +153,7 @@ docker run --env-file .env -v /dati/manuali:/docs:ro production-api \
 - L'immagine contiene già i modelli e gira **offline**.
 - Usa PyTorch solo CPU e un utente non amministratore.
 - Per includere il reranker: `--build-arg RERANKER_MODEL=BAAI/bge-reranker-v2-m3`.
-- **Il Dockerfile non è ancora stato provato con una build reale:** è stata verificata solo la modalità offline dei modelli su macOS. Va eseguita una prima build di prova.
+- **Verificato dalla CI a ogni push:** la build riesce, il modello di embedding si carica senza rete e l'API si avvia.
 
 ## Prima della produzione
 
