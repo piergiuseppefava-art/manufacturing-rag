@@ -11,3 +11,6 @@ wheels/
 
 # Secrets
 .env
+
+# Documents for evaluation: kept out of the repository
+data/
