@@ -19,6 +19,9 @@ dependencies = [
     "sentence-transformers>=6.2.0",
     "slowapi>=0.1.10",
     "torch>=2.6",
+    # Direct dependency (docling needs it) only to install it from the same
+    # index as torch: the PyPI Linux build is compiled for CUDA torch.
+    "torchvision>=0.21",
     "uvicorn>=0.54.0",
 ]
 
@@ -54,6 +57,7 @@ explicit = true
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
 
 [tool.ruff]
 target-version = "py311"
