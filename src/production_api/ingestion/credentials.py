@@ -4,7 +4,7 @@
 # secret at the source; answers are not blocked.
 
 import re
-from typing import Sequence
+from collections.abc import Sequence
 
 from production_api.ingestion.parsing import Chunk
 

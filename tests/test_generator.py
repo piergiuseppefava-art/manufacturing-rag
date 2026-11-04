@@ -3,10 +3,10 @@ from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda
 
 from production_api.answering.generator import (
+    SYSTEM_PROMPT,
     Answer,
     AnswerGenerator,
     Citation,
-    SYSTEM_PROMPT,
     answer_chain,
     source_label,
 )

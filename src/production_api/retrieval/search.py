@@ -146,6 +146,7 @@ class Retriever:
         if self.reranker is not None and passages:
             scores = self.reranker.score(query, [p.content for p in passages])
             passages = [
-                replace(p, score=s) for p, s in sorted(zip(passages, scores), key=lambda ps: -ps[1])
+                replace(p, score=s)
+                for p, s in sorted(zip(passages, scores, strict=True), key=lambda ps: -ps[1])
             ]
         return passages[: self.top_k]

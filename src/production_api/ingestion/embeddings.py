@@ -2,7 +2,8 @@
 # Built from Settings, like the chat models in llm.py.
 
 import threading
-from typing import Protocol, Sequence
+from collections.abc import Sequence
+from typing import Protocol
 
 from production_api.config import Settings
 

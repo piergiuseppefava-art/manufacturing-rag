@@ -50,7 +50,8 @@ def revoke(conn: psycopg.Connection, email: str, changed_by: str) -> bool:
         deleted = conn.execute("delete from user_access where user_id = %s", (user_id,)).rowcount
         if deleted:
             conn.execute(
-                "insert into access_log (user_id, email, level, changed_by) values (%s, %s, null, %s)",
+                "insert into access_log (user_id, email, level, changed_by)"
+                " values (%s, %s, null, %s)",
                 (user_id, email, changed_by),
             )
     return bool(deleted)

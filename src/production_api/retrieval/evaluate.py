@@ -14,9 +14,9 @@ import csv
 import io
 import statistics
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 from production_api.retrieval.search import Passage
 
@@ -136,7 +136,8 @@ def format_report(reports: dict[str, Report], top_k: int) -> str:
             for miss in report.misses:
                 found = "; ".join(f"{p.title} / {p.section}" for p in miss.retrieved[:3])
                 lines.append(
-                    f"- {miss.case.question}\n    expected {miss.case.document}, got: {found or 'nothing'}"
+                    f"- {miss.case.question}\n"
+                    f"    expected {miss.case.document}, got: {found or 'nothing'}"
                 )
     return "\n".join(lines)
 

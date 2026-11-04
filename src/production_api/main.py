@@ -31,7 +31,6 @@ from production_api.monitoring import MetricsCollector, request_context, setup_l
 from production_api.rag import RagService
 from production_api.security import GuardUnavailable
 
-
 settings = get_settings()
 configure_langsmith(settings)
 logger = setup_logging(settings.log_level)
@@ -138,13 +137,15 @@ async def current_user(
             user = await asyncio.to_thread(authenticator.authenticate, credentials.credentials)
         except jwt.PyJWKClientConnectionError as exc:
             logger.error(f"Cannot fetch login signing keys: {exc}")
-            raise HTTPException(status_code=503, detail="Authentication unavailable, retry shortly")
-        except jwt.PyJWTError:
+            raise HTTPException(
+                status_code=503, detail="Authentication unavailable, retry shortly"
+            ) from exc
+        except jwt.PyJWTError as exc:
             raise HTTPException(
                 status_code=401,
                 detail="Invalid or expired token",
                 headers={"WWW-Authenticate": "Bearer"},
-            )
+            ) from exc
         if user is None:
             raise HTTPException(status_code=403, detail="No access level assigned")
     request.state.user_id = user.id
@@ -167,7 +168,7 @@ def _record(entry: AuditEntry) -> None:
         return
     try:
         audit.record(entry)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - the user still gets the answer
         logger.error(f"Audit log write failed [{entry.reference}]: {exc}")
 
 
@@ -193,7 +194,7 @@ async def health():
         try:
             await rag.ping()
             checks["database"] = "ok"
-        except Exception:
+        except Exception:  # noqa: BLE001 - any failure means unreachable
             checks["database"] = "unreachable"
     healthy = rag is not None and checks.get("database") == "ok"
     return HealthResponse(
@@ -263,7 +264,9 @@ async def chat(
         except GuardUnavailable as exc:
             metrics.record_request("error", time.perf_counter() - start)
             logger.error(f"Security check unavailable: {exc}")
-            raise HTTPException(status_code=503, detail="Security check unavailable, retry shortly")
+            raise HTTPException(
+                status_code=503, detail="Security check unavailable, retry shortly"
+            ) from exc
         except Exception:
             metrics.record_request("error", time.perf_counter() - start)
             raise

@@ -3,7 +3,8 @@
 # more precisely than embeddings, which encode each passage on its own.
 
 import threading
-from typing import Protocol, Sequence
+from collections.abc import Sequence
+from typing import Protocol
 
 from production_api.config import Settings
 

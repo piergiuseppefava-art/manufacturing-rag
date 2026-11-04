@@ -120,7 +120,8 @@ def main(argv: list[str] | None = None) -> None:
             for source in sources:
                 print(
                     f"  [{source.get('number')}] {source.get('doc_code') or source.get('title')} "
-                    f"rev. {source.get('revision')} p. {source.get('page_start')} ({source.get('file')})"
+                    f"rev. {source.get('revision')} p. {source.get('page_start')} "
+                    f"({source.get('file')})"
                 )
             if detail:
                 print(f"  detail: {detail}")

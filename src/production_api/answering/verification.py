@@ -4,7 +4,7 @@
 # is treated as invented: the answer is withheld.
 
 import re
-from typing import Iterable
+from collections.abc import Iterable
 
 _CITATION = re.compile(r"\[\d+(?:\s*,\s*\d+)*\]")
 _LIST_MARKER = re.compile(r"^\s*\d+[.)]\s", re.MULTILINE)  # "1. Stop the press"

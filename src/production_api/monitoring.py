@@ -6,7 +6,7 @@ Structured logging and metrics
 import json
 import logging
 from contextvars import ContextVar
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from prometheus_client import CollectorRegistry, Counter, Histogram, generate_latest
 
@@ -14,7 +14,7 @@ from production_api.security import PIIDetector
 
 # Request reference and user, attached to every log line of that request.
 # Copied into threads started with asyncio.to_thread.
-request_context: ContextVar[dict] = ContextVar("request_context", default={})
+request_context: ContextVar[dict] = ContextVar("request_context")
 
 
 # === Structured Logging ===
@@ -33,13 +33,13 @@ class JSONFormatter(logging.Formatter):
         if record.exc_info:
             message += "\n" + self.formatException(record.exc_info)
         log_obj = {
-            "timestamp": datetime.fromtimestamp(record.created, timezone.utc).isoformat(),
+            "timestamp": datetime.fromtimestamp(record.created, UTC).isoformat(),
             "level": record.levelname,
             "message": self._pii.mask(message),
             "module": record.module,
             "function": record.funcName,
         }
-        log_obj.update(request_context.get())
+        log_obj.update(request_context.get({}))
 
         if hasattr(record, "extra_data"):
             log_obj.update(record.extra_data)

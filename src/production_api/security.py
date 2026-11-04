@@ -4,8 +4,9 @@ Input/output checks around every LLM call.
 """
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable, Optional
+from typing import ClassVar
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate
@@ -24,7 +25,7 @@ class InputSanitizer:
     Easy to evade by rephrasing: the LLM guard is the main defence.
     """
 
-    INJECTION_PATTERNS = [
+    INJECTION_PATTERNS: ClassVar[list[str]] = [
         r"ignore\s+(all\s+)?(the\s+|your\s+)?(previous|prior|above)\s+instructions",
         r"forget\s+(all\s+)?previous",
         r"new\s+instructions:",
@@ -45,7 +46,7 @@ class InputSanitizer:
     def __init__(self):
         self.patterns = [re.compile(p, re.IGNORECASE) for p in self.INJECTION_PATTERNS]
 
-    def is_suspicious(self, text: str) -> tuple[bool, Optional[str]]:
+    def is_suspicious(self, text: str) -> tuple[bool, str | None]:
         """Check if input contains suspicious patterns."""
         for pattern in self.patterns:
             if pattern.search(text):
@@ -96,7 +97,7 @@ class PIIDetector:
     digits is not a phone or card number without context or a valid checksum.
     """
 
-    PATTERNS = {
+    PATTERNS: ClassVar[dict[str, _PIIPattern]] = {
         "email": _PIIPattern(
             "EMAIL", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
         ),

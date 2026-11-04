@@ -1,7 +1,7 @@
 import hashlib
 import time
 from collections import OrderedDict
-from typing import Any, Optional
+from typing import Any
 
 
 class ResponseCache:
@@ -25,7 +25,7 @@ class ResponseCache:
         normalized = query.lower().strip()
         return hashlib.sha256(normalized.encode()).hexdigest()
 
-    def get(self, query: str) -> Optional[Any]:
+    def get(self, query: str) -> Any | None:
         """
         Get cached response if it exists and hasn't expired.
         Returns None on cache miss.

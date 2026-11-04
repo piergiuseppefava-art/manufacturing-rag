@@ -62,3 +62,12 @@ line-length = 100
 [tool.ruff.lint]
 # pycodestyle, pyflakes, imports, bugbear, pyupgrade, simplify, ruff, blind except
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "BLE"]
+ignore = [
+    "SIM905",  # "a b c".split() reads better than a long list literal for word lists
+]
+# The en dash in chunk headers ("SOP-012 – Title") is intentional.
+allowed-confusables = ["–"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI dependency injection
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Security"]

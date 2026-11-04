@@ -90,7 +90,7 @@ class RagService:
             raise
         if not verdict.safe:
             await _cancel(answering)
-            return RagResult(True, None, checked.notes + [f"Guard blocked: {verdict.reason}"])
+            return RagResult(True, None, [*checked.notes, f"Guard blocked: {verdict.reason}"])
 
         answer = await answering
         text, output_notes = self.security.check_output(answer.text)

@@ -2,9 +2,9 @@
 # Writes to rag.documents / rag.chunks. A new version and its chunks are
 # written in one transaction: a failure leaves the previous version active.
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum
-from typing import Sequence
 
 import psycopg
 
@@ -137,7 +137,7 @@ def save_version(
                         vector_literal(embedding),
                         embedding_model,
                     )
-                    for index, (chunk, embedding) in enumerate(zip(chunks, embeddings))
+                    for index, (chunk, embedding) in enumerate(zip(chunks, embeddings, strict=True))
                 ],
             )
     return document_id

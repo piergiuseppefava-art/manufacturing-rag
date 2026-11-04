@@ -1,3 +1,4 @@
+import psycopg
 import pytest
 
 from production_api.audit import AuditEntry, AuditLog, purge, recent
@@ -70,7 +71,7 @@ def test_blocked_entry_has_no_answer(conn, audit_log):
 
 
 def test_unknown_status_is_rejected(audit_log):
-    with pytest.raises(Exception):
+    with pytest.raises(psycopg.errors.CheckViolation):
         audit_log.record(entry(status="maybe"))
 
 

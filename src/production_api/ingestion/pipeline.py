@@ -77,7 +77,7 @@ class Ingestor:
             return FileResult(source_id, "skipped", f"unsupported type {path.suffix or '(none)'}")
         try:
             return self._ingest_supported(path, source_id, allowed_levels)
-        except Exception as exc:  # one bad file must not stop the run
+        except Exception as exc:  # noqa: BLE001 - one bad file must not stop the run
             return FileResult(source_id, "error", f"{type(exc).__name__}: {exc}")
 
     def _ingest_supported(

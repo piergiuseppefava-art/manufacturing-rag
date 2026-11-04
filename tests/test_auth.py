@@ -10,7 +10,6 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
-from pydantic import SecretStr
 
 from production_api import main
 from production_api.auth import AccessLevels, Authenticator, TokenVerifier, supabase_url
@@ -232,7 +231,7 @@ def test_user_without_level_is_forbidden(api):
 
 
 def test_unreachable_signing_keys_is_unavailable_not_unauthorized(api, monkeypatch):
-    client, rag = api
+    client, _ = api
     monkeypatch.setattr(
         main,
         "authenticator",
@@ -262,7 +261,7 @@ def test_token_wins_over_dev_level(api, monkeypatch):
 
 
 def test_rate_limit_is_per_user(api):
-    client, rag = api
+    client, _ = api
     first = [ask(client, token(sub="user-1"), f"D{i}").status_code for i in range(6)]
     other = ask(client, token(sub="user-2"), "D0").status_code
     assert first == [200] * 5 + [429]
