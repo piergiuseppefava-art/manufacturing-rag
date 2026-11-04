@@ -31,6 +31,8 @@ Un utente senza livello assegnato non può usare il servizio.
 
 ## Configurazione (`.env`)
 
+Copia `.env.example` in `.env` e compila i valori.
+
 Obbligatorie:
 
 | Variabile | Descrizione |
@@ -64,6 +66,7 @@ Le variabili d'ambiente hanno la precedenza sul `.env`.
 
 ```bash
 uv sync                                  # dipendenze
+cp .env.example .env                     # poi inserisci chiavi e database
 uv run production-api-migrate            # crea lo schema rag su Supabase
 uv run production-api-ingest /percorso/manuali --levels 1
 uv run production-api                    # API su http://127.0.0.1:8000 (documentazione: /docs)
@@ -173,4 +176,12 @@ docker run --env-file .env -v /dati/manuali:/docs:ro production-api \
 
 ```bash
 uv run pytest      # i test non chiamano LLM né servizi esterni; usano un Postgres locale temporaneo
+uv run ruff check src tests && uv run ruff format src tests
 ```
+
+La CI (GitHub Actions) esegue ruff e i test, costruisce l'immagine Docker e verifica che il
+modello di embedding si carichi senza rete e che l'API si avvii.
+
+## Licenza
+
+Copyright © 2026 Piergiuseppe Fava. Tutti i diritti riservati.
