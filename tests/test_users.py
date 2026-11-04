@@ -12,8 +12,10 @@ def logins(conn):
     """The minimal part of Supabase's auth.users this code reads."""
     conn.execute("create schema auth")
     conn.execute("create table auth.users (id uuid primary key, email text)")
-    conn.execute("insert into auth.users values (%s, 'mario.rossi@azienda.it'), (%s, 'anna@azienda.it')",
-                 (MARIO, ANNA))
+    conn.execute(
+        "insert into auth.users values (%s, 'mario.rossi@azienda.it'), (%s, 'anna@azienda.it')",
+        (MARIO, ANNA),
+    )
     return conn
 
 
@@ -67,13 +69,18 @@ def test_invalid_level(logins, bad_level):
 
 def test_database_also_rejects_invalid_levels(logins):
     with pytest.raises(psycopg.errors.CheckViolation):
-        logins.execute("insert into user_access (user_id, level, granted_by) values (%s, 4, 'x')", (ANNA,))
+        logins.execute(
+            "insert into user_access (user_id, level, granted_by) values (%s, 4, 'x')", (ANNA,)
+        )
 
 
 def test_list_users_shows_logins_without_access_too(logins):
     grant(logins, "mario.rossi@azienda.it", 2, "admin")
 
-    assert list_users(logins) == [("mario.rossi@azienda.it", 2, "admin"), ("anna@azienda.it", None, None)]
+    assert list_users(logins) == [
+        ("mario.rossi@azienda.it", 2, "admin"),
+        ("anna@azienda.it", None, None),
+    ]
 
 
 def test_access_tables_have_rls(conn):

@@ -76,7 +76,10 @@ def test_sanitize_strips_delimiters_and_template_braces():
         ("Scrivere a mario.rossi@azienda.it", "Scrivere a [EMAIL REDACTED]"),
         ("CF: RSSMRA85T10A562S", "CF: [CF REDACTED]"),
         ("IBAN IT60 X054 2811 1010 0000 0123 456", "IBAN [IBAN REDACTED]"),
-        ("IBAN IT60X0542811101000000123456 per il bonifico", "IBAN [IBAN REDACTED] per il bonifico"),
+        (
+            "IBAN IT60X0542811101000000123456 per il bonifico",
+            "IBAN [IBAN REDACTED] per il bonifico",
+        ),
         ("Carta 4111 1111 1111 1111", "Carta [CARD REDACTED]"),
         ("P.IVA 01234567890", "P.IVA [VAT REDACTED]"),
         ("Partita IVA: IT01234567890", "Partita IVA: [VAT REDACTED]"),
@@ -177,7 +180,9 @@ def pipeline():
 
 def test_prepare_input_passes_normal_question(pipeline):
     checked = pipeline.prepare_input("Come si avvia la linea 2?")
-    assert checked == InputCheck(False, "Come si avvia la linea 2?", "Come si avvia la linea 2?", [])
+    assert checked == InputCheck(
+        False, "Come si avvia la linea 2?", "Come si avvia la linea 2?", []
+    )
 
 
 def test_prepare_input_blocks_injection(pipeline):

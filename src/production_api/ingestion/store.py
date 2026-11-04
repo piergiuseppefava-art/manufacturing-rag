@@ -105,9 +105,16 @@ def save_version(
             returning id
             """,
             (
-                version.source, version.source_id, version.doc_code, version.title,
-                version.revision, version.allowed_levels, version.language,
-                version.mime_type, version.source_url, version.content_hash,
+                version.source,
+                version.source_id,
+                version.doc_code,
+                version.title,
+                version.revision,
+                version.allowed_levels,
+                version.language,
+                version.mime_type,
+                version.source_url,
+                version.content_hash,
             ),
         ).fetchone()[0]
         with conn.cursor() as cursor:
@@ -120,9 +127,15 @@ def save_version(
                 """,
                 [
                     (
-                        document_id, index, chunk.content, chunk.section,
-                        chunk.page_start, chunk.page_end, chunk.token_count,
-                        vector_literal(embedding), embedding_model,
+                        document_id,
+                        index,
+                        chunk.content,
+                        chunk.section,
+                        chunk.page_start,
+                        chunk.page_end,
+                        chunk.token_count,
+                        vector_literal(embedding),
+                        embedding_model,
                     )
                     for index, (chunk, embedding) in enumerate(zip(chunks, embeddings))
                 ],

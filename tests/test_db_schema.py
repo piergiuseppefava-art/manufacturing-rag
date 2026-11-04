@@ -81,9 +81,7 @@ def test_same_document_code_active_once_per_language(conn):
     insert_document(conn, source_id="sop-012-it.pdf", doc_code="SOP-012", language="it")
     insert_document(conn, source_id="sop-012-en.pdf", doc_code="SOP-012", language="en")
     with pytest.raises(psycopg.errors.UniqueViolation):
-        insert_document(
-            conn, source_id="copia/sop-012-it.pdf", doc_code="SOP-012", language="it"
-        )
+        insert_document(conn, source_id="copia/sop-012-it.pdf", doc_code="SOP-012", language="it")
 
 
 def test_same_document_code_conflicts_when_language_is_unknown(conn):

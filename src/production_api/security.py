@@ -69,7 +69,9 @@ class InputSanitizer:
 
 def _luhn_ok(number: str) -> bool:
     digits = [int(d) for d in re.sub(r"\D", "", number)][::-1]
-    total = sum(d if i % 2 == 0 else (d * 2 - 9 if d * 2 > 9 else d * 2) for i, d in enumerate(digits))
+    total = sum(
+        d if i % 2 == 0 else (d * 2 - 9 if d * 2 > 9 else d * 2) for i, d in enumerate(digits)
+    )
     return total % 10 == 0
 
 
@@ -95,7 +97,9 @@ class PIIDetector:
     """
 
     PATTERNS = {
-        "email": _PIIPattern("EMAIL", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
+        "email": _PIIPattern(
+            "EMAIL", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+        ),
         "codice_fiscale": _PIIPattern(
             "CF",
             re.compile(
@@ -215,7 +219,9 @@ class SecurityGuard:
     def from_model(cls, model: BaseChatModel) -> "SecurityGuard":
         # Structured output: free-text JSON wrapped in a code fence would fail
         # to parse and block every request.
-        return cls(model.with_structured_output(GuardVerdict, method="json_schema", include_raw=True))
+        return cls(
+            model.with_structured_output(GuardVerdict, method="json_schema", include_raw=True)
+        )
 
     @traceable(name="security_check")
     async def check(self, user_input: str) -> GuardVerdict:

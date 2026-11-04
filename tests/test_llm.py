@@ -30,7 +30,9 @@ def test_unknown_model_is_rejected():
 
 
 def test_effort_can_be_overridden_per_model():
-    assert build_chat_model("claude-haiku-5-5", get_settings(), effort="low").reasoning_effort == "low"
+    assert (
+        build_chat_model("claude-haiku-5-5", get_settings(), effort="low").reasoning_effort == "low"
+    )
 
 
 def test_configure_langsmith_exports_settings(monkeypatch):
@@ -51,8 +53,9 @@ def test_configure_langsmith_exports_settings(monkeypatch):
     assert os.environ["LANGSMITH_API_KEY"] == "ls-key"
 
 
-@pytest.mark.parametrize("app_env, hidden", [("production", "true"), ("staging", "true"),
-                                             ("development", "false")])
+@pytest.mark.parametrize(
+    "app_env, hidden", [("production", "true"), ("staging", "true"), ("development", "false")]
+)
 def test_traces_hide_content_outside_development(monkeypatch, app_env, hidden):
     # Registered with monkeypatch so the originals are restored afterwards.
     for name in ("LANGSMITH_TRACING", "LANGSMITH_HIDE_INPUTS", "LANGSMITH_HIDE_OUTPUTS"):

@@ -93,16 +93,23 @@ def main(argv: list[str] | None = None) -> None:
         try:
             if args.command == "grant":
                 grant(conn, args.email, args.level, changed_by)
-                print(f"{args.email}: level {args.level} (effective within "
-                      f"{settings.access_cache_seconds:.0f}s)")
+                print(
+                    f"{args.email}: level {args.level} (effective within "
+                    f"{settings.access_cache_seconds:.0f}s)"
+                )
             elif args.command == "revoke":
                 if revoke(conn, args.email, changed_by):
-                    print(f"{args.email}: access revoked (effective within "
-                          f"{settings.access_cache_seconds:.0f}s)")
+                    print(
+                        f"{args.email}: access revoked (effective within "
+                        f"{settings.access_cache_seconds:.0f}s)"
+                    )
                 else:
                     print(f"{args.email} had no access")
             else:
                 for email, level, granted_by in list_users(conn):
-                    print(f"{level or '-':<3} {email}" + (f"  (by {granted_by})" if granted_by else ""))
+                    print(
+                        f"{level or '-':<3} {email}"
+                        + (f"  (by {granted_by})" if granted_by else "")
+                    )
         except UnknownUser as exc:
             raise SystemExit(str(exc)) from None

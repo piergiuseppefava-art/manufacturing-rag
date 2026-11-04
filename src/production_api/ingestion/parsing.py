@@ -21,8 +21,19 @@ from production_api.config import Settings
 
 SUPPORTED_SUFFIXES = frozenset(
     {
-        ".pdf", ".docx", ".pptx", ".xlsx", ".md", ".html", ".htm", ".csv",
-        ".png", ".jpg", ".jpeg", ".tif", ".tiff",  # scans, read with OCR
+        ".pdf",
+        ".docx",
+        ".pptx",
+        ".xlsx",
+        ".md",
+        ".html",
+        ".htm",
+        ".csv",
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".tif",
+        ".tiff",  # scans, read with OCR
     }
 )
 
@@ -79,9 +90,7 @@ class DocumentParser:
             if not body.strip():
                 continue
             content = f"{header}\n{body}"
-            pages = sorted(
-                prov.page_no for item in raw.meta.doc_items for prov in item.prov
-            )
+            pages = sorted(prov.page_no for item in raw.meta.doc_items for prov in item.prov)
             chunks.append(
                 Chunk(
                     content=content,
@@ -102,7 +111,8 @@ def _document_title(document: DoclingDocument) -> str | None:
     followed by a paragraph is not.
     """
     body = [
-        item for item in document.texts
+        item
+        for item in document.texts
         if item.label not in (DocItemLabel.PAGE_HEADER, DocItemLabel.PAGE_FOOTER)
         and item.text.strip()
     ]

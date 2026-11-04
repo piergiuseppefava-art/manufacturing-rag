@@ -38,8 +38,14 @@ class FakeJWKS:
 
 def token(key=PROJECT_KEY, algorithm="ES256", **overrides):
     now = int(time.time())
-    claims = {"sub": "user-1", "email": "mario@azienda.it", "aud": "authenticated",
-              "iss": ISSUER, "iat": now, "exp": now + 3600} | overrides
+    claims = {
+        "sub": "user-1",
+        "email": "mario@azienda.it",
+        "aud": "authenticated",
+        "iss": ISSUER,
+        "iat": now,
+        "exp": now + 3600,
+    } | overrides
     claims = {k: v for k, v in claims.items() if v is not None}
     return jwt.encode(claims, key, algorithm=algorithm, headers={"kid": "k1"})
 
@@ -85,8 +91,11 @@ def test_symmetric_algorithm_is_rejected():
 
     now = int(time.time())
     header = b64(json.dumps({"alg": "HS256", "typ": "JWT", "kid": "k1"}).encode())
-    payload = b64(json.dumps({"sub": "attacker", "aud": "authenticated", "iss": ISSUER,
-                              "iat": now, "exp": now + 60}).encode())
+    payload = b64(
+        json.dumps(
+            {"sub": "attacker", "aud": "authenticated", "iss": ISSUER, "iat": now, "exp": now + 60}
+        ).encode()
+    )
     signature = b64(hmac.new(public_pem, f"{header}.{payload}".encode(), hashlib.sha256).digest())
 
     with pytest.raises(jwt.PyJWTError):
@@ -99,20 +108,28 @@ def test_symmetric_algorithm_is_rejected():
 @pytest.mark.parametrize(
     "db_url, expected",
     [
-        ("postgresql://postgres.abcd1234:pw@aws-0-eu-central-1.pooler.supabase.com:5432/postgres",
-         "https://abcd1234.supabase.co"),
-        ("postgresql://postgres:pw@db.abcd1234.supabase.co:5432/postgres", "https://abcd1234.supabase.co"),
+        (
+            "postgresql://postgres.abcd1234:pw@aws-0-eu-central-1.pooler.supabase.com:5432/postgres",
+            "https://abcd1234.supabase.co",
+        ),
+        (
+            "postgresql://postgres:pw@db.abcd1234.supabase.co:5432/postgres",
+            "https://abcd1234.supabase.co",
+        ),
         ("postgresql://user:pw@localhost:5432/db", None),
     ],
 )
 def test_supabase_url_from_database_url(db_url, expected):
-    settings = Settings(anthropic_api_key="a", openai_api_key="o", supabase_db_url=db_url, supabase_url=None)
+    settings = Settings(
+        anthropic_api_key="a", openai_api_key="o", supabase_db_url=db_url, supabase_url=None
+    )
     assert supabase_url(settings) == expected
 
 
 def test_explicit_supabase_url_wins():
-    settings = Settings(anthropic_api_key="a", openai_api_key="o",
-                        supabase_url="https://custom.example.com/")
+    settings = Settings(
+        anthropic_api_key="a", openai_api_key="o", supabase_url="https://custom.example.com/"
+    )
     assert supabase_url(settings) == "https://custom.example.com"
 
 
@@ -130,7 +147,9 @@ USER_ID = "8d3c1a2e-0000-4000-8000-000000000001"
 
 
 def test_level_is_read_from_the_database(conn, levels):
-    conn.execute("insert into user_access (user_id, level, granted_by) values (%s, 2, 'admin')", (USER_ID,))
+    conn.execute(
+        "insert into user_access (user_id, level, granted_by) values (%s, 2, 'admin')", (USER_ID,)
+    )
     assert levels.level_of(USER_ID) == 2
 
 
@@ -139,7 +158,9 @@ def test_user_without_level_has_none(levels):
 
 
 def test_revocation_applies_when_the_cache_expires(conn, levels, monkeypatch):
-    conn.execute("insert into user_access (user_id, level, granted_by) values (%s, 2, 'admin')", (USER_ID,))
+    conn.execute(
+        "insert into user_access (user_id, level, granted_by) values (%s, 2, 'admin')", (USER_ID,)
+    )
     now = [1000.0]
     monkeypatch.setattr("production_api.auth.time.monotonic", lambda: now[0])
     assert levels.level_of(USER_ID) == 2
@@ -166,7 +187,8 @@ def api(monkeypatch):
     rag = FakeRag()
     monkeypatch.setattr(main, "build_rag_service", lambda settings: rag)
     monkeypatch.setattr(
-        main, "build_authenticator",
+        main,
+        "build_authenticator",
         lambda settings, rag: Authenticator(verifier(), FakeLevels({"user-1": 1, "user-2": 2})),
     )
     monkeypatch.setattr(main, "build_audit_log", lambda rag: None)
@@ -211,8 +233,11 @@ def test_user_without_level_is_forbidden(api):
 
 def test_unreachable_signing_keys_is_unavailable_not_unauthorized(api, monkeypatch):
     client, rag = api
-    monkeypatch.setattr(main, "authenticator", Authenticator(
-        verifier(error=jwt.PyJWKClientConnectionError("timeout")), FakeLevels({})))
+    monkeypatch.setattr(
+        main,
+        "authenticator",
+        Authenticator(verifier(error=jwt.PyJWKClientConnectionError("timeout")), FakeLevels({})),
+    )
     assert ask(client, token()).status_code == 503
 
 

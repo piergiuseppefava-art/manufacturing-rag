@@ -13,14 +13,32 @@ from production_api.answering.generator import (
 from production_api.retrieval.search import Passage
 
 TORQUES = Passage(
-    chunk_id=1, document_id=1, title="Manuale pressa 3", doc_code="SOP-012", revision="C",
-    source_id="/docs/SOP-012_rev C.pdf", source_url=None, section="5 Coppie di serraggio",
-    page_start=2, page_end=2, content="| M10 | 8.8 | 49 |", score=0.03,
+    chunk_id=1,
+    document_id=1,
+    title="Manuale pressa 3",
+    doc_code="SOP-012",
+    revision="C",
+    source_id="/docs/SOP-012_rev C.pdf",
+    source_url=None,
+    section="5 Coppie di serraggio",
+    page_start=2,
+    page_end=2,
+    content="| M10 | 8.8 | 49 |",
+    score=0.03,
 )
 ALARMS = Passage(
-    chunk_id=2, document_id=1, title="Manuale pressa 3", doc_code="SOP-012", revision="C",
-    source_id="/docs/SOP-012_rev C.pdf", source_url=None, section="6 Allarmi",
-    page_start=3, page_end=3, content="Allarme E-4521: pressione olio insufficiente.", score=0.02,
+    chunk_id=2,
+    document_id=1,
+    title="Manuale pressa 3",
+    doc_code="SOP-012",
+    revision="C",
+    source_id="/docs/SOP-012_rev C.pdf",
+    source_url=None,
+    section="6 Allarmi",
+    page_start=3,
+    page_end=3,
+    content="Allarme E-4521: pressione olio insufficiente.",
+    score=0.02,
 )
 PASSAGES = [TORQUES, ALARMS]
 
@@ -75,7 +93,9 @@ async def test_prompt_contains_numbered_passages_and_question():
 
     system, human = model.prompts[0]
     assert system.content == SYSTEM_PROMPT
-    assert "[1] SOP-012 | rev. C | 5 Coppie di serraggio | p. 2\n| M10 | 8.8 | 49 |" in human.content
+    assert (
+        "[1] SOP-012 | rev. C | 5 Coppie di serraggio | p. 2\n| M10 | 8.8 | 49 |" in human.content
+    )
     assert "[2] SOP-012 | rev. C | 6 Allarmi | p. 3" in human.content
     assert human.content.endswith("Answer in Italian.\nQuestion: Coppia della vite M10?")
 
@@ -127,10 +147,16 @@ async def test_no_passages_means_not_found_without_calling_the_model():
 
 @pytest.mark.anyio
 async def test_model_says_not_found():
-    model = FakeModel(output(Answer(found=False, answer="I documenti non lo indicano.", citations=[])))
+    model = FakeModel(
+        output(Answer(found=False, answer="I documenti non lo indicano.", citations=[]))
+    )
     result = await generator(model).answer("Coppia della vite M30?", PASSAGES)
 
-    assert (result.status, result.text, result.citations) == ("not_found", "I documenti non lo indicano.", [])
+    assert (result.status, result.text, result.citations) == (
+        "not_found",
+        "I documenti non lo indicano.",
+        [],
+    )
 
 
 @pytest.mark.anyio
@@ -155,8 +181,10 @@ async def test_number_must_come_from_a_cited_passage():
 
 @pytest.mark.parametrize(
     "text, citations, detail",
-    [("Olio insufficiente [3].", [3], "invalid citations [3]"),
-     ("Olio insufficiente.", [], "no citations")],
+    [
+        ("Olio insufficiente [3].", [3], "invalid citations [3]"),
+        ("Olio insufficiente.", [], "no citations"),
+    ],
 )
 @pytest.mark.anyio
 async def test_bad_citations_are_withheld(text, citations, detail):
@@ -171,8 +199,14 @@ async def test_bad_citations_are_withheld(text, citations, detail):
 @pytest.mark.anyio
 async def test_refusal_falls_back_to_second_model():
     primary = FakeModel(output(stop_reason="refusal"))
-    fallback = FakeModel(found("49 Nm [1].", [1]) | {"raw": AIMessage(
-        content="", response_metadata={"stop_reason": "stop", "model_name": "gpt-4o-mini"})})
+    fallback = FakeModel(
+        found("49 Nm [1].", [1])
+        | {
+            "raw": AIMessage(
+                content="", response_metadata={"stop_reason": "stop", "model_name": "gpt-4o-mini"}
+            )
+        }
+    )
     result = await generator(primary, fallback).answer("Coppia M10?", PASSAGES)
 
     assert (result.status, result.model_used) == ("answered", "gpt-4o-mini")
@@ -181,7 +215,9 @@ async def test_refusal_falls_back_to_second_model():
 @pytest.mark.anyio
 async def test_api_error_falls_back_to_second_model():
     primary = FakeModel(RuntimeError("503 overloaded"))
-    result = await generator(primary, FakeModel(found("49 Nm [1].", [1]))).answer("Coppia M10?", PASSAGES)
+    result = await generator(primary, FakeModel(found("49 Nm [1].", [1]))).answer(
+        "Coppia M10?", PASSAGES
+    )
 
     assert result.status == "answered"
 

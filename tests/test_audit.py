@@ -12,32 +12,53 @@ def audit_log(conn, db_uri):
 
 
 def entry(**fields):
-    values = dict(reference="ref1", user_id="u1", user_level=2,
-                  question="Coppia M10?", status="answered") | fields
+    values = (
+        dict(
+            reference="ref1", user_id="u1", user_level=2, question="Coppia M10?", status="answered"
+        )
+        | fields
+    )
     return AuditEntry(**values)
 
 
 def test_entry_is_written(conn, audit_log):
-    audit_log.record(entry(
-        answer="49 Nm [1].", model_used="claude-sonnet-5-5", latency_ms=1234.6,
-        sources=[{"number": 1, "doc_code": "SOP-012", "revision": "C", "page_start": 2}],
-    ))
+    audit_log.record(
+        entry(
+            answer="49 Nm [1].",
+            model_used="claude-sonnet-5-5",
+            latency_ms=1234.6,
+            sources=[{"number": 1, "doc_code": "SOP-012", "revision": "C", "page_start": 2}],
+        )
+    )
     row = conn.execute(
         "select reference, user_id, user_level, question, status, answer, sources,"
         " model_used, cached, latency_ms from query_log"
     ).fetchone()
-    assert row == ("ref1", "u1", 2, "Coppia M10?", "answered", "49 Nm [1].",
-                   [{"number": 1, "doc_code": "SOP-012", "revision": "C", "page_start": 2}],
-                   "claude-sonnet-5-5", False, 1235)
+    assert row == (
+        "ref1",
+        "u1",
+        2,
+        "Coppia M10?",
+        "answered",
+        "49 Nm [1].",
+        [{"number": 1, "doc_code": "SOP-012", "revision": "C", "page_start": 2}],
+        "claude-sonnet-5-5",
+        False,
+        1235,
+    )
 
 
 def test_personal_data_is_masked_before_writing(conn, audit_log):
-    audit_log.record(entry(
-        question="Sono mario.rossi@azienda.it, CF RSSMRA85T10A562S: cosa devo fare?",
-        answer="Chiamare il tel. 0521 123456 [1].",
-        detail="Guard blocked: user wrote mario.rossi@azienda.it",
-    ))
-    question, answer, detail = conn.execute("select question, answer, detail from query_log").fetchone()
+    audit_log.record(
+        entry(
+            question="Sono mario.rossi@azienda.it, CF RSSMRA85T10A562S: cosa devo fare?",
+            answer="Chiamare il tel. 0521 123456 [1].",
+            detail="Guard blocked: user wrote mario.rossi@azienda.it",
+        )
+    )
+    question, answer, detail = conn.execute(
+        "select question, answer, detail from query_log"
+    ).fetchone()
     assert question == "Sono [EMAIL REDACTED], CF [CF REDACTED]: cosa devo fare?"
     assert answer == "Chiamare il tel. [PHONE REDACTED] [1]."
     assert detail == "Guard blocked: user wrote [EMAIL REDACTED]"
@@ -56,7 +77,9 @@ def test_unknown_status_is_rejected(audit_log):
 def test_purge_deletes_only_entries_past_retention(conn, audit_log):
     audit_log.record(entry(reference="old"))
     audit_log.record(entry(reference="new"))
-    conn.execute("update query_log set asked_at = now() - interval '400 days' where reference = 'old'")
+    conn.execute(
+        "update query_log set asked_at = now() - interval '400 days' where reference = 'old'"
+    )
 
     assert purge(conn, 365) == 1
     assert [row[0] for row in recent(conn)] == ["new"]
@@ -96,6 +119,7 @@ def test_api_writes_to_the_real_audit_log(conn, db_uri, monkeypatch):
         main.app.dependency_overrides.clear()
         pool.close()
 
-    row = conn.execute("select user_id, user_level, status from query_log where reference = %s",
-                       (reference,)).fetchone()
+    row = conn.execute(
+        "select user_id, user_level, status from query_log where reference = %s", (reference,)
+    ).fetchone()
     assert row == ("u7", 3, "answered")

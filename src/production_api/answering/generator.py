@@ -69,9 +69,9 @@ _MESSAGES = {
     },
     "unverified": {
         "it": "Non posso darti una risposta verificata: alcuni dati non trovano "
-              "riscontro nei documenti. Consulta direttamente le fonti indicate.",
+        "riscontro nei documenti. Consulta direttamente le fonti indicate.",
         "en": "I cannot give you a verified answer: some details are not backed by "
-              "the documents. Please check the sources listed directly.",
+        "the documents. Please check the sources listed directly.",
     },
     "refused": {
         "it": "Non posso rispondere a questa domanda.",
@@ -162,7 +162,9 @@ class AnswerGenerator:
         language = detected or "it"
 
         def fixed(status: Status, citations=(), model=None, detail=None) -> GeneratedAnswer:
-            return GeneratedAnswer(status, _MESSAGES[status][language], list(citations), model, detail)
+            return GeneratedAnswer(
+                status, _MESSAGES[status][language], list(citations), model, detail
+            )
 
         if not passages:
             return fixed("not_found")  # nothing to ground an answer on: no LLM call
@@ -186,7 +188,9 @@ class AnswerGenerator:
             return fixed("failed", detail=f"malformed output: {exc}")
 
         if not result.found:
-            return GeneratedAnswer("not_found", result.answer or _MESSAGES["not_found"][language], [], model)
+            return GeneratedAnswer(
+                "not_found", result.answer or _MESSAGES["not_found"][language], [], model
+            )
 
         all_citations = [Citation(i, p) for i, p in enumerate(passages, start=1)]
         cited = set(result.citations) | citation_numbers(result.answer)
@@ -197,7 +201,9 @@ class AnswerGenerator:
 
         numbers = unsupported_numbers(result.answer, [question] + [blocks[n - 1] for n in cited])
         if numbers:
-            return fixed("unverified", all_citations, model, f"numbers not in cited passages: {numbers}")
+            return fixed(
+                "unverified", all_citations, model, f"numbers not in cited passages: {numbers}"
+            )
 
         return GeneratedAnswer(
             "answered",

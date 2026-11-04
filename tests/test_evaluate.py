@@ -4,12 +4,27 @@ from production_api.retrieval.evaluate import EvalCase, evaluate, is_match, load
 from production_api.retrieval.search import Passage
 
 
-def passage(title="SOP-012_rev C", doc_code="SOP-012", section="5 Coppie di serraggio",
-            page_start=3, page_end=4, source_id="/docs/SOP-012_rev C.pdf"):
+def passage(
+    title="SOP-012_rev C",
+    doc_code="SOP-012",
+    section="5 Coppie di serraggio",
+    page_start=3,
+    page_end=4,
+    source_id="/docs/SOP-012_rev C.pdf",
+):
     return Passage(
-        chunk_id=1, document_id=1, title=title, doc_code=doc_code, revision="C",
-        source_id=source_id, source_url=None, section=section,
-        page_start=page_start, page_end=page_end, content="...", score=1.0,
+        chunk_id=1,
+        document_id=1,
+        title=title,
+        doc_code=doc_code,
+        revision="C",
+        source_id=source_id,
+        source_url=None,
+        section=section,
+        page_start=page_start,
+        page_end=page_end,
+        content="...",
+        score=1.0,
     )
 
 

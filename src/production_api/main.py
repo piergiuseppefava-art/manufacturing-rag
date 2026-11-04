@@ -224,8 +224,9 @@ async def chat(
     request_context.set({"reference": reference, "user_id": user.id})
 
     def audit_entry(status: str, elapsed_ms: float, **fields) -> AuditEntry:
-        return AuditEntry(reference, user.id, user.level, body.message, status,
-                          latency_ms=elapsed_ms, **fields)
+        return AuditEntry(
+            reference, user.id, user.level, body.message, status, latency_ms=elapsed_ms, **fields
+        )
 
     # Per access level and index version: an answer built from documents one
     # level may read is never served to another, nor after documents change.
@@ -235,11 +236,17 @@ async def chat(
         elapsed_ms = (time.perf_counter() - start) * 1000
         metrics.record_request(cached["status"], elapsed_ms / 1000, cached=True)
         # Written after the response is sent: the audit never slows an answer.
-        background_tasks.add_task(_record, audit_entry(
-            cached["status"], elapsed_ms, answer=cached["response"],
-            sources=[s.model_dump() for s in cached["sources"]],
-            model_used=cached["model_used"], cached=True,
-        ))
+        background_tasks.add_task(
+            _record,
+            audit_entry(
+                cached["status"],
+                elapsed_ms,
+                answer=cached["response"],
+                sources=[s.model_dump() for s in cached["sources"]],
+                model_used=cached["model_used"],
+                cached=True,
+            ),
+        )
         return ChatResponse(
             **cached,
             thread_id=body.thread_id,
@@ -290,11 +297,17 @@ async def chat(
     }
     if answer.status in CACHEABLE:
         cache.set(key, content)
-    background_tasks.add_task(_record, audit_entry(
-        answer.status, elapsed_ms, answer=answer.text,
-        sources=[s.model_dump() for s in content["sources"]],
-        model_used=answer.model_used, detail=answer.detail,
-    ))
+    background_tasks.add_task(
+        _record,
+        audit_entry(
+            answer.status,
+            elapsed_ms,
+            answer=answer.text,
+            sources=[s.model_dump() for s in content["sources"]],
+            model_used=answer.model_used,
+            detail=answer.detail,
+        ),
+    )
     return ChatResponse(
         **content,
         thread_id=body.thread_id,

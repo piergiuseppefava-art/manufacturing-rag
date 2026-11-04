@@ -8,9 +8,7 @@ from langchain_openai import ChatOpenAI
 from production_api.config import Settings
 
 
-def build_chat_model(
-    model: str, settings: Settings, effort: str | None = None
-) -> BaseChatModel:
+def build_chat_model(model: str, settings: Settings, effort: str | None = None) -> BaseChatModel:
     """Create a chat model for `model`, choosing the provider from its name.
 
     `effort` overrides settings.llm_effort for Claude models.
@@ -31,4 +29,3 @@ def build_chat_model(
     if model.startswith("gpt"):
         return ChatOpenAI(api_key=settings.openai_api_key, temperature=0, **common)
     raise ValueError(f"Unsupported model: {model!r}")
-

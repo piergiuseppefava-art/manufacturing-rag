@@ -56,14 +56,19 @@ class Ingestor:
             raise FileNotFoundError(path)
 
         files = sorted(
-            p for p in path.rglob("*")
-            if p.is_file() and not any(part.startswith((".", "~$")) for part in p.relative_to(path).parts)
+            p
+            for p in path.rglob("*")
+            if p.is_file()
+            and not any(part.startswith((".", "~$")) for part in p.relative_to(path).parts)
         )
         results = [self.ingest_file(p, allowed_levels) for p in files]
         if prune:
             seen = [str(p) for p in files]
             archived = store.archive_missing(self.conn, SOURCE, f"{path}/", seen)
-            results += [FileResult(source_id, "archived", "file no longer present") for source_id in archived]
+            results += [
+                FileResult(source_id, "archived", "file no longer present")
+                for source_id in archived
+            ]
         return results
 
     def ingest_file(self, path: Path, allowed_levels: list[int]) -> FileResult:
@@ -75,7 +80,9 @@ class Ingestor:
         except Exception as exc:  # one bad file must not stop the run
             return FileResult(source_id, "error", f"{type(exc).__name__}: {exc}")
 
-    def _ingest_supported(self, path: Path, source_id: str, allowed_levels: list[int]) -> FileResult:
+    def _ingest_supported(
+        self, path: Path, source_id: str, allowed_levels: list[int]
+    ) -> FileResult:
         content_hash = _sha256(path)
         state = store.stored_state(
             self.conn, SOURCE, source_id, content_hash, self.embedder.model_name
@@ -92,7 +99,11 @@ class Ingestor:
         embeddings = self.embedder.embed_documents([c.content for c in parsed.chunks])
         bad = [len(e) for e in embeddings if len(e) != EMBEDDING_DIMENSIONS]
         if bad:
-            return FileResult(source_id, "error", f"embedding has {bad[0]} dimensions, expected {EMBEDDING_DIMENSIONS}")
+            return FileResult(
+                source_id,
+                "error",
+                f"embedding has {bad[0]} dimensions, expected {EMBEDDING_DIMENSIONS}",
+            )
 
         language = detect_language(" ".join(c.content for c in parsed.chunks))
         version = store.DocumentVersion(
@@ -123,7 +134,8 @@ class Ingestor:
         warning = (
             f"possible credentials ({', '.join(locations)}): anyone allowed to read "
             "this document can get them as an answer; remove them from the source"
-            if locations else None
+            if locations
+            else None
         )
         return FileResult(source_id, status, f"{len(parsed.chunks)} chunks", warning)
 

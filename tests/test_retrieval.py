@@ -15,8 +15,13 @@ MANUALE = [
 
 def add_document(conn, name, texts, levels, embedder, model=None, **metadata):
     chunks = [
-        Chunk(content=text, section=f"Sezione {i + 1}", page_start=i + 1,
-              page_end=i + 1, token_count=len(text.split()))
+        Chunk(
+            content=text,
+            section=f"Sezione {i + 1}",
+            page_start=i + 1,
+            page_end=i + 1,
+            token_count=len(text.split()),
+        )
         for i, text in enumerate(texts)
     ]
     version = DocumentVersion(
@@ -37,11 +42,14 @@ def library(conn):
     """Four documents, one per access combination. Returns the embedder factory."""
 
     def build(embedder):
-        add_document(conn, "manuale", MANUALE, [1], embedder,
-                     doc_code="SOP-012", revision="C")
+        add_document(conn, "manuale", MANUALE, [1], embedder, doc_code="SOP-012", revision="C")
         add_document(conn, "ricerca", ["Prototipo stampo in materiale composito"], [2], embedder)
-        add_document(conn, "emergenza", ["Emergenza: premere il pulsante di arresto"], [1, 2], embedder)
-        add_document(conn, "contratto", ["Contratto integrativo e premi di produzione"], [], embedder)
+        add_document(
+            conn, "emergenza", ["Emergenza: premere il pulsante di arresto"], [1, 2], embedder
+        )
+        add_document(
+            conn, "contratto", ["Contratto integrativo e premi di produzione"], [], embedder
+        )
         return embedder
 
     return build
@@ -145,8 +153,9 @@ def test_documents_no_longer_in_force_are_excluded(conn, library, status):
 
 def test_chunks_from_another_embedding_model_are_excluded(conn, library):
     embedder = library(BagOfWordsEmbedder())
-    add_document(conn, "vecchio", ["Allarme E-4521 vecchia procedura"], [1], embedder,
-                 model="old-model")
+    add_document(
+        conn, "vecchio", ["Allarme E-4521 vecchia procedura"], [1], embedder, model="old-model"
+    )
     passages = Retriever(conn, embedder, top_k=50).search("Allarme E-4521", 3)
 
     assert "vecchio" not in titles(passages)

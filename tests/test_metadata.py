@@ -26,7 +26,9 @@ def test_code_and_revision_from_file_name(stem, code, revision):
 
 
 def test_detects_italian():
-    text = "Lubrificare le guide della pressa con il grasso indicato nella tabella per non danneggiare"
+    text = (
+        "Lubrificare le guide della pressa con il grasso indicato nella tabella per non danneggiare"
+    )
     assert detect_language(text) == "it"
 
 

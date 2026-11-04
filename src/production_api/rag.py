@@ -113,7 +113,11 @@ class RagService:
     def _search(self, question: str, user_level: int):
         with self.pool.connection() as conn:
             retriever = Retriever(
-                conn, self.embedder, self.reranker, self.candidates, self.top_k,
+                conn,
+                self.embedder,
+                self.reranker,
+                self.candidates,
+                self.top_k,
                 iterative_scan=self._iterative_scan,
             )
             return retriever.search(question, user_level)

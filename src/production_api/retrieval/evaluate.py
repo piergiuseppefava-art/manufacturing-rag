@@ -87,7 +87,9 @@ def load_cases(path: Path) -> list[EvalCase]:
         if level not in (1, 2, 3):
             raise ValueError(f"line {line}: livello must be 1, 2 or 3")
         cases.append(
-            EvalCase(values["domanda"], values["documento"], values.get("sezione") or None, page, level)
+            EvalCase(
+                values["domanda"], values["documento"], values.get("sezione") or None, page, level
+            )
         )
     if not cases:
         raise ValueError(f"{path} has no questions")
@@ -133,7 +135,9 @@ def format_report(reports: dict[str, Report], top_k: int) -> str:
             lines.append(f"\nMissed ({name}):")
             for miss in report.misses:
                 found = "; ".join(f"{p.title} / {p.section}" for p in miss.retrieved[:3])
-                lines.append(f"- {miss.case.question}\n    expected {miss.case.document}, got: {found or 'nothing'}")
+                lines.append(
+                    f"- {miss.case.question}\n    expected {miss.case.document}, got: {found or 'nothing'}"
+                )
     return "\n".join(lines)
 
 
@@ -165,10 +169,16 @@ def main(argv: list[str] | None = None) -> None:
 
     embedder = build_embedder(settings)
     with connect(settings.supabase_db_url.get_secret_value()) as conn:
-        configurations = {"no reranker": Retriever(conn, embedder, None, settings.retrieval_candidates, args.top_k)}
+        configurations = {
+            "no reranker": Retriever(
+                conn, embedder, None, settings.retrieval_candidates, args.top_k
+            )
+        }
         if args.reranker:
             reranker = CrossEncoderReranker(args.reranker, settings.embedding_device)
-            configurations["reranker"] = Retriever(conn, embedder, reranker, settings.retrieval_candidates, args.top_k)
+            configurations["reranker"] = Retriever(
+                conn, embedder, reranker, settings.retrieval_candidates, args.top_k
+            )
         reports = {}
         for name, retriever in configurations.items():
             retriever.search(cases[0].question, cases[0].user_level)  # warm-up, not timed

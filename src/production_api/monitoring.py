@@ -81,20 +81,28 @@ class MetricsCollector:
         self.prices = DEFAULT_MODEL_PRICES if prices is None else prices
         self.registry = CollectorRegistry()  # own registry: no clash between instances
         self.requests = Counter(
-            "production_api_requests", "Chat requests by outcome",
-            ["status", "cached"], registry=self.registry,
+            "production_api_requests",
+            "Chat requests by outcome",
+            ["status", "cached"],
+            registry=self.registry,
         )
         self.duration = Histogram(
-            "production_api_request_duration_seconds", "Chat request duration",
-            buckets=(0.1, 0.5, 1, 2, 3, 5, 8, 13, 20, 30), registry=self.registry,
+            "production_api_request_duration_seconds",
+            "Chat request duration",
+            buckets=(0.1, 0.5, 1, 2, 3, 5, 8, 13, 20, 30),
+            registry=self.registry,
         )
         self.tokens = Counter(
-            "production_api_llm_tokens", "LLM tokens used",
-            ["model", "type"], registry=self.registry,
+            "production_api_llm_tokens",
+            "LLM tokens used",
+            ["model", "type"],
+            registry=self.registry,
         )
         self.cost = Counter(
-            "production_api_llm_cost_usd", "Estimated LLM cost from list prices",
-            ["model"], registry=self.registry,
+            "production_api_llm_cost_usd",
+            "Estimated LLM cost from list prices",
+            ["model"],
+            registry=self.registry,
         )
 
     def record_request(self, status: str, duration_seconds: float, cached: bool = False) -> None:

@@ -12,9 +12,18 @@ from production_api.retrieval.search import Passage
 from production_api.security import GuardUnavailable
 
 PASSAGE = Passage(
-    chunk_id=1, document_id=1, title="Manuale pressa 3", doc_code="SOP-012", revision="C",
-    source_id="/srv/documenti/Riservato/SOP-012_rev C.pdf", source_url=None,
-    section="5 Coppie di serraggio", page_start=2, page_end=2, content="| M10 | 49 |", score=0.1,
+    chunk_id=1,
+    document_id=1,
+    title="Manuale pressa 3",
+    doc_code="SOP-012",
+    revision="C",
+    source_id="/srv/documenti/Riservato/SOP-012_rev C.pdf",
+    source_url=None,
+    section="5 Coppie di serraggio",
+    page_start=2,
+    page_end=2,
+    content="| M10 | 49 |",
+    score=0.1,
 )
 ANSWERED = GeneratedAnswer("answered", "49 Nm [1].", [Citation(1, PASSAGE)], "claude-sonnet-5-5")
 
@@ -95,11 +104,19 @@ def test_answer_with_sources(client, rag):
     assert body["response"] == "49 Nm [1]."
     assert body["status"] == "answered"
     assert body["model_used"] == "claude-sonnet-5-5"
-    assert body["sources"] == [{
-        "number": 1, "title": "Manuale pressa 3", "doc_code": "SOP-012", "revision": "C",
-        "section": "5 Coppie di serraggio", "page_start": 2, "page_end": 2,
-        "file": "SOP-012_rev C.pdf", "url": None,
-    }]
+    assert body["sources"] == [
+        {
+            "number": 1,
+            "title": "Manuale pressa 3",
+            "doc_code": "SOP-012",
+            "revision": "C",
+            "section": "5 Coppie di serraggio",
+            "page_start": 2,
+            "page_end": 2,
+            "file": "SOP-012_rev C.pdf",
+            "url": None,
+        }
+    ]
     assert rag.calls == [("Coppia della vite M10?", 1)]
 
 
@@ -238,9 +255,21 @@ def test_tokens_of_every_model_call_are_counted(client, monkeypatch, rag):
     from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
     from langchain_core.messages import AIMessage
 
-    model = GenericFakeChatModel(messages=iter([AIMessage(
-        content="x", usage_metadata={"input_tokens": 1500, "output_tokens": 200, "total_tokens": 1700},
-        response_metadata={"model_name": "claude-sonnet-5-5"})]))
+    model = GenericFakeChatModel(
+        messages=iter(
+            [
+                AIMessage(
+                    content="x",
+                    usage_metadata={
+                        "input_tokens": 1500,
+                        "output_tokens": 200,
+                        "total_tokens": 1700,
+                    },
+                    response_metadata={"model_name": "claude-sonnet-5-5"},
+                )
+            ]
+        )
+    )
     original_ask = rag.ask
 
     async def ask_calling_a_model(question, level):
@@ -251,7 +280,8 @@ def test_tokens_of_every_model_call_are_counted(client, monkeypatch, rag):
     ask(client)
 
     tokens = main.metrics.registry.get_sample_value(
-        "production_api_llm_tokens_total", {"model": "claude-sonnet-5-5", "type": "input"})
+        "production_api_llm_tokens_total", {"model": "claude-sonnet-5-5", "type": "input"}
+    )
     assert tokens == 1500
 
 
@@ -276,7 +306,11 @@ def test_answer_is_recorded_with_its_reference(client, audit):
     assert entry.reference == body["reference"]
     assert (entry.user_id, entry.user_level, entry.question) == ("u1", 1, "Coppia della vite M10?")
     assert (entry.status, entry.answer, entry.model_used, entry.cached) == (
-        "answered", "49 Nm [1].", "claude-sonnet-5-5", False)
+        "answered",
+        "49 Nm [1].",
+        "claude-sonnet-5-5",
+        False,
+    )
     assert entry.sources[0]["doc_code"] == "SOP-012"
 
 
@@ -299,7 +333,9 @@ def test_blocked_question_is_recorded_with_the_reason(client, rag, audit):
 
 
 def test_withheld_answer_is_recorded_with_why(client, rag, audit):
-    rag.answer = GeneratedAnswer("unverified", "Non verificata.", [], "m", "numbers not in cited passages: ['52']")
+    rag.answer = GeneratedAnswer(
+        "unverified", "Non verificata.", [], "m", "numbers not in cited passages: ['52']"
+    )
     ask(client)
 
     assert audit.entries[0].detail == "numbers not in cited passages: ['52']"

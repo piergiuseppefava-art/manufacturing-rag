@@ -11,8 +11,6 @@ from production_api.security import GuardVerdict, SecurePipeline
 from tests.fakes import BagOfWordsEmbedder
 
 
-
-
 class RecordingGenerator:
     """Answers by citing every passage it receives, and records them."""
 
@@ -65,10 +63,15 @@ def add_document(conn, name, text, levels):
     embedder = BagOfWordsEmbedder()
     chunk = Chunk(content=text, section=None, page_start=1, page_end=1, token_count=5)
     version = DocumentVersion(
-        source="filesystem", source_id=f"/docs/{name}.pdf", title=name,
-        content_hash=name, allowed_levels=levels,
+        source="filesystem",
+        source_id=f"/docs/{name}.pdf",
+        title=name,
+        content_hash=name,
+        allowed_levels=levels,
     )
-    return save_version(conn, version, [chunk], embedder.embed_documents([text]), embedder.model_name)
+    return save_version(
+        conn, version, [chunk], embedder.embed_documents([text]), embedder.model_name
+    )
 
 
 @pytest.fixture
@@ -79,7 +82,9 @@ def make_service(conn, db_uri):
         pool = create_pool(db_uri, max_size=2)
         pools.append(pool)
         return RagService(
-            SecurePipeline(guard or FakeGuard()), pool, BagOfWordsEmbedder(),
+            SecurePipeline(guard or FakeGuard()),
+            pool,
+            BagOfWordsEmbedder(),
             generator or RecordingGenerator(),
         )
 
@@ -94,10 +99,18 @@ def documents(conn):
     add_document(conn, "progetto-ricerca", "Allarme prototipo pressa sperimentale", [2])
 
 
-@pytest.mark.parametrize("level, visible", [(1, {"manuale-produzione"}), (2, {"progetto-ricerca"}),
-                                            (3, {"manuale-produzione", "progetto-ricerca"})])
+@pytest.mark.parametrize(
+    "level, visible",
+    [
+        (1, {"manuale-produzione"}),
+        (2, {"progetto-ricerca"}),
+        (3, {"manuale-produzione", "progetto-ricerca"}),
+    ],
+)
 @pytest.mark.anyio
-async def test_only_passages_of_the_user_level_reach_the_model(make_service, documents, level, visible):
+async def test_only_passages_of_the_user_level_reach_the_model(
+    make_service, documents, level, visible
+):
     generator = RecordingGenerator()
     result = await make_service(generator=generator).ask("Allarme pressa", level)
 

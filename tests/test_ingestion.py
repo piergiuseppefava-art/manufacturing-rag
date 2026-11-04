@@ -233,8 +233,10 @@ def test_failed_update_keeps_previous_version_active(conn, make_ingestor, docs):
 
 
 def test_table_rows_are_never_split(parser, tmp_path):
-    rows = [(f"M{size}", torque) for size, torque in
-            [(6, 10), (8, 25), (10, 49), (12, 85), (14, 135), (16, 210), (20, 410)]]
+    rows = [
+        (f"M{size}", torque)
+        for size, torque in [(6, 10), (8, 25), (10, 49), (12, 85), (14, 135), (16, 210), (20, 410)]
+    ]
     table = "| Vite | Classe | Coppia (Nm) |\n|---|---|---|\n" + "".join(
         f"| {bolt} | 8.8 | {torque} |\n" for bolt, torque in rows
     )
@@ -276,8 +278,14 @@ def _doc(*items):
     [
         ([("title", "Manuale pressa 3"), ("heading", "1 Scopo")], "Manuale pressa 3"),
         ([("heading", "Manuale pressa 4"), ("heading", "4 Lubrificazione")], "Manuale pressa 4"),
-        ([("page_header", "SOP-012 Rev. C"), ("heading", "Manuale pressa 4"),
-          ("heading", "4 Lubrificazione")], "Manuale pressa 4"),
+        (
+            [
+                ("page_header", "SOP-012 Rev. C"),
+                ("heading", "Manuale pressa 4"),
+                ("heading", "4 Lubrificazione"),
+            ],
+            "Manuale pressa 4",
+        ),
         ([("heading", "1 Scopo"), ("text", "Questa procedura descrive...")], None),
         ([("text", "Solo testo.")], None),
     ],

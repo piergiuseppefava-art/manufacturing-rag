@@ -43,9 +43,15 @@ class AuditLog:
                 values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
-                    entry.reference, entry.user_id, entry.user_level, mask(entry.question),
-                    entry.status, mask(entry.answer) if entry.answer else None,
-                    Jsonb(entry.sources), entry.model_used, entry.cached,
+                    entry.reference,
+                    entry.user_id,
+                    entry.user_level,
+                    mask(entry.question),
+                    entry.status,
+                    mask(entry.answer) if entry.answer else None,
+                    Jsonb(entry.sources),
+                    entry.model_used,
+                    entry.cached,
                     round(entry.latency_ms) if entry.latency_ms is not None else None,
                     mask(entry.detail) if entry.detail else None,
                 ),
@@ -79,7 +85,9 @@ def main(argv: list[str] | None = None) -> None:
     from production_api.db.connection import connect
 
     settings = get_settings()
-    parser = argparse.ArgumentParser(prog="production-api-audit", description="Read or purge the audit log.")
+    parser = argparse.ArgumentParser(
+        prog="production-api-audit", description="Read or purge the audit log."
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     show = commands.add_parser("show", help="latest questions, or one by reference")
     show.add_argument("--reference")
@@ -94,15 +102,25 @@ def main(argv: list[str] | None = None) -> None:
         if args.command == "purge":
             print(f"Deleted {purge(conn, args.days)} entries older than {args.days} days")
             return
-        for reference, asked_at, user_id, level, status, question, answer, sources, detail in recent(
-            conn, args.limit, args.reference
-        ):
+        for (
+            reference,
+            asked_at,
+            user_id,
+            level,
+            status,
+            question,
+            answer,
+            sources,
+            detail,
+        ) in recent(conn, args.limit, args.reference):
             print(f"[{reference}] {asked_at:%Y-%m-%d %H:%M} user={user_id} level={level} {status}")
             print(f"  Q: {question}")
             if answer:
                 print(f"  A: {answer}")
             for source in sources:
-                print(f"  [{source.get('number')}] {source.get('doc_code') or source.get('title')} "
-                      f"rev. {source.get('revision')} p. {source.get('page_start')} ({source.get('file')})")
+                print(
+                    f"  [{source.get('number')}] {source.get('doc_code') or source.get('title')} "
+                    f"rev. {source.get('revision')} p. {source.get('page_start')} ({source.get('file')})"
+                )
             if detail:
                 print(f"  detail: {detail}")

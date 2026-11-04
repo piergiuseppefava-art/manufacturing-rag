@@ -57,6 +57,7 @@ def test_exceptions_are_included_and_masked():
         raise RuntimeError("cannot reach mario@azienda.it")
     except RuntimeError:
         import sys
+
         line = json.loads(JSONFormatter().format(record("failed", logging.ERROR, sys.exc_info())))
     assert "RuntimeError: cannot reach [EMAIL REDACTED]" in line["message"]
 
@@ -79,31 +80,48 @@ def test_requests_are_counted_by_outcome():
 
     assert sample(metrics, "production_api_requests_total", status="answered", cached="false") == 1
     assert sample(metrics, "production_api_requests_total", status="answered", cached="true") == 1
-    assert sample(metrics, "production_api_requests_total", status="unverified", cached="false") == 1
+    assert (
+        sample(metrics, "production_api_requests_total", status="unverified", cached="false") == 1
+    )
     assert sample(metrics, "production_api_request_duration_seconds_count") == 3
 
 
 def test_tokens_and_cost_per_model():
     metrics = MetricsCollector()
-    metrics.record_usage({
-        "claude-sonnet-5-5": {"input_tokens": 1_000_000, "output_tokens": 100_000},
-        "claude-haiku-5-5": {"input_tokens": 200_000, "output_tokens": 0},
-    })
-    assert sample(metrics, "production_api_llm_tokens_total", model="claude-sonnet-5-5", type="input") == 1_000_000
-    assert sample(metrics, "production_api_llm_cost_usd_total", model="claude-sonnet-5-5") == pytest.approx(3.00)
-    assert sample(metrics, "production_api_llm_cost_usd_total", model="claude-haiku-5-5") == pytest.approx(0.02)
+    metrics.record_usage(
+        {
+            "claude-sonnet-5-5": {"input_tokens": 1_000_000, "output_tokens": 100_000},
+            "claude-haiku-5-5": {"input_tokens": 200_000, "output_tokens": 0},
+        }
+    )
+    assert (
+        sample(metrics, "production_api_llm_tokens_total", model="claude-sonnet-5-5", type="input")
+        == 1_000_000
+    )
+    assert sample(
+        metrics, "production_api_llm_cost_usd_total", model="claude-sonnet-5-5"
+    ) == pytest.approx(3.00)
+    assert sample(
+        metrics, "production_api_llm_cost_usd_total", model="claude-haiku-5-5"
+    ) == pytest.approx(0.02)
 
 
 def test_dated_snapshot_uses_the_model_price():
     metrics = MetricsCollector({"gpt-4o-mini": (0.15, 0.60)})
-    metrics.record_usage({"gpt-4o-mini-2024-07-18": {"input_tokens": 1_000_000, "output_tokens": 0}})
-    assert sample(metrics, "production_api_llm_cost_usd_total", model="gpt-4o-mini-2024-07-18") == pytest.approx(0.15)
+    metrics.record_usage(
+        {"gpt-4o-mini-2024-07-18": {"input_tokens": 1_000_000, "output_tokens": 0}}
+    )
+    assert sample(
+        metrics, "production_api_llm_cost_usd_total", model="gpt-4o-mini-2024-07-18"
+    ) == pytest.approx(0.15)
 
 
 def test_unpriced_model_is_counted_in_tokens_only():
     metrics = MetricsCollector({})
     metrics.record_usage({"local-model": {"input_tokens": 10, "output_tokens": 5}})
-    assert sample(metrics, "production_api_llm_tokens_total", model="local-model", type="output") == 5
+    assert (
+        sample(metrics, "production_api_llm_tokens_total", model="local-model", type="output") == 5
+    )
     assert b"production_api_llm_cost_usd_total{" not in metrics.render()
 
 
