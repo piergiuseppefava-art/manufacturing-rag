@@ -52,9 +52,14 @@ class Settings(BaseSettings):
     chunk_tokenizer: str = "BAAI/bge-m3"
     chunk_max_tokens: int = 512
     # Read from file names; each pattern has exactly one capture group.
-    doc_code_pattern: str = r"(?<![A-Za-z0-9])([A-Z]{2,5}-\d{2,5})(?!\d)"
+    # The code must open the name, optionally after a type prefix
+    # ("SOP-012 ...", "CMP - PD-10012 - ..."): a code merely mentioned in a
+    # title ("FAQ - Can PD-10062 replace PD-10061") is not the document's own.
+    doc_code_pattern: str = r"^(?:[A-Z]{2,5}\s+-\s+)?([A-Z]{2,5}-\d{2,5})(?!\d)"
+    # A letter, a number, or a date-style revision such as "Rev2026-01".
     revision_pattern: str = (
-        r"(?i)(?<![A-Za-z])rev(?:isione|ision)?[\s._-]*([A-Z]|\d{1,3})(?![A-Za-z0-9])"
+        r"(?i)(?<![A-Za-z])rev(?:isione|ision)?[\s._-]*"
+        r"(\d{4}-\d{2}|[A-Z]|\d{1,3})(?![A-Za-z0-9])"
     )
 
     # Personal data masking. For the LLM: questions sent to external models

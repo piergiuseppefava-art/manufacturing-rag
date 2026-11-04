@@ -18,6 +18,14 @@ settings = get_settings()
         ("Manuale pressa 3", None, None),
         ("review meeting notes", None, None),
         ("Allarme E-4521", None, None),
+        # A type prefix before the code
+        ("CMP - PD-10062 - Pattino guida lineare asse Y equivalente", "PD-10062", None),
+        # A code mentioned in the title is not the document's own code
+        ("FAQ - Posso montare il pattino equivalente PD-10062 al posto del PD-10061", None, None),
+        ("Manuale pressa SOP-012", None, None),
+        # Date-style revisions
+        ("FONTE - Distinta - Ricambi DX400-DX600 Export ERP - Rev2026-01", None, "2026-01"),
+        ("SOP-012 rev.2025-11", "SOP-012", "2025-11"),
     ],
 )
 def test_code_and_revision_from_file_name(stem, code, revision):
