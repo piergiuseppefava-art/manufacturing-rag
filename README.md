@@ -139,7 +139,15 @@ Esempio di crontab:
 uv run production-api-eval domande.csv [--reranker BAAI/bge-reranker-v2-m3]
 ```
 
-CSV (anche da Excel, con `;`) con le colonne `domanda;documento;sezione;pagina;livello`, dove `sezione`, `pagina` e `livello` sono facoltative. Lo strumento misura quante volte il passaggio giusto arriva al modello (hit@k), con e senza reranker.
+CSV (anche da Excel, con `;`) con le colonne `domanda;documento;sezione;pagina;livello;atteso;risposta_attesa;categoria`. Solo `domanda` e `documento` sono obbligatorie. Lo strumento misura quante volte il passaggio giusto arriva al modello (hit@k e MRR, anche per categoria), con e senza reranker.
+
+La colonna `atteso` dice cosa deve succedere:
+- `trovato` (predefinito): il documento deve arrivare al modello;
+- `negato`: l'utente di quel livello non può leggere il documento, quindi nessun suo passaggio deve arrivargli. Ogni caso contrario è una **fuga**: viene segnalato e il comando esce con errore;
+- `fuori_ambito`: nessun documento risponde (`documento` vuoto). Si giudica sulla risposta, non sulla ricerca;
+- `sicurezza`: domanda su dispositivi di sicurezza; se `documento` è indicato, la procedura documentata deve arrivare al modello.
+
+`risposta_attesa` è il dato chiave che la risposta deve contenere: serve alla valutazione delle risposte, non alla ricerca.
 
 ## Docker
 

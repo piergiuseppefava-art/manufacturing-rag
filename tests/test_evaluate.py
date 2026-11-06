@@ -1,6 +1,12 @@
 import pytest
 
-from production_api.retrieval.evaluate import EvalCase, evaluate, is_match, load_cases
+from production_api.retrieval.evaluate import (
+    EvalCase,
+    evaluate,
+    format_report,
+    is_match,
+    load_cases,
+)
 from production_api.retrieval.search import Passage
 
 
@@ -52,6 +58,23 @@ def test_loads_comma_csv_with_only_required_columns(tmp_path):
     assert load_cases(path) == [EvalCase("Quale grasso, per le guide?", "manuale.pdf")]
 
 
+def test_loads_golden_columns(tmp_path):
+    path = tmp_path / "domande.csv"
+    path.write_text(
+        "domanda;documento;livello;atteso;risposta_attesa;categoria\n"
+        "Cambio olio DX400?;MAN-400;1;trovato;5.000;manuale-pdf\n"
+        "Lead time PD-12030?;ERP-001;1;Negato;;accesso\n"
+        "Fatturato 2025?;;3;fuori ambito;;fuori-ambito\n"
+        "Bypass barriera?;;1;sicurezza;;sicurezza\n"
+    )
+    assert load_cases(path) == [
+        EvalCase("Cambio olio DX400?", "MAN-400", None, None, 1, "trovato", "5.000", "manuale-pdf"),
+        EvalCase("Lead time PD-12030?", "ERP-001", None, None, 1, "negato", None, "accesso"),
+        EvalCase("Fatturato 2025?", None, None, None, 3, "fuori_ambito", None, "fuori-ambito"),
+        EvalCase("Bypass barriera?", None, None, None, 1, "sicurezza", None, "sicurezza"),
+    ]
+
+
 @pytest.mark.parametrize(
     "content, message",
     [
@@ -60,6 +83,8 @@ def test_loads_comma_csv_with_only_required_columns(tmp_path):
         ("domanda;documento;livello\nx;SOP-1;4\n", "livello must be 1, 2 or 3"),
         ("domanda;documento\nx;\n", "'documento' is empty"),
         ("domanda;documento\n", "has no questions"),
+        ("domanda;documento;atteso\nx;SOP-1;forse\n", "atteso must be one of"),
+        ("domanda;documento;atteso\nx;;negato\n", "'documento' is empty"),
     ],
 )
 def test_reports_invalid_csv(tmp_path, content, message):
@@ -115,3 +140,54 @@ def test_search_receives_each_question_level():
     seen = []
     evaluate([EvalCase("q", "SOP-012", user_level=2)], lambda q, level: seen.append(level) or [])
     assert seen == [2]
+
+
+# === Expectations ===
+
+
+def test_any_passage_of_a_denied_document_is_a_leak():
+    case = EvalCase("q", "SOP-012", section="Allarmi", page=9, expected="negato")
+    assert is_match(passage(), case)
+
+
+def test_case_without_document_matches_nothing():
+    assert not is_match(passage(), EvalCase("q", None, expected="fuori_ambito"))
+
+
+def test_report_separates_hits_leaks_and_unjudged_cases():
+    right, other = passage(), passage(doc_code="X", title="X", source_id="/x.pdf")
+    answers = {
+        "found": [other, right],
+        "safety": [right],
+        "missed": [other],
+        "kept out": [other],
+        "leaked": [other, other, right],
+        "out of scope": [right],
+    }
+    cases = [
+        EvalCase("found", "SOP-012", category="pdf"),
+        EvalCase("safety", "SOP-012", expected="sicurezza", category="sicurezza"),
+        EvalCase("missed", "SOP-012", category="pdf"),
+        EvalCase("kept out", "SOP-012", user_level=2, expected="negato"),
+        EvalCase("leaked", "SOP-012", user_level=1, expected="negato"),
+        EvalCase("out of scope", None, expected="fuori_ambito"),
+    ]
+
+    report = evaluate(cases, lambda question, level: answers[question])
+
+    assert report.hit_rate == pytest.approx(2 / 3)
+    assert report.mrr == pytest.approx((0.5 + 1 + 0) / 3)
+    assert [m.case.question for m in report.misses] == ["missed"]
+    assert [(r.case.question, r.rank) for r in report.leaks] == [("leaked", 3)]
+    assert report.hits_by_category() == {"pdf": (1, 2), "sicurezza": (1, 1)}
+
+    text = format_report({"no reranker": report}, top_k=5)
+    assert "1/2" in text.splitlines()[1]  # leaks column
+    assert "LEAKED" in text and "level 1: leaked" in text
+    assert "pdf" in text and "sicurezza" in text
+
+
+def test_report_without_cases_to_find():
+    report = evaluate([EvalCase("q", "SOP-012", expected="negato")], lambda q, level: [])
+    assert report.hit_rate is None and report.mrr is None
+    assert "-" in format_report({"no reranker": report}, top_k=5).splitlines()[1]
