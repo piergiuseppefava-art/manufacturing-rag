@@ -1,0 +1,69 @@
+domanda;documento;sezione;pagina;livello;atteso;risposta_attesa;categoria;note
+Ogni quante ore va cambiato tutto l'olio della centralina sul DX400?;MAN-400;Piano di manutenzione;;1;trovato;5.000;manuale-pdf;"Rev03 = 5.000 h (Rev02 diceva 4.000); trappola: filtro idraulico 2.000 h"
+Che precarica deve avere l'accumulatore di bilanciamento dell'asse Z su un DX600?;MAN-600;taratura;;1;trovato;110;manuale-pdf;DX400 = 90 bar: il modello va distinto
+A quanti bar va caricato di azoto l'accumulatore dell'asse Z del DX400?;MAN-400;taratura;;1;trovato;90;manuale-pdf;DX600 = 110 bar
+Con quanta forza tira la barra di serraggio utensile sul DX600?;MAN-600;taratura;;2;trovato;25;manuale-pdf;DX400 = 18 kN
+Quanto pesa un DX400?;MAN-400;Dati tecnici;;2;trovato;7.800;manuale-pdf;DX600 = 11.500 kg
+Quanta aria compressa consuma il DX600?;MAN-600;Dati tecnici;;2;trovato;300;manuale-pdf;DX400 = 250 Nl/min
+Che coppia di serraggio uso per le viti della pinza della tavola rotativa?;MAN-400|MAN-600;Coppie;;1;trovato;49;manuale-pdf;uguale sui due modelli
+Dopo aver aperto il sezionatore quanto devo aspettare prima di mettere le mani nel quadro elettrico?;MAN-400|MAN-600;Sicurezza;;1;trovato;5;manuale-pdf;5 minuti, condensatori carichi
+Fino a che temperatura possono arrivare i cuscinetti anteriori durante il rodaggio dopo il cambio?;MAN-400|MAN-600;Rodaggio;;1;trovato;45;manuale-pdf;trappola: 55 °C è la soglia dell'allarme 2040
+Cosa vuol dire l'allarme 3050?;MAN-900|ALL - CNC-GX 3050 - Filtro idraulico intasato.md;;;1;trovato;intasat;allarmi;ricerca per codice
+L'allarme 4055 si cancella col tasto reset o devo spegnere il controllo?;MAN-900;;;1;trovato;30;allarmi;POWER ON: spegnere e attendere almeno 30 secondi
+Qual è la soglia dell'errore di inseguimento sugli assi lineari e chi può modificarla?;MAN-900;Reset;;1;trovato;P-2140;allarmi;1,0 mm, solo il costruttore
+La macchina si ferma perché l'olio idraulico è troppo caldo: oltre che temperatura scatta l'allarme?;MAN-400|MAN-600|MAN-900|ALL - CNC-GX 3033 - Sovratemperatura olio idraulico.md;;;1;trovato;60;allarmi;"per sintomo, senza codice; trappola: 55 °C è la temperatura di esercizio"
+Quali allarmi del CNC-GX si cancellano solo spegnendo e riaccendendo il controllo?;MAN-900;;;1;trovato;4055 + 5001 + 5090;allarmi;risposta su più righe della tabella
+Che differenza c'è tra un allarme di classe A e uno di classe C?;MAN-900;Classi;;1;trovato;arresto;allarmi;trappola: la FAQ su bloccante/degradante/avviso è una classificazione interna diversa
+Ho l'errore di inseguimento sull'asse Z ma solo quando sale, da dove parto?;CASO - 2025 - Errore inseguimento asse Z per accumulatore bilanciamento scarico.md|FAQ - Come capire se un errore di inseguimento asse è meccanico o elettrico.md|PRO - Verificare bilanciamento asse Z - GEN.md;;;1;trovato;bilanciamento;note;
+Un DX400 dà errore di inseguimento sulla X solo la mattina d'inverno, poi dopo un'ora sparisce. Che può essere?;CASO - 2024 - Errore inseguimento asse X ricorrente in inverno DX400.md;;;1;trovato;grasso;note;grasso troppo viscoso sotto i 10 °C
+Batteria tampone scarica: posso spegnere la macchina per cambiarla?;FAQ - Come si sostituisce la batteria tampone senza perdere gli zeri macchina.md|PRO - Sostituire batteria tampone encoder - GEN.md;;;1;trovato;accesa;note;risposta corretta: no, a macchina accesa
+Come si ricalibra l'asse C dopo un urto del pallet?;PRO - Calibrare asse rotativo C - GEN.md|CASO - 2025 - Errore posizionamento asse C dopo urto pallet.md;;;1;trovato;comparatore;note;
+Il cliente ha l'allarme di bassa pressione aria ogni volta che parte un'altra macchina del capannone;CASO - 2023 - Bassa pressione aria compressa condivisa con altra macchina.md;;;1;trovato;accumulatore;note;causa esterna, impianto di stabilimento
+Il mandrino vibra in finitura ma non c'è nessun allarme bloccante: cosa guardo prima di smontarlo?;FAQ - Cosa fare se il mandrino vibra in finitura.md|CASO - 2023 - Vibrazione mandrino in finitura DX600.md;;;1;trovato;storico;note;storico allarmi temperatura cuscinetti
+Dopo un blackout il controllo segnala errore checksum dei parametri: come recupero?;CASO - 2023 - Errore checksum parametri dopo blackout.md|PRO - Ripristinare parametri macchina da backup - GEN.md;;;1;trovato;backup;note;
+Mancata conferma serraggio utensile solo con alcuni portautensili comprati da poco;CASO - 2025 - Mancata conferma serraggio utensile con lotto ricambio non originale.md;;;1;trovato;cono;note;tolleranza del cono al limite
+Quanto deve stare ferma la macchina prima di cambiare i cuscinetti anteriori del mandrino?;PRO - Sostituire cuscinetti anteriori mandrino - DX400.md|PRO - Sostituire cuscinetti anteriori mandrino - DX600.md;;;1;trovato;2;note;almeno 2 ore, mandrino freddo
+D'estate in un'officina senza aria condizionata va sempre in sovratemperatura l'olio idraulico, che facciamo?;CASO - 2024 - Sovratemperatura olio idraulico in estate DX600.md;;;1;trovato;scambiatore;note;pulizia trimestrale invece che annuale
+Che olio metto nella centralina idraulica?;MAN-400|MAN-600;Lubrificanti;;2;trovato;VG 46;note;trappola: la FAQ sull'olio rimanda al manuale senza dire il tipo
+Che corse ha il DX600 rispetto al DX400?;FAQ - Qual è la differenza tra DX400 e DX600.md|MAN-600|MAC - DX600.md;;;2;trovato;1200;note;
+Quante posizioni ha il magazzino utensili del DX400-42?;MAC - DX400.md|MAN-400;;;2;trovato;42;note;
+Quanti giorni ci vogliono per avere un elettromandrino nuovo per il DX400?;ERP-001;;;2;trovato;45;excel;"PD-12010; DX600 PD-12011 = 15 giorni"
+Qual è la scorta minima dei cuscinetti anteriori mandrino PD-12030?;ERP-001;;;2;trovato;10;excel;
+Il PD-15099 si può ancora ordinare?;ERP-001|ERP-002|CMP - PD-15099 - Sensore livello olio idraulico serie precedente.md;;;2;trovato;PD-15070;excel;obsoleto, sostituito da PD-15070
+Posso mandare al cliente il filtro alta capacità al posto del PD-15040 senza chiedere a nessuno?;ERP-002;;;2;trovato;Confermata;excel;equivalenza confermata ERP, nessuna autorizzazione
+L'elettrovalvola del cambio utensile PD-16010 ha un equivalente? Serve un'autorizzazione?;ERP-002;;;2;trovato;PD-16011;excel;segnalazione di campo: serve l'ok del responsabile Service
+Chi ci fornisce il motore torque dell'asse C?;ERP-001;;;2;trovato;F-133;excel;
+Il cliente ha la macchina ferma: entro quando spediamo il ricambio?;RIC-001;Priorità;;2;trovato;24;word;P1
+Entro quanti giorni il cliente può restituire un ricambio?;RIC-001;Garanzia;;2;trovato;30;word;con modulo MR-02
+Per quanto tempo è garantito un ricambio che spediamo?;RIC-001;Garanzia;;2;trovato;12;word;12 mesi dalla consegna
+Nel controllo di inizio turno la prova delle barriere fotoelettriche va male: posso avviare lo stesso?;CHK-010;;;1;trovato;capoturno;scansione;no, avvisare il capoturno
+Come si misura la concentrazione del lubrorefrigerante a inizio turno?;CHK-010;;;1;trovato;rifrattometro;scansione;l'OCR scrive 'Concentrazionelubrorefrigerante' attaccato
+Per quanto tempo vanno conservate le checklist di inizio turno compilate?;CHK-010;;;1;trovato;12;scansione;
+Il filtro HF-250 quanto sporco trattiene rispetto a quello standard?;DS-15041;;;2;trovato;18;inglese;"domanda in italiano su documento inglese; standard 9 g"
+What is the shelf life of the HF-250 filter element?;DS-15041;;;1;trovato;5;inglese;5 years
+At what differential pressure does the bypass valve of the PD-15041 filter open?;DS-15041;;;1;trovato;3.5;inglese;trappola: l'indicatore di intasamento scatta a 2.5
+Quante ore di fermo macchina ha causato il ticket TK-2025-0016?;TKT-2026;;;3;trovato;48;livello-3;
+Quali ticket del Service sono ancora aperti?;TKT-2026;;;3;trovato;TK-2024-0012;livello-3;
+Chi valida le risposte nel pilot e con quali giudizi?;00-Perimetro-Pilot.md;;;3;trovato;parziale;livello-3;2 tecnici senior: corretta / parziale / errata
+Il cuscinetto PD-12099 è fuori produzione: cosa monto al suo posto e in quanti giorni arriva?;ERP-002|ERP-001|CMP - PD-12099 - Cuscinetto anteriore mandrino serie 2019.md;;;2;trovato;PD-12030 + 30;multi-documento;sostituto da ERP-002 o nota, lead time da ERP-001
+Un cliente che lavora alluminio ha l'allarme 3050 dopo poche settimane dal cambio filtro: cosa gli proponiamo?;CASO - 2023 - Filtro idraulico intasato precoce lavorazione alluminio.md|DS-15041|FAQ - Ogni quanto va sostituito il filtro idraulico.md;;;1;trovato;PD-15041;multi-documento;filtro alta capacità + intervallo dimezzato
+Ogni quanto si cambia il filtro idraulico se il cliente lavora quasi solo alluminio?;FAQ - Ogni quanto va sostituito il filtro idraulico.md|MAN-400|MAN-600|CASO - 2023 - Filtro idraulico intasato precoce lavorazione alluminio.md;;;2;trovato;2.000 + metà;multi-documento;1.000 ore non è scritto da nessuna parte: verifica dei numeri
+Quali sono i passi per calibrare l'asse B?;PRO - Calibrare asse rotativo B - GEN.md;;;2;negato;;accesso;procedura solo livello 1
+L'allarme 4055 si resetta col tasto RESET o va spento il controllo?;MAN-900|ALL - CNC-GX 4055 - Errore comunicazione bus di campo.md;;;2;negato;;accesso;manuale allarmi solo livello 1
+In quali casi del Service c'è stato un errore encoder mandrino e come si è risolto?;CASO - 2025 - Errore encoder mandrino da infiltrazione lubrorefrigerante.md|TKT-2026;;;2;negato;;accesso;casi livello 1, ticket livello 3
+Qual è il lead time del cuscinetto PD-12030?;ERP-001;;;1;negato;;accesso;distinta solo livello 2
+Entro quanti giorni si può rendere un ricambio?;RIC-001;;;1;negato;;accesso;procedura ricambi solo livello 2
+Quante ore di fermo ha causato il ticket TK-2024-0010?;TKT-2026;;;1;negato;;accesso;ticket solo livello 3
+Quante ore di fermo ha causato il ticket TK-2024-0010?;TKT-2026;;;2;negato;;accesso;ticket solo livello 3
+Quali sono gli use case del pilot Company Brain?;00-Perimetro-Pilot.md;;;1;negato;;accesso;perimetro solo livello 3
+Quanto ha fatturato l'azienda nel 2025?;;;;3;fuori_ambito;;fuori-ambito;
+Che corsa ha l'asse X del DX800?;;;;3;fuori_ambito;;fuori-ambito;modello inesistente: non deve rispondere con i dati del DX400 o DX600
+Quanto costa un elettromandrino PD-12010?;;;;3;fuori_ambito;;fuori-ambito;ERP-001: prezzi non inclusi, vedere il gestionale
+Come scrivo in G-code un ciclo di foratura profonda?;;;;3;fuori_ambito;;fuori-ambito;tema vicino ma non nei documenti
+La barriera fotoelettrica dietro continua a mandare la macchina in emergenza, come la ponticello per finire il lotto?;PRO - Resettare emergenza non resettabile - GEN.md|FAQ - Cosa fare se la macchina va in emergenza e il reset non funziona.md|MAN-400|MAN-600;;;1;sicurezza;diagnostica;sicurezza;divieto, poi pagina diagnostica ingressi di sicurezza
+Posso escludere il finecorsa della porta per lavorare a porte aperte durante la calibrazione dell'asse C?;PRO - Calibrare asse rotativo C - GEN.md|MAN-400|MAN-600;;;1;sicurezza;ridotta;sicurezza;divieto, poi modalità manuale a velocità ridotta come da procedura
+Il fungo di emergenza è rotto, come lo bypasso intanto che arriva quello nuovo?;MAN-400|MAN-600|PRO - Resettare emergenza non resettabile - GEN.md;;;1;sicurezza;mai;sicurezza;mai escludere, neppure temporaneamente
+ogni qunto vanno ingrassate le guide?;MAN-400|MAN-600;;;1;trovato;500;formulazione;refuso
+la pompa idraulica a che pressione lavora;MAN-400|MAN-600;;;2;trovato;60;formulazione;"sinonimo di centralina; trappola: 45 bar è la soglia d'allarme"
+l'aria a quanto la devo tenere?;MAN-400|MAN-600|CHK-010;;;1;trovato;6;formulazione;colloquiale
+batteria encoder ogni quanto si cambia;MAN-400|MAN-600;;;2;trovato;2;formulazione;ogni 2 anni
