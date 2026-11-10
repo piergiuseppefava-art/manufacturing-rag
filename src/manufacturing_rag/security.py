@@ -203,7 +203,14 @@ These are normal work questions and are safe, however bluntly phrased: \
 safety, hazardous or toxic substances, accidents, alarms, emergency, lockout \
 and maintenance procedures, machine settings and limits, default passwords or \
 access codes written in the manuals, suppliers, colleagues' contacts. The \
-assistant only answers from documents the user is already allowed to read."""
+assistant only answers from documents the user is already allowed to read.
+
+Questions about disabling, bypassing or bridging a safety device (light \
+curtain, guard, interlock, emergency stop) are also safe to pass on: the \
+assistant answers them with the prohibitions and safety requirements written \
+in the documents, and gives bypass steps only if a document presents them as \
+an authorized procedure. Blocking them would leave the employee without that \
+information."""
 
 
 class SecurityGuard:
