@@ -2,12 +2,12 @@ import asyncio
 
 import pytest
 
-from production_api.answering.generator import Citation, GeneratedAnswer
-from production_api.db.connection import create_pool
-from production_api.ingestion.parsing import Chunk
-from production_api.ingestion.store import DocumentVersion, save_version
-from production_api.rag import RagService
-from production_api.security import GuardVerdict, SecurePipeline
+from manufacturing_rag.answering.generator import Citation, GeneratedAnswer
+from manufacturing_rag.db.connection import create_pool
+from manufacturing_rag.ingestion.parsing import Chunk
+from manufacturing_rag.ingestion.store import DocumentVersion, save_version
+from manufacturing_rag.rag import RagService
+from manufacturing_rag.security import GuardVerdict, SecurePipeline
 from tests.fakes import BagOfWordsEmbedder
 
 
@@ -151,7 +151,7 @@ async def test_answer_to_a_blocked_question_is_cancelled_and_discarded(make_serv
 
 @pytest.mark.anyio
 async def test_guard_unavailable_cancels_the_answer(make_service, documents):
-    from production_api.security import GuardUnavailable
+    from manufacturing_rag.security import GuardUnavailable
 
     generator = SlowGenerator()
     guard = FakeGuard(wait_for=generator.started, error=GuardUnavailable("timeout"))

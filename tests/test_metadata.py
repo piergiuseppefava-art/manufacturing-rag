@@ -2,9 +2,9 @@ import argparse
 
 import pytest
 
-from production_api.config import get_settings
-from production_api.ingestion.metadata import detect_language, match_group
-from production_api.ingestion.pipeline import parse_levels
+from manufacturing_rag.config import get_settings
+from manufacturing_rag.ingestion.metadata import detect_language, match_group
+from manufacturing_rag.ingestion.pipeline import parse_levels
 
 settings = get_settings()
 

@@ -6,7 +6,7 @@
 import re
 from collections.abc import Sequence
 
-from production_api.ingestion.parsing import Chunk
+from manufacturing_rag.ingestion.parsing import Chunk
 
 _PATTERNS = [
     re.compile(

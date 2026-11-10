@@ -2,9 +2,9 @@ import re
 
 import pytest
 
-from production_api.config import get_settings
-from production_api.ingestion.parsing import DocumentParser
-from production_api.ingestion.pipeline import Ingestor
+from manufacturing_rag.config import get_settings
+from manufacturing_rag.ingestion.parsing import DocumentParser
+from manufacturing_rag.ingestion.pipeline import Ingestor
 from tests.fakes import FakeEmbedder, WordTokenizer
 
 LUBRIFICAZIONE = """# Manutenzione pressa 3
@@ -302,6 +302,6 @@ def _doc(*items):
     ],
 )
 def test_document_title(items, title):
-    from production_api.ingestion.parsing import _document_title
+    from manufacturing_rag.ingestion.parsing import _document_title
 
     assert _document_title(_doc(*items)) == title

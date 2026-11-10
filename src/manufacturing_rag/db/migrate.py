@@ -4,7 +4,7 @@ from importlib.resources import files
 
 import psycopg
 
-MIGRATIONS = files("production_api.db") / "migrations"
+MIGRATIONS = files("manufacturing_rag.db") / "migrations"
 
 # Arbitrary constant: serializes concurrent runs (e.g. two instances starting).
 _LOCK_ID = 7_301_001
@@ -40,8 +40,8 @@ def apply_migrations(conninfo: str) -> list[str]:
 
 
 def main() -> None:
-    """Entry point for the `production-api-migrate` script."""
-    from production_api.config import get_settings
+    """Entry point for the `manufacturing-rag-migrate` script."""
+    from manufacturing_rag.config import get_settings
 
     settings = get_settings()
     if settings.supabase_db_url is None:

@@ -1,7 +1,7 @@
 import psycopg
 import pytest
 
-from production_api.users import UnknownUser, grant, list_users, revoke
+from manufacturing_rag.users import UnknownUser, grant, list_users, revoke
 
 MARIO = "11111111-0000-4000-8000-000000000001"
 ANNA = "22222222-0000-4000-8000-000000000002"

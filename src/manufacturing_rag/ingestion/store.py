@@ -8,7 +8,7 @@ from enum import Enum
 
 import psycopg
 
-from production_api.ingestion.parsing import Chunk
+from manufacturing_rag.ingestion.parsing import Chunk
 
 
 @dataclass(frozen=True)

@@ -10,7 +10,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
-from production_api.security import PIIDetector
+from manufacturing_rag.security import PIIDetector
 
 
 @dataclass(frozen=True)
@@ -80,13 +80,13 @@ def recent(conn: psycopg.Connection, limit: int = 20, reference: str | None = No
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Entry point for the `production-api-audit` script."""
-    from production_api.config import get_settings
-    from production_api.db.connection import connect
+    """Entry point for the `manufacturing-rag-audit` script."""
+    from manufacturing_rag.config import get_settings
+    from manufacturing_rag.db.connection import connect
 
     settings = get_settings()
     parser = argparse.ArgumentParser(
-        prog="production-api-audit", description="Read or purge the audit log."
+        prog="manufacturing-rag-audit", description="Read or purge the audit log."
     )
     commands = parser.add_subparsers(dest="command", required=True)
     show = commands.add_parser("show", help="latest questions, or one by reference")

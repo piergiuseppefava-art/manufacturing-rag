@@ -16,8 +16,8 @@ import pgserver
 import psycopg
 import pytest
 
-from production_api.db.connection import connect
-from production_api.db.migrate import apply_migrations
+from manufacturing_rag.db.connection import connect
+from manufacturing_rag.db.migrate import apply_migrations
 
 
 @pytest.fixture(scope="session")

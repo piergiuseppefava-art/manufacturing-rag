@@ -3,12 +3,12 @@ import logging
 
 import pytest
 
-from production_api.monitoring import JSONFormatter, request_context, setup_logging
+from manufacturing_rag.monitoring import JSONFormatter, request_context, setup_logging
 
 
 @pytest.fixture
 def app_logger():
-    logger = logging.getLogger("production_api")
+    logger = logging.getLogger("manufacturing_rag")
     saved = (logger.level, list(logger.handlers), logger.propagate)
     logger.handlers = []
     yield logger
@@ -16,7 +16,7 @@ def app_logger():
 
 
 def record(message, level=logging.INFO, exc_info=None):
-    return logging.LogRecord("production_api", level, __file__, 1, message, None, exc_info)
+    return logging.LogRecord("manufacturing_rag", level, __file__, 1, message, None, exc_info)
 
 
 def test_setup_twice_keeps_one_handler(app_logger):
@@ -64,7 +64,7 @@ def test_exceptions_are_included_and_masked():
 
 # === Metrics ===
 
-from production_api.monitoring import MetricsCollector  # noqa: E402
+from manufacturing_rag.monitoring import MetricsCollector  # noqa: E402
 
 
 def sample(metrics, name, **labels):
@@ -78,12 +78,17 @@ def test_requests_are_counted_by_outcome():
     metrics.record_request("answered", 0.01, cached=True)
     metrics.record_request("unverified", 3.0)
 
-    assert sample(metrics, "production_api_requests_total", status="answered", cached="false") == 1
-    assert sample(metrics, "production_api_requests_total", status="answered", cached="true") == 1
     assert (
-        sample(metrics, "production_api_requests_total", status="unverified", cached="false") == 1
+        sample(metrics, "manufacturing_rag_requests_total", status="answered", cached="false") == 1
     )
-    assert sample(metrics, "production_api_request_duration_seconds_count") == 3
+    assert (
+        sample(metrics, "manufacturing_rag_requests_total", status="answered", cached="true") == 1
+    )
+    assert (
+        sample(metrics, "manufacturing_rag_requests_total", status="unverified", cached="false")
+        == 1
+    )
+    assert sample(metrics, "manufacturing_rag_request_duration_seconds_count") == 3
 
 
 def test_tokens_and_cost_per_model():
@@ -95,14 +100,16 @@ def test_tokens_and_cost_per_model():
         }
     )
     assert (
-        sample(metrics, "production_api_llm_tokens_total", model="claude-sonnet-5-5", type="input")
+        sample(
+            metrics, "manufacturing_rag_llm_tokens_total", model="claude-sonnet-5-5", type="input"
+        )
         == 1_000_000
     )
     assert sample(
-        metrics, "production_api_llm_cost_usd_total", model="claude-sonnet-5-5"
+        metrics, "manufacturing_rag_llm_cost_usd_total", model="claude-sonnet-5-5"
     ) == pytest.approx(3.00)
     assert sample(
-        metrics, "production_api_llm_cost_usd_total", model="claude-haiku-5-5"
+        metrics, "manufacturing_rag_llm_cost_usd_total", model="claude-haiku-5-5"
     ) == pytest.approx(0.02)
 
 
@@ -112,7 +119,7 @@ def test_dated_snapshot_uses_the_model_price():
         {"gpt-4o-mini-2024-07-18": {"input_tokens": 1_000_000, "output_tokens": 0}}
     )
     assert sample(
-        metrics, "production_api_llm_cost_usd_total", model="gpt-4o-mini-2024-07-18"
+        metrics, "manufacturing_rag_llm_cost_usd_total", model="gpt-4o-mini-2024-07-18"
     ) == pytest.approx(0.15)
 
 
@@ -120,13 +127,14 @@ def test_unpriced_model_is_counted_in_tokens_only():
     metrics = MetricsCollector({})
     metrics.record_usage({"local-model": {"input_tokens": 10, "output_tokens": 5}})
     assert (
-        sample(metrics, "production_api_llm_tokens_total", model="local-model", type="output") == 5
+        sample(metrics, "manufacturing_rag_llm_tokens_total", model="local-model", type="output")
+        == 5
     )
-    assert b"production_api_llm_cost_usd_total{" not in metrics.render()
+    assert b"manufacturing_rag_llm_cost_usd_total{" not in metrics.render()
 
 
 def test_prices_can_be_set_from_the_environment(monkeypatch):
-    from production_api.config import Settings
+    from manufacturing_rag.config import Settings
 
     monkeypatch.setenv("MODEL_PRICES", '{"claude-sonnet-5-5": [3, 15]}')
     assert Settings().model_prices == {"claude-sonnet-5-5": (3.0, 15.0)}

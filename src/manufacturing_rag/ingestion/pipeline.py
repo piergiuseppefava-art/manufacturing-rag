@@ -10,11 +10,11 @@ from pathlib import Path
 
 import psycopg
 
-from production_api.ingestion import store
-from production_api.ingestion.credentials import credential_locations
-from production_api.ingestion.embeddings import EMBEDDING_DIMENSIONS, Embedder
-from production_api.ingestion.metadata import detect_language, match_group
-from production_api.ingestion.parsing import SUPPORTED_SUFFIXES, DocumentParser
+from manufacturing_rag.ingestion import store
+from manufacturing_rag.ingestion.credentials import credential_locations
+from manufacturing_rag.ingestion.embeddings import EMBEDDING_DIMENSIONS, Embedder
+from manufacturing_rag.ingestion.metadata import detect_language, match_group
+from manufacturing_rag.ingestion.parsing import SUPPORTED_SUFFIXES, DocumentParser
 
 SOURCE = "filesystem"
 
@@ -160,13 +160,13 @@ def parse_levels(value: str) -> list[int]:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Entry point for the `production-api-ingest` script."""
-    from production_api.config import get_settings
-    from production_api.db.connection import connect
-    from production_api.ingestion.embeddings import build_embedder
+    """Entry point for the `manufacturing-rag-ingest` script."""
+    from manufacturing_rag.config import get_settings
+    from manufacturing_rag.db.connection import connect
+    from manufacturing_rag.ingestion.embeddings import build_embedder
 
     arg_parser = argparse.ArgumentParser(
-        prog="production-api-ingest", description="Index local files or folders."
+        prog="manufacturing-rag-ingest", description="Index local files or folders."
     )
     arg_parser.add_argument("path", type=Path)
     arg_parser.add_argument(

@@ -1,7 +1,7 @@
 import psycopg
 import pytest
 
-from production_api.db.migrate import apply_migrations
+from manufacturing_rag.db.migrate import apply_migrations
 
 DIMENSIONS = 1024
 

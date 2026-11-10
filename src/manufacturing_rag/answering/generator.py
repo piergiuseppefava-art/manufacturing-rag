@@ -10,11 +10,11 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import Runnable, RunnableLambda
 from pydantic import BaseModel, Field
 
-from production_api.answering.verification import citation_numbers, unsupported_numbers
-from production_api.config import Settings
-from production_api.ingestion.metadata import detect_language
-from production_api.llm import build_chat_model
-from production_api.retrieval.search import Passage
+from manufacturing_rag.answering.verification import citation_numbers, unsupported_numbers
+from manufacturing_rag.config import Settings
+from manufacturing_rag.ingestion.metadata import detect_language
+from manufacturing_rag.llm import build_chat_model
+from manufacturing_rag.retrieval.search import Passage
 
 SYSTEM_PROMPT = """\
 You answer questions from employees of a manufacturing company. Use ONLY the \

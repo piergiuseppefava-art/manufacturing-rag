@@ -6,7 +6,7 @@ import threading
 from collections.abc import Sequence
 from typing import Protocol
 
-from production_api.config import Settings
+from manufacturing_rag.config import Settings
 
 
 class Reranker(Protocol):

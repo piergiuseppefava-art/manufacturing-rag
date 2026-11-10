@@ -2,7 +2,7 @@
 # Production image: the API and the command-line tools, with every model
 # inside the image, so the container never downloads anything at runtime.
 #
-#   docker build --platform linux/amd64 -t production-api .
+#   docker build --platform linux/amd64 -t manufacturing-rag .
 #
 # Optional reranker: --build-arg RERANKER_MODEL=BAAI/bge-reranker-v2-m3
 
@@ -47,4 +47,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=90s \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"
 
 # One process: each worker would load its own copy of the models (~2 GB).
-CMD ["production-api"]
+CMD ["manufacturing-rag"]

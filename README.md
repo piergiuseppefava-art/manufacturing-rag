@@ -1,4 +1,4 @@
-# production-api
+# manufacturing-rag
 
 API che risponde alle domande dei dipendenti usando **solo i documenti aziendali** (manuali, procedure, schede di sicurezza), citando documento, revisione e pagina. Ogni utente vede solo i documenti del proprio livello di accesso.
 
@@ -67,9 +67,9 @@ Le variabili d'ambiente hanno la precedenza sul `.env`.
 ```bash
 uv sync                                  # dipendenze
 cp .env.example .env                     # poi inserisci chiavi e database
-uv run production-api-migrate            # crea lo schema rag su Supabase
-uv run production-api-ingest /percorso/manuali --levels 1
-uv run production-api                    # API su http://127.0.0.1:8000 (documentazione: /docs)
+uv run manufacturing-rag-migrate            # crea lo schema rag su Supabase
+uv run manufacturing-rag-ingest /percorso/manuali --levels 1
+uv run manufacturing-rag                    # API su http://127.0.0.1:8000 (documentazione: /docs)
 ```
 
 Al primo uso vengono scaricati i modelli locali (circa 3 GB). I documenti non vengono mai inviati per questo.
@@ -80,9 +80,9 @@ Al primo uso vengono scaricati i modelli locali (circa 3 GB). I documenti non ve
 2. Assegna il livello:
 
 ```bash
-uv run production-api-users grant mario.rossi@azienda.it 2
-uv run production-api-users revoke mario.rossi@azienda.it
-uv run production-api-users list
+uv run manufacturing-rag-users grant mario.rossi@azienda.it 2
+uv run manufacturing-rag-users revoke mario.rossi@azienda.it
+uv run manufacturing-rag-users list
 ```
 
 Le modifiche hanno effetto entro 60 secondi e vengono registrate in `rag.access_log`.
@@ -92,7 +92,7 @@ La web app invia il token di Supabase con l'intestazione `Authorization: Bearer 
 ## Documenti
 
 ```bash
-uv run production-api-ingest <cartella o file> --levels 1|2|1,2|3 [--no-prune]
+uv run manufacturing-rag-ingest <cartella o file> --levels 1|2|1,2|3 [--no-prune]
 ```
 
 - **File invariati:** vengono saltati.
@@ -111,10 +111,10 @@ Esempio di crontab:
 
 ```cron
 # ogni notte: aggiorna l'indice dalle cartelle dei documenti
-0 2 * * *  cd /opt/production-api && uv run production-api-ingest /dati/manuali --levels 1
-15 2 * * * cd /opt/production-api && uv run production-api-ingest /dati/ricerca --levels 2
+0 2 * * *  cd /opt/manufacturing-rag && uv run manufacturing-rag-ingest /dati/manuali --levels 1
+15 2 * * * cd /opt/manufacturing-rag && uv run manufacturing-rag-ingest /dati/ricerca --levels 2
 # ogni notte: cancella le voci di audit oltre la conservazione
-30 3 * * * cd /opt/production-api && uv run production-api-audit purge
+30 3 * * * cd /opt/manufacturing-rag && uv run manufacturing-rag-audit purge
 ```
 
 ## Audit e monitoraggio
@@ -122,7 +122,7 @@ Esempio di crontab:
 - Ogni risposta contiene un `reference`. Per ritrovare la domanda segnalata da un utente:
 
   ```bash
-  uv run production-api-audit show --reference <codice>
+  uv run manufacturing-rag-audit show --reference <codice>
   ```
 
 - Nei log JSON ogni riga riporta `reference` e `user_id`. I dati personali vengono mascherati nei log e nel registro.
@@ -137,7 +137,7 @@ Esempio di crontab:
 ## Valutazione della ricerca
 
 ```bash
-uv run production-api-eval domande.csv [--reranker BAAI/bge-reranker-v2-m3]
+uv run manufacturing-rag-eval domande.csv [--reranker BAAI/bge-reranker-v2-m3]
 ```
 
 CSV (anche da Excel, con `;`) con le colonne `domanda;documento;sezione;pagina;livello;atteso;risposta_attesa;categoria`. Solo `domanda` e `documento` sono obbligatorie. Lo strumento misura quante volte il passaggio giusto arriva al modello (hit@k e MRR, anche per categoria), con e senza reranker.
@@ -153,10 +153,10 @@ La colonna `atteso` dice cosa deve succedere:
 ## Docker
 
 ```bash
-docker build --platform linux/amd64 -t production-api .
-docker run --env-file .env -p 8000:8000 production-api
-docker run --env-file .env -v /dati/manuali:/docs:ro production-api \
-    production-api-ingest /docs --levels 1
+docker build --platform linux/amd64 -t manufacturing-rag .
+docker run --env-file .env -p 8000:8000 manufacturing-rag
+docker run --env-file .env -v /dati/manuali:/docs:ro manufacturing-rag \
+    manufacturing-rag-ingest /docs --levels 1
 ```
 
 - L'immagine contiene già i modelli e gira **offline**.
@@ -170,7 +170,7 @@ docker run --env-file .env -v /dati/manuali:/docs:ro production-api \
 - [ ] `APP_ENV=production` (è il default) e nessun `DEV_USER_LEVEL`.
 - [ ] `METRICS_TOKEN` impostato, se si usa il monitoraggio.
 - [ ] Accordo sul trattamento dei dati con i fornitori LLM. Verificare elaborazione in UE e conservazione dei dati.
-- [ ] Conservazione del registro di audit concordata con il DPO, e `production-api-audit purge` pianificato.
+- [ ] Conservazione del registro di audit concordata con il DPO, e `manufacturing-rag-audit purge` pianificato.
 - [ ] Valutazione con documenti e domande reali, compresa la scelta del modello e del reranker.
 
 ## Limiti noti

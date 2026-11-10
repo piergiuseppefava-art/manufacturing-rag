@@ -1,4 +1,4 @@
-from production_api.cache import ResponseCache
+from manufacturing_rag.cache import ResponseCache
 
 
 def test_miss_returns_none():
@@ -20,7 +20,7 @@ def test_key_ignores_case_and_surrounding_whitespace():
 
 def test_entry_expires_after_ttl(monkeypatch):
     now = 1000.0
-    monkeypatch.setattr("production_api.cache.time.time", lambda: now)
+    monkeypatch.setattr("manufacturing_rag.cache.time.time", lambda: now)
     cache = ResponseCache(ttl_seconds=60)
     cache.set("domanda", "risposta")
 

@@ -69,12 +69,12 @@ def list_users(conn: psycopg.Connection) -> list[tuple[str, int | None, str | No
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Entry point for the `production-api-users` script."""
-    from production_api.config import get_settings
-    from production_api.db.connection import connect
+    """Entry point for the `manufacturing-rag-users` script."""
+    from manufacturing_rag.config import get_settings
+    from manufacturing_rag.db.connection import connect
 
     parser = argparse.ArgumentParser(
-        prog="production-api-users", description="Manage users' access levels."
+        prog="manufacturing-rag-users", description="Manage users' access levels."
     )
     commands = parser.add_subparsers(dest="command", required=True)
     grant_cmd = commands.add_parser("grant", help="assign level 1, 2 or 3 to a user")

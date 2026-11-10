@@ -1,8 +1,8 @@
 import psycopg
 import pytest
 
-from production_api.audit import AuditEntry, AuditLog, purge, recent
-from production_api.db.connection import create_pool
+from manufacturing_rag.audit import AuditEntry, AuditLog, purge, recent
+from manufacturing_rag.db.connection import create_pool
 
 
 @pytest.fixture
@@ -101,9 +101,9 @@ def test_query_log_has_rls(conn):
 def test_api_writes_to_the_real_audit_log(conn, db_uri, monkeypatch):
     from fastapi.testclient import TestClient
 
-    from production_api import main
-    from production_api.auth import User
-    from production_api.cache import ResponseCache
+    from manufacturing_rag import main
+    from manufacturing_rag.auth import User
+    from manufacturing_rag.cache import ResponseCache
     from tests.test_api import FakeRag
 
     pool = create_pool(db_uri, max_size=1)

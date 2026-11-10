@@ -1,7 +1,7 @@
 import pytest
 
-from production_api.ingestion.credentials import credential_locations
-from production_api.ingestion.parsing import Chunk
+from manufacturing_rag.ingestion.credentials import credential_locations
+from manufacturing_rag.ingestion.parsing import Chunk
 
 
 def chunk(content, page=None, section=None):

@@ -11,7 +11,7 @@ from dataclasses import dataclass
 import jwt
 from psycopg_pool import ConnectionPool
 
-from production_api.config import Settings
+from manufacturing_rag.config import Settings
 
 # Asymmetric only: accepting HS256 would let anyone who knows a public key
 # forge tokens (algorithm confusion).

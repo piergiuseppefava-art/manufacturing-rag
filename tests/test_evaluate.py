@@ -1,13 +1,13 @@
 import pytest
 
-from production_api.retrieval.evaluate import (
+from manufacturing_rag.retrieval.evaluate import (
     EvalCase,
     evaluate,
     format_report,
     is_match,
     load_cases,
 )
-from production_api.retrieval.search import Passage
+from manufacturing_rag.retrieval.search import Passage
 
 
 def passage(

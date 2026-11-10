@@ -2,14 +2,14 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
-from production_api import main
-from production_api.answering.generator import Citation, GeneratedAnswer
-from production_api.auth import User
-from production_api.cache import ResponseCache
-from production_api.monitoring import MetricsCollector
-from production_api.rag import RagResult
-from production_api.retrieval.search import Passage
-from production_api.security import GuardUnavailable
+from manufacturing_rag import main
+from manufacturing_rag.answering.generator import Citation, GeneratedAnswer
+from manufacturing_rag.auth import User
+from manufacturing_rag.cache import ResponseCache
+from manufacturing_rag.monitoring import MetricsCollector
+from manufacturing_rag.rag import RagResult
+from manufacturing_rag.retrieval.search import Passage
+from manufacturing_rag.security import GuardUnavailable
 
 PASSAGE = Passage(
     chunk_id=1,
@@ -246,9 +246,11 @@ def test_metrics_in_prometheus_format(client, monkeypatch, rag):
     response = client.get("/metrics", headers={"Authorization": "Bearer m-token"})
 
     assert response.headers["content-type"].startswith("text/plain")
-    assert 'production_api_requests_total{cached="false",status="answered"} 1.0' in response.text
-    assert 'production_api_requests_total{cached="true",status="answered"} 1.0' in response.text
-    assert 'production_api_requests_total{cached="false",status="unverified"} 1.0' in response.text
+    assert 'manufacturing_rag_requests_total{cached="false",status="answered"} 1.0' in response.text
+    assert 'manufacturing_rag_requests_total{cached="true",status="answered"} 1.0' in response.text
+    assert (
+        'manufacturing_rag_requests_total{cached="false",status="unverified"} 1.0' in response.text
+    )
 
 
 def test_tokens_of_every_model_call_are_counted(client, monkeypatch, rag):
@@ -280,7 +282,7 @@ def test_tokens_of_every_model_call_are_counted(client, monkeypatch, rag):
     ask(client)
 
     tokens = main.metrics.registry.get_sample_value(
-        "production_api_llm_tokens_total", {"model": "claude-sonnet-5-5", "type": "input"}
+        "manufacturing_rag_llm_tokens_total", {"model": "claude-sonnet-5-5", "type": "input"}
     )
     assert tokens == 1500
 

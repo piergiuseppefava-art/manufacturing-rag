@@ -17,7 +17,7 @@ from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTok
 from docling_core.transforms.serializer.markdown import MarkdownTableSerializer
 from docling_core.types.doc import DocItemLabel, DoclingDocument
 
-from production_api.config import Settings
+from manufacturing_rag.config import Settings
 
 SUPPORTED_SUFFIXES = frozenset(
     {

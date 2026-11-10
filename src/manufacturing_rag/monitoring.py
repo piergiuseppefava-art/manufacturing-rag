@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 
 from prometheus_client import CollectorRegistry, Counter, Histogram, generate_latest
 
-from production_api.security import PIIDetector
+from manufacturing_rag.security import PIIDetector
 
 # Request reference and user, attached to every log line of that request.
 # Copied into threads started with asyncio.to_thread.
@@ -50,7 +50,7 @@ class JSONFormatter(logging.Formatter):
 def setup_logging(level: str = "INFO") -> logging.Logger:
     """Setup structured JSON logging. Safe to call more than once."""
 
-    logger = logging.getLogger("production_api")
+    logger = logging.getLogger("manufacturing_rag")
     logger.setLevel(level.upper())
     logger.propagate = False  # no second copy through the root logger
 
@@ -81,25 +81,25 @@ class MetricsCollector:
         self.prices = DEFAULT_MODEL_PRICES if prices is None else prices
         self.registry = CollectorRegistry()  # own registry: no clash between instances
         self.requests = Counter(
-            "production_api_requests",
+            "manufacturing_rag_requests",
             "Chat requests by outcome",
             ["status", "cached"],
             registry=self.registry,
         )
         self.duration = Histogram(
-            "production_api_request_duration_seconds",
+            "manufacturing_rag_request_duration_seconds",
             "Chat request duration",
             buckets=(0.1, 0.5, 1, 2, 3, 5, 8, 13, 20, 30),
             registry=self.registry,
         )
         self.tokens = Counter(
-            "production_api_llm_tokens",
+            "manufacturing_rag_llm_tokens",
             "LLM tokens used",
             ["model", "type"],
             registry=self.registry,
         )
         self.cost = Counter(
-            "production_api_llm_cost_usd",
+            "manufacturing_rag_llm_cost_usd",
             "Estimated LLM cost from list prices",
             ["model"],
             registry=self.registry,

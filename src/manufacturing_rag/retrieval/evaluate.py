@@ -28,7 +28,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from production_api.retrieval.search import Passage
+from manufacturing_rag.retrieval.search import Passage
 
 REQUIRED_COLUMNS = ("domanda", "documento")
 
@@ -230,16 +230,16 @@ def format_report(reports: dict[str, Report], top_k: int) -> str:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Entry point for the `production-api-eval` script."""
-    from production_api.config import get_settings
-    from production_api.db.connection import connect
-    from production_api.ingestion.embeddings import build_embedder
-    from production_api.retrieval.reranker import CrossEncoderReranker
-    from production_api.retrieval.search import Retriever
+    """Entry point for the `manufacturing-rag-eval` script."""
+    from manufacturing_rag.config import get_settings
+    from manufacturing_rag.db.connection import connect
+    from manufacturing_rag.ingestion.embeddings import build_embedder
+    from manufacturing_rag.retrieval.reranker import CrossEncoderReranker
+    from manufacturing_rag.retrieval.search import Retriever
 
     settings = get_settings()
     parser = argparse.ArgumentParser(
-        prog="production-api-eval",
+        prog="manufacturing-rag-eval",
         description="Measure retrieval quality on a CSV of questions.",
     )
     parser.add_argument("questions", type=Path)

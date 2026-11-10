@@ -2,7 +2,7 @@ import pytest
 from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda
 
-from production_api.answering.generator import (
+from manufacturing_rag.answering.generator import (
     SYSTEM_PROMPT,
     Answer,
     AnswerGenerator,
@@ -10,7 +10,7 @@ from production_api.answering.generator import (
     answer_chain,
     source_label,
 )
-from production_api.retrieval.search import Passage
+from manufacturing_rag.retrieval.search import Passage
 
 TORQUES = Passage(
     chunk_id=1,

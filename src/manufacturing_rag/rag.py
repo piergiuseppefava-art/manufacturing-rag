@@ -7,13 +7,13 @@ from dataclasses import dataclass, field, replace
 
 from psycopg_pool import ConnectionPool
 
-from production_api.answering.generator import AnswerGenerator, GeneratedAnswer
-from production_api.config import Settings
-from production_api.db.connection import create_pool
-from production_api.ingestion.embeddings import Embedder, build_embedder
-from production_api.retrieval.reranker import Reranker, build_reranker
-from production_api.retrieval.search import Retriever, supports_iterative_scan
-from production_api.security import SecurePipeline
+from manufacturing_rag.answering.generator import AnswerGenerator, GeneratedAnswer
+from manufacturing_rag.config import Settings
+from manufacturing_rag.db.connection import create_pool
+from manufacturing_rag.ingestion.embeddings import Embedder, build_embedder
+from manufacturing_rag.retrieval.reranker import Reranker, build_reranker
+from manufacturing_rag.retrieval.search import Retriever, supports_iterative_scan
+from manufacturing_rag.security import SecurePipeline
 
 
 async def _cancel(task: asyncio.Task) -> None:

@@ -1,6 +1,6 @@
 import pytest
 
-from production_api.answering.verification import (
+from manufacturing_rag.answering.verification import (
     citation_numbers,
     numbers_in,
     unsupported_numbers,

@@ -8,9 +8,9 @@ from dataclasses import dataclass, replace
 
 import psycopg
 
-from production_api.ingestion.embeddings import Embedder
-from production_api.ingestion.store import vector_literal
-from production_api.retrieval.reranker import Reranker
+from manufacturing_rag.ingestion.embeddings import Embedder
+from manufacturing_rag.ingestion.store import vector_literal
+from manufacturing_rag.retrieval.reranker import Reranker
 
 # Standard RRF constant: dampens the advantage of the very first ranks.
 RRF_K = 60

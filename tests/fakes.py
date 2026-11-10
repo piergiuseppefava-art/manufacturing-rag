@@ -6,7 +6,7 @@ import re
 
 from docling_core.transforms.chunker.tokenizer.base import BaseTokenizer
 
-from production_api.ingestion.embeddings import EMBEDDING_DIMENSIONS
+from manufacturing_rag.ingestion.embeddings import EMBEDDING_DIMENSIONS
 
 
 def _axis(text: str, dimensions: int) -> int:

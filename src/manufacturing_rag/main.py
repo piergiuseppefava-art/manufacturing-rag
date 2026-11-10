@@ -15,21 +15,21 @@ from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
-from production_api.answering.generator import Citation
-from production_api.audit import AuditEntry, AuditLog
-from production_api.auth import AccessLevels, Authenticator, TokenVerifier, User, supabase_url
-from production_api.cache import ResponseCache
-from production_api.config import Settings, configure_langsmith, get_settings
-from production_api.models import (
+from manufacturing_rag.answering.generator import Citation
+from manufacturing_rag.audit import AuditEntry, AuditLog
+from manufacturing_rag.auth import AccessLevels, Authenticator, TokenVerifier, User, supabase_url
+from manufacturing_rag.cache import ResponseCache
+from manufacturing_rag.config import Settings, configure_langsmith, get_settings
+from manufacturing_rag.models import (
     ChatRequest,
     ChatResponse,
     ErrorResponse,
     HealthResponse,
     Source,
 )
-from production_api.monitoring import MetricsCollector, request_context, setup_logging
-from production_api.rag import RagService
-from production_api.security import GuardUnavailable
+from manufacturing_rag.monitoring import MetricsCollector, request_context, setup_logging
+from manufacturing_rag.rag import RagService
+from manufacturing_rag.security import GuardUnavailable
 
 settings = get_settings()
 configure_langsmith(settings)
@@ -90,7 +90,7 @@ async def lifespan(app: FastAPI):
     logger.info("Application shutting down")
 
 
-app = FastAPI(title="Production API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Manufacturing RAG", version="1.0.0", lifespan=lifespan)
 app.state.limiter = limiter
 
 
@@ -320,7 +320,7 @@ async def chat(
 
 
 def run() -> None:
-    """Entry point for the `production-api` script."""
+    """Entry point for the `manufacturing-rag` script."""
     import uvicorn
 
-    uvicorn.run("production_api.main:app", host=settings.host, port=settings.port)
+    uvicorn.run("manufacturing_rag.main:app", host=settings.host, port=settings.port)

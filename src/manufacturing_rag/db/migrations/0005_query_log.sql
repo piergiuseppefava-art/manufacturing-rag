@@ -1,7 +1,7 @@
 -- 0005: audit log of every question: who asked what, what they were told and
 -- from which documents. Personal data in questions and answers is masked
 -- before it is written. Rows older than AUDIT_RETENTION_DAYS are purged with
--- `production-api-audit purge`.
+-- `manufacturing-rag-audit purge`.
 
 create table rag.query_log (
     id          bigint      generated always as identity primary key,

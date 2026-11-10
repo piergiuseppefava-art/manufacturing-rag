@@ -71,7 +71,7 @@ class Settings(BaseSettings):
     # LangSmith - off unless enabled: traces contain prompts and documents
     langsmith_tracing: bool = False
     langsmith_api_key: SecretStr | None = None
-    langsmith_project: str = "production-api"
+    langsmith_project: str = "manufacturing-rag"
 
     # Application
     # Production unless stated: a server where APP_ENV was forgotten must not

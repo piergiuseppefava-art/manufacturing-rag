@@ -14,8 +14,8 @@ from langchain_core.runnables import Runnable
 from langsmith import traceable
 from pydantic import BaseModel, Field
 
-from production_api.config import Settings
-from production_api.llm import build_chat_model
+from manufacturing_rag.config import Settings
+from manufacturing_rag.llm import build_chat_model
 
 
 # === Input Sanitization ===

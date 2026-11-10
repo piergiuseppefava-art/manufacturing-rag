@@ -5,7 +5,7 @@ import threading
 from collections.abc import Sequence
 from typing import Protocol
 
-from production_api.config import Settings
+from manufacturing_rag.config import Settings
 
 # Must match vector(1024) in db/migrations/0001_rag_schema.sql.
 EMBEDDING_DIMENSIONS = 1024

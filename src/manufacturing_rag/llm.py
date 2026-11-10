@@ -5,7 +5,7 @@ from langchain_anthropic import ChatAnthropic
 from langchain_core.language_models import BaseChatModel
 from langchain_openai import ChatOpenAI
 
-from production_api.config import Settings
+from manufacturing_rag.config import Settings
 
 
 def build_chat_model(model: str, settings: Settings, effort: str | None = None) -> BaseChatModel:

@@ -1,5 +1,5 @@
 [project]
-name = "production-api"
+name = "manufacturing-rag"
 version = "0.1.0"
 description = "RAG API over company documents for manufacturing"
 readme = "README.md"
@@ -26,12 +26,12 @@ dependencies = [
 ]
 
 [project.scripts]
-production-api = "production_api.main:run"
-production-api-migrate = "production_api.db.migrate:main"
-production-api-ingest = "production_api.ingestion.pipeline:main"
-production-api-eval = "production_api.retrieval.evaluate:main"
-production-api-users = "production_api.users:main"
-production-api-audit = "production_api.audit:main"
+manufacturing-rag = "manufacturing_rag.main:run"
+manufacturing-rag-migrate = "manufacturing_rag.db.migrate:main"
+manufacturing-rag-ingest = "manufacturing_rag.ingestion.pipeline:main"
+manufacturing-rag-eval = "manufacturing_rag.retrieval.evaluate:main"
+manufacturing-rag-users = "manufacturing_rag.users:main"
+manufacturing-rag-audit = "manufacturing_rag.audit:main"
 
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14.0"]

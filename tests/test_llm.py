@@ -4,8 +4,8 @@ import pytest
 from langchain_anthropic import ChatAnthropic
 from langchain_openai import ChatOpenAI
 
-from production_api.config import Settings, configure_langsmith, get_settings
-from production_api.llm import build_chat_model
+from manufacturing_rag.config import Settings, configure_langsmith, get_settings
+from manufacturing_rag.llm import build_chat_model
 
 
 def test_claude_model_uses_anthropic_without_temperature():

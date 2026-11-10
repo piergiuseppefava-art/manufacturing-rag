@@ -1,8 +1,8 @@
 import pytest
 
-from production_api.ingestion.parsing import Chunk
-from production_api.ingestion.store import DocumentVersion, save_version
-from production_api.retrieval.search import Retriever
+from manufacturing_rag.ingestion.parsing import Chunk
+from manufacturing_rag.ingestion.store import DocumentVersion, save_version
+from manufacturing_rag.retrieval.search import Retriever
 from tests.fakes import BagOfWordsEmbedder, ConstantEmbedder, LookupEmbedder
 
 MANUALE = [

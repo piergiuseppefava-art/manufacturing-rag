@@ -2,8 +2,8 @@ import pytest
 from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda
 
-from production_api.config import get_settings
-from production_api.security import (
+from manufacturing_rag.config import get_settings
+from manufacturing_rag.security import (
     GuardUnavailable,
     GuardVerdict,
     InputCheck,
@@ -232,7 +232,7 @@ def test_output_masking_can_be_disabled():
 def test_pipeline_from_settings_uses_claude_guard_with_low_effort():
     from langchain_anthropic import ChatAnthropic
 
-    from production_api.llm import build_chat_model
+    from manufacturing_rag.llm import build_chat_model
 
     settings = get_settings()
     assert settings.guard_model == "claude-haiku-5-5"

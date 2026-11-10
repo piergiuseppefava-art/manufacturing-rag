@@ -11,11 +11,11 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
 
-from production_api import main
-from production_api.auth import AccessLevels, Authenticator, TokenVerifier, supabase_url
-from production_api.cache import ResponseCache
-from production_api.config import Settings
-from production_api.db.connection import create_pool
+from manufacturing_rag import main
+from manufacturing_rag.auth import AccessLevels, Authenticator, TokenVerifier, supabase_url
+from manufacturing_rag.cache import ResponseCache
+from manufacturing_rag.config import Settings
+from manufacturing_rag.db.connection import create_pool
 from tests.test_api import FakeRag
 
 ISSUER = "https://abcd1234.supabase.co/auth/v1"
@@ -161,7 +161,7 @@ def test_revocation_applies_when_the_cache_expires(conn, levels, monkeypatch):
         "insert into user_access (user_id, level, granted_by) values (%s, 2, 'admin')", (USER_ID,)
     )
     now = [1000.0]
-    monkeypatch.setattr("production_api.auth.time.monotonic", lambda: now[0])
+    monkeypatch.setattr("manufacturing_rag.auth.time.monotonic", lambda: now[0])
     assert levels.level_of(USER_ID) == 2
 
     conn.execute("delete from user_access where user_id = %s", (USER_ID,))
