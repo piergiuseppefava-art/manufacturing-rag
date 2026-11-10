@@ -27,7 +27,7 @@ Un utente senza livello assegnato non può usare il servizio.
 - Python 3.11 e [uv](https://docs.astral.sh/uv/)
 - Un progetto Supabase (Postgres con pgvector, Supabase Auth), preferibilmente in regione UE
 - Chiave API Anthropic. Serve anche quella OpenAI finché il modello di riserva è OpenAI.
-- Circa 4 GB di RAM liberi e 4 GB di disco per i modelli locali: embedding bge-m3 e lettura dei documenti con docling.
+- Circa 6 GB di RAM liberi e 7 GB di disco per i modelli locali: embedding bge-m3, reranker bge-reranker-v2-m3 e lettura dei documenti con docling. Con meno memoria il servizio funziona ma è molto lento.
 
 ## Configurazione (`.env`)
 
@@ -49,7 +49,7 @@ Principali facoltative:
 | `GUARD_MODEL` | `claude-haiku-5-5` | Classificatore di sicurezza |
 | `LLM_EFFORT` | `medium` | Quanto ragiona Claude prima di rispondere |
 | `EMBEDDING_MODEL` | `BAAI/bge-m3` | Modello locale. Nomi `text-embedding-*` usano OpenAI, ma i documenti escono dall'azienda. |
-| `RERANKER_MODEL` | spento | Es. `BAAI/bge-reranker-v2-m3`, da attivare solo se la valutazione lo giustifica |
+| `RERANKER_MODEL` | `BAAI/bge-reranker-v2-m3` | Modello locale che riordina i passaggi trovati. Nella valutazione porta i documenti giusti tra i primi 5 dal 75% al 96% delle domande. Vuoto (`RERANKER_MODEL=`) lo spegne. |
 | `DEV_USER_LEVEL` | — | Solo con `APP_ENV=development`: livello per le richieste senza login |
 | `MASK_PII_FOR_LLM` | `true` | Mascherare i dati personali nelle domande inviate ai modelli esterni (`false` con un modello interno) |
 | `MASK_PII_IN_ANSWERS` | `true` | Mascherare codice fiscale, IBAN e carte nelle risposte |
@@ -139,7 +139,7 @@ Esempio di crontab:
 ## Valutazione della ricerca
 
 ```bash
-uv run manufacturing-rag-eval domande.csv [--reranker BAAI/bge-reranker-v2-m3]
+uv run manufacturing-rag-eval domande.csv
 ```
 
 CSV (anche da Excel, con `;`) con le colonne `domanda;documento;sezione;pagina;livello;atteso;risposta_attesa;categoria`. Solo `domanda` e `documento` sono obbligatorie. Lo strumento misura quante volte il passaggio giusto arriva al modello (hit@k e MRR, anche per categoria), con e senza reranker.
@@ -163,8 +163,8 @@ docker run --env-file .env -v /dati/manuali:/docs:ro manufacturing-rag \
 
 - L'immagine contiene già i modelli e gira **offline**.
 - Usa PyTorch solo CPU e un utente non amministratore.
-- Per includere il reranker: `--build-arg RERANKER_MODEL=BAAI/bge-reranker-v2-m3`.
-- **Verificato dalla CI a ogni push:** la build riesce, il modello di embedding si carica senza rete e l'API si avvia.
+- Il reranker è incluso. Per un'immagine senza: `--build-arg RERANKER_MODEL=` (circa 2 GB in meno, ricerca nettamente peggiore).
+- **Verificato dalla CI a ogni push:** la build riesce, i modelli di embedding e reranker si caricano senza rete e l'API si avvia.
 
 ## Prima della produzione
 
@@ -178,7 +178,7 @@ docker run --env-file .env -v /dati/manuali:/docs:ro manufacturing-rag \
 ## Limiti noti
 
 - **Cache e limiti di richieste** vivono in memoria nel singolo processo. Con più istanze serve Redis.
-- **Un solo processo per istanza:** ogni processo carica i propri modelli (~2 GB).
+- **Un solo processo per istanza:** ogni processo carica i propri modelli (~4 GB).
 - **Tabelle senza bordi nei PDF** possono essere lette come testo semplice: da verificare sui documenti reali.
 - **Excel:** il significato affidato ai colori si perde. Lo stesso codice scritto in modi diversi (`PD 12030`, `PD-12030`) non viene uniformato. Le domande su molte righe insieme ("quali ticket sono aperti?") ricevono solo le righe più pertinenti. I vecchi `.xls` non sono supportati.
 - **Domande a due passaggi** (il fornitore di un ricambio è in un file, il suo nome in un altro) non vengono risolte dalla ricerca.
@@ -192,8 +192,8 @@ uv run pytest      # i test non chiamano LLM né servizi esterni; usano un Postg
 uv run ruff check src tests && uv run ruff format src tests
 ```
 
-La CI (GitHub Actions) esegue ruff e i test, costruisce l'immagine Docker e verifica che il
-modello di embedding si carichi senza rete e che l'API si avvii.
+La CI (GitHub Actions) esegue ruff e i test, costruisce l'immagine Docker e verifica che i
+modelli di embedding e reranker si carichino senza rete e che l'API si avvii.
 
 ## Licenza
 

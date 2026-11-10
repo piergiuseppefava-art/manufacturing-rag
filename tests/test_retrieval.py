@@ -185,3 +185,17 @@ def test_reranker_decides_final_order(conn, library):
     assert passages[0].score == 1.0
     assert len(passages) == 2
     assert reranker.calls[0] > 2  # it saw all candidates, not just the top 2
+
+
+# === Reranker setting ===
+
+
+def test_reranker_is_on_by_default_and_an_empty_setting_turns_it_off(monkeypatch):
+    from manufacturing_rag.config import Settings
+    from manufacturing_rag.retrieval.reranker import build_reranker
+
+    monkeypatch.delenv("RERANKER_MODEL", raising=False)
+    assert Settings(_env_file=None).reranker_model == "BAAI/bge-reranker-v2-m3"
+
+    monkeypatch.setenv("RERANKER_MODEL", "")
+    assert build_reranker(Settings(_env_file=None)) is None

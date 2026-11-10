@@ -66,12 +66,22 @@ jobs:
           print('bge-m3 offline: ok')
           "
 
+      - name: Reranker loads offline
+        run: |
+          docker run --rm --network none manufacturing-rag python -c "
+          from manufacturing_rag.retrieval.reranker import CrossEncoderReranker
+          reranker = CrossEncoderReranker('BAAI/bge-reranker-v2-m3', 'cpu')
+          right, wrong = reranker.score('Che olio va nella centralina?', ['Olio idraulico ISO VG 46 per la centralina.', 'Orari della mensa aziendale.'])
+          assert right > wrong, (right, wrong)
+          print('bge-reranker-v2-m3 offline: ok')
+          "
+
       # Without a database the API starts and reports itself degraded.
       - name: API starts
         run: |
           docker run -d --name api -p 8000:8000 \
             -e ANTHROPIC_API_KEY=dummy -e OPENAI_API_KEY=dummy manufacturing-rag
-          for i in $(seq 1 30); do
+          for i in $(seq 1 60); do
             if curl -fs http://127.0.0.1:8000/health; then echo; exit 0; fi
             sleep 2
           done

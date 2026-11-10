@@ -46,7 +46,9 @@ class Settings(BaseSettings):
     # Retrieval
     retrieval_candidates: int = 30  # per search method, and passed to the reranker
     retrieval_top_k: int = 5  # passages given to the LLM
-    reranker_model: str | None = None  # e.g. "BAAI/bge-reranker-v2-m3"; None: off
+    # On by default: on the evaluation set it takes hit@5 from 75% to 96%, and
+    # Excel rows are rarely found without it. Empty (RERANKER_MODEL=): off.
+    reranker_model: str | None = "BAAI/bge-reranker-v2-m3"
 
     # Ingestion
     chunk_tokenizer: str = "BAAI/bge-m3"

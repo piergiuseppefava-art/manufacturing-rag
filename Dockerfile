@@ -4,7 +4,7 @@
 #
 #   docker build --platform linux/amd64 -t manufacturing-rag .
 #
-# Optional reranker: --build-arg RERANKER_MODEL=BAAI/bge-reranker-v2-m3
+# Without the reranker (smaller image, worse retrieval): --build-arg RERANKER_MODEL=
 
 FROM python:3.11-slim
 
@@ -29,7 +29,7 @@ ENV PATH="/app/.venv/bin:$PATH"
 # HF_HUB_OFFLINE=1).
 ENV HF_HOME=/models/huggingface DOCLING_ARTIFACTS_PATH=/models/docling
 ARG EMBEDDING_MODEL=BAAI/bge-m3
-ARG RERANKER_MODEL=
+ARG RERANKER_MODEL=BAAI/bge-reranker-v2-m3
 RUN hf download "$EMBEDDING_MODEL" --exclude "onnx/*" --exclude "imgs/*" \
  && if [ -n "$RERANKER_MODEL" ]; then hf download "$RERANKER_MODEL" --exclude "onnx/*"; fi \
  && docling-tools models download layout tableformer rapidocr -o "$DOCLING_ARTIFACTS_PATH" -q
@@ -46,5 +46,5 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"
 
-# One process: each worker would load its own copy of the models (~2 GB).
+# One process: each worker would load its own copy of the models (~4 GB).
 CMD ["manufacturing-rag"]

@@ -246,7 +246,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--reranker",
         default=settings.reranker_model,
-        help="cross-encoder to compare against no reranking (e.g. BAAI/bge-reranker-v2-m3)",
+        help="cross-encoder to compare against no reranking (default: RERANKER_MODEL)",
     )
     parser.add_argument("--top-k", type=int, default=settings.retrieval_top_k)
     args = parser.parse_args(argv)
