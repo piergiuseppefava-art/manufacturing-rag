@@ -92,10 +92,10 @@ La web app invia il token di Supabase con l'intestazione `Authorization: Bearer 
 ## Documenti
 
 ```bash
-uv run manufacturing-rag-ingest <cartella o file> --levels 1|2|1,2|3 [--no-prune]
+uv run manufacturing-rag-ingest <cartella o file> --levels 1|2|1,2|3 [--no-prune] [--force]
 ```
 
-- **File invariati:** vengono saltati.
+- **File invariati:** vengono saltati (`--force` li rilegge, ad esempio dopo un aggiornamento del modo in cui i documenti vengono letti).
 - **File modificati:** diventano una nuova versione, e la precedente non viene più usata.
 - **File rimossi dalla cartella:** vengono archiviati (`--no-prune` lo evita).
 - **Rilanciando con altri `--levels`:** i documenti vengono riclassificati.
@@ -103,6 +103,8 @@ uv run manufacturing-rag-ingest <cartella o file> --levels 1|2|1,2|3 [--no-prune
 - **Codice e revisione** vengono letti dal nome del file, ad esempio `SOP-012_rev C.pdf`, `CMP - PD-10012 - Motore.md` o `Distinta ricambi Rev2026-01.xlsx`. Il codice deve stare all'inizio del nome, eventualmente dopo un prefisso come `CMP - `: un codice solo citato nel titolo non è il codice del documento. I formati sono configurabili con `DOC_CODE_PATTERN` e `REVISION_PATTERN`.
 - **Nuova revisione:** sostituendo `SOP-012_rev C.pdf` con `SOP-012_rev D.pdf`, la rev C viene archiviata e la rev D indicizzata nella stessa esecuzione.
 - **Conflitti:** due file attivi con lo stesso codice nella stessa lingua sono un conflitto, segnalato e non indicizzato.
+- **Excel:** ogni riga diventa un testo con i nomi delle colonne (`Codice: PD-15040 · Scaffale: C-07`), citabile per foglio e riga. Vengono riconosciute righe sopra l'intestazione, intestazioni su due righe con celle unite, righe vuote e più tabelle nello stesso foglio. Note e celle fuori tabella restano come note del foglio. Un foglio senza intestazione riconoscibile viene indicizzato riga per riga con un **WARNING**.
+- **Dati nascosti in Excel:** fogli, colonne e righe nascosti **non vengono indicizzati** e sono segnalati con un **WARNING**. Per indicizzarli vanno resi visibili nel file.
 - **Credenziali:** un documento che sembra contenere password o chiavi viene indicizzato con un **WARNING**. Chi può leggere quel documento può riceverle in risposta: vanno tolte dal documento originale.
 
 ## Attività periodiche
@@ -178,6 +180,8 @@ docker run --env-file .env -v /dati/manuali:/docs:ro manufacturing-rag \
 - **Cache e limiti di richieste** vivono in memoria nel singolo processo. Con più istanze serve Redis.
 - **Un solo processo per istanza:** ogni processo carica i propri modelli (~2 GB).
 - **Tabelle senza bordi nei PDF** possono essere lette come testo semplice: da verificare sui documenti reali.
+- **Excel:** il significato affidato ai colori si perde. Lo stesso codice scritto in modi diversi (`PD 12030`, `PD-12030`) non viene uniformato. Le domande su molte righe insieme ("quali ticket sono aperti?") ricevono solo le righe più pertinenti. I vecchi `.xls` non sono supportati.
+- **Domande a due passaggi** (il fornitore di un ricambio è in un file, il suo nome in un altro) non vengono risolte dalla ricerca.
 - **Connettore Google Drive:** non ancora disponibile, quindi i documenti vanno indicizzati da cartelle.
 - **Memoria della conversazione:** ogni domanda è indipendente; `thread_id` per ora viene ignorato.
 

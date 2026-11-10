@@ -1,7 +1,8 @@
 # Parsing and Chunking
 # docling reads the file (layout, tables, OCR for scans) and splits it along
 # its structure: headings become each chunk's section, tables stay whole or
-# are split by rows with the header repeated.
+# are split by rows with the header repeated. Excel files are the exception:
+# spreadsheet.py reads them row by row.
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,6 +19,7 @@ from docling_core.transforms.serializer.markdown import MarkdownTableSerializer
 from docling_core.types.doc import DocItemLabel, DoclingDocument
 
 from manufacturing_rag.config import Settings
+from manufacturing_rag.ingestion.spreadsheet import read_workbook
 
 SUPPORTED_SUFFIXES = frozenset(
     {
@@ -51,6 +53,7 @@ class Chunk:
 class ParsedDocument:
     title: str
     chunks: list[Chunk]
+    warnings: tuple[str, ...] = ()  # e.g. hidden columns that were not indexed
 
 
 class _MarkdownTables(ChunkingSerializerProvider):
@@ -79,6 +82,8 @@ class DocumentParser:
         return cls(tokenizer)
 
     def parse(self, path: Path) -> ParsedDocument:
+        if path.suffix.lower() == ".xlsx":
+            return self._parse_spreadsheet(path)
         document = self._converter.convert(path).document
         title = _document_title(document)
         # Every chunk names its document. Without this, the same section of two
@@ -101,6 +106,22 @@ class DocumentParser:
                 )
             )
         return ParsedDocument(title=title or path.stem, chunks=chunks)
+
+    def _parse_spreadsheet(self, path: Path) -> ParsedDocument:
+        blocks, warnings = read_workbook(path)
+        chunks = []
+        for block in blocks:
+            content = f"{path.stem}\n{block.text}"
+            chunks.append(
+                Chunk(
+                    content=content,
+                    section=block.sheet,
+                    page_start=None,
+                    page_end=None,
+                    token_count=self._tokenizer.count_tokens(content),
+                )
+            )
+        return ParsedDocument(title=path.stem, chunks=chunks, warnings=tuple(warnings))
 
 
 def _document_title(document: DoclingDocument) -> str | None:
