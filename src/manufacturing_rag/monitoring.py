@@ -74,6 +74,33 @@ DEFAULT_MODEL_PRICES: dict[str, tuple[float, float]] = {
 }
 
 
+def model_price(
+    model: str, prices: dict[str, tuple[float, float]] = DEFAULT_MODEL_PRICES
+) -> tuple[float, float] | None:
+    """USD per million input and output tokens, or None for an unlisted model."""
+    # Responses may name a dated snapshot of a priced model.
+    for name, price in prices.items():
+        if model == name or model.startswith(name + "-"):
+            return price
+    return None
+
+
+def usage_cost(
+    usage_by_model: dict[str, dict], prices: dict[str, tuple[float, float]] = DEFAULT_MODEL_PRICES
+) -> float | None:
+    """Estimated USD for usage collected by get_usage_metadata_callback; None
+    if no model in it has a listed price."""
+    total, priced = 0.0, False
+    for model, usage in usage_by_model.items():
+        price = model_price(model, prices)
+        if price is not None:
+            priced = True
+            total += (
+                usage.get("input_tokens", 0) * price[0] + usage.get("output_tokens", 0) * price[1]
+            ) / 1_000_000
+    return total if priced else None
+
+
 class MetricsCollector:
     """Prometheus metrics: outcomes, latency, tokens and estimated cost."""
 
@@ -124,11 +151,7 @@ class MetricsCollector:
                 )
 
     def _price(self, model: str) -> tuple[float, float] | None:
-        # Responses may name a dated snapshot of a priced model.
-        for name, price in self.prices.items():
-            if model == name or model.startswith(name + "-"):
-                return price
-        return None
+        return model_price(model, self.prices)
 
     def render(self) -> bytes:
         """Prometheus text exposition format."""

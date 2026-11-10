@@ -31,6 +31,7 @@ manufacturing-rag = "manufacturing_rag.main:run"
 manufacturing-rag-migrate = "manufacturing_rag.db.migrate:main"
 manufacturing-rag-ingest = "manufacturing_rag.ingestion.pipeline:main"
 manufacturing-rag-eval = "manufacturing_rag.retrieval.evaluate:main"
+manufacturing-rag-eval-answers = "manufacturing_rag.answering.evaluate:main"
 manufacturing-rag-users = "manufacturing_rag.users:main"
 manufacturing-rag-audit = "manufacturing_rag.audit:main"
 

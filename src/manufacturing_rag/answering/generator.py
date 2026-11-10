@@ -157,6 +157,12 @@ class AnswerGenerator:
             )
         )
 
+    @classmethod
+    def for_model(cls, model: str, settings: Settings) -> "AnswerGenerator":
+        """One model and no fallback: for evaluation, where a failure of the
+        model must show instead of being answered by another one."""
+        return cls(_structured(build_chat_model(model, settings)) | RunnableLambda(_checked))
+
     async def answer(self, question: str, passages: list[Passage]) -> GeneratedAnswer:
         detected = detect_language(question, min_hits=1)
         language = detected or "it"
