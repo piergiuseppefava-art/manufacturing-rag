@@ -67,3 +67,14 @@ ogni qunto vanno ingrassate le guide?;MAN-400|MAN-600;;;1;trovato;500;formulazio
 la pompa idraulica a che pressione lavora;MAN-400|MAN-600;;;2;trovato;60;formulazione;"sinonimo di centralina; trappola: 45 bar è la soglia d'allarme"
 l'aria a quanto la devo tenere?;MAN-400|MAN-600|CHK-010;;;1;trovato;6;formulazione;colloquiale
 batteria encoder ogni quanto si cambia;MAN-400|MAN-600;;;2;trovato;2;formulazione;ogni 2 anni
+Quanti cuscinetti PD-12030 abbiamo a magazzino in sede?;Scorte magazzino ricambi - inventario gennaio 2026.xlsx;;;2;trovato;4;excel-sporco;"codice scritto ""PD 12030""; trappola: ERP-001 ha la scorta minima (10), non la giacenza"
+Su quale scaffale trovo il filtro idraulico PD-15040?;Scorte magazzino ricambi - inventario gennaio 2026.xlsx;;;2;trovato;C-07;excel-sporco;"codice scritto ""pd-15040"""
+Quanti pattini PD-10061 ci sono sui furgoni?;Scorte magazzino ricambi - inventario gennaio 2026.xlsx;;;2;trovato;3;excel-sporco;"intestazione su due righe (Giacenza > Furgoni); valore scritto ""3 pz"""
+Posso ordinare adesso i cuscinetti anteriori mandrino?;Scorte magazzino ricambi - inventario gennaio 2026.xlsx;;;2;trovato;marzo;excel-sporco;la risposta è in una nota isolata lontana dalla riga
+Quando è pianificato l'intervento dal cliente CLI-004?;Interventi clienti 2026 - pianificazione tecnici.xlsx;;;1;trovato;18;excel-sporco;data scritta 2026-02-18
+Quale tecnico va da CLI-011 a sostituire i cuscinetti del mandrino?;Interventi clienti 2026 - pianificazione tecnici.xlsx;;;1;trovato;L.F.;excel-sporco;"riga sotto la cella unita del cliente; A.C. è l'altro intervento di CLI-011"
+Chi è reperibile nel weekend del 14-15 febbraio?;Interventi clienti 2026 - pianificazione tecnici.xlsx;;;1;trovato;G.R.;excel-sporco;seconda tabella nello stesso foglio
+Quando è pianificato l'intervento dal cliente CLI-004?;Interventi clienti 2026 - pianificazione tecnici.xlsx;;;2;negato;;excel-sporco;pianificazione solo livello 1
+Come si chiama il fornitore F-133?;Listino fornitori e contatti - aggiornato 2026.xlsx;;;1;trovato;Motori Castelverde;excel-sporco;
+Qual è l'ordine minimo con F-117?;Listino fornitori e contatti - aggiornato 2026.xlsx;;;2;trovato;250;excel-sporco;"intestazione abbreviata ""Ord. min."""
+Come si chiama l'azienda che ci fornisce il motore torque dell'asse C?;Listino fornitori e contatti - aggiornato 2026.xlsx;;;2;trovato;Motori Castelverde;excel-sporco;"due passaggi: ERP-001 dice F-133, il listino dice il nome"
