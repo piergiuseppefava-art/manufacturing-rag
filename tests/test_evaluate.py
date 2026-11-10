@@ -116,6 +116,22 @@ def test_section_and_page_narrow_the_match(case, expected):
     assert is_match(passage(), case) is expected
 
 
+@pytest.mark.parametrize(
+    "document, expected",
+    [
+        ("MAN-400|SOP-012", True),
+        ("MAN-400 | SOP-012_rev C.pdf", True),
+        ("MAN-400|MAN-600", False),
+    ],
+)
+def test_any_of_several_documents_separated_by_pipe_matches(document, expected):
+    assert is_match(passage(), EvalCase("q", document)) is expected
+
+
+def test_any_listed_denied_document_is_a_leak():
+    assert is_match(passage(), EvalCase("q", "MAN-900|SOP-012", expected="negato"))
+
+
 def test_page_required_but_passage_has_none():
     assert not is_match(passage(page_start=None, page_end=None), EvalCase("q", "SOP-012", page=1))
 

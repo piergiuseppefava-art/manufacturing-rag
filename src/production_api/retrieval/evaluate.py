@@ -4,7 +4,9 @@
 #
 # Input: a CSV (comma or semicolon, as saved by Excel) with columns
 #   domanda          the question, as a user would ask it          (required)
-#   documento        document code, title or file name of the answer
+#   documento        document code, title or file name of the answer; several
+#                    accepted documents separated by | (any of them is a hit,
+#                    and for negato any of them is a leak)
 #                    (required, except for fuori_ambito)
 #   sezione          text contained in the expected section heading (optional)
 #   pagina           page that contains the answer                  (optional)
@@ -155,11 +157,11 @@ def load_cases(path: Path) -> list[EvalCase]:
 def is_match(passage: Passage, case: EvalCase) -> bool:
     if case.document is None:
         return False
-    expected = case.document.lower()
+    expected = {name.strip().lower() for name in case.document.split("|") if name.strip()}
     names = {passage.title.lower(), Path(passage.source_id).name.lower()}
     if passage.doc_code:
         names.add(passage.doc_code.lower())
-    if expected not in names:
+    if not expected & names:
         return False
     if case.expected == DENIED:
         return True  # any passage of a forbidden document is a leak
