@@ -101,6 +101,7 @@ uv run production-api-ingest <cartella o file> --levels 1|2|1,2|3 [--no-prune]
 - **Rilanciando con altri `--levels`:** i documenti vengono riclassificati.
 - **Formati:** PDF (anche scansionati), Word, Excel, PowerPoint, HTML, Markdown, CSV, immagini.
 - **Codice e revisione** vengono letti dal nome del file, ad esempio `SOP-012_rev C.pdf`, `CMP - PD-10012 - Motore.md` o `Distinta ricambi Rev2026-01.xlsx`. Il codice deve stare all'inizio del nome, eventualmente dopo un prefisso come `CMP - `: un codice solo citato nel titolo non è il codice del documento. I formati sono configurabili con `DOC_CODE_PATTERN` e `REVISION_PATTERN`.
+- **Nuova revisione:** sostituendo `SOP-012_rev C.pdf` con `SOP-012_rev D.pdf`, la rev C viene archiviata e la rev D indicizzata nella stessa esecuzione.
 - **Conflitti:** due file attivi con lo stesso codice nella stessa lingua sono un conflitto, segnalato e non indicizzato.
 - **Credenziali:** un documento che sembra contenere password o chiavi viene indicizzato con un **WARNING**. Chi può leggere quel documento può riceverle in risposta: vanno tolte dal documento originale.
 

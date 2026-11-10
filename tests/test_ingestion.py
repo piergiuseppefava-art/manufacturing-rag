@@ -140,6 +140,17 @@ def test_removed_file_is_archived(conn, make_ingestor, docs):
     assert documents(conn)[0][1] == "archived"
 
 
+def test_new_revision_replacing_old_file_is_added_in_the_same_run(conn, make_ingestor, docs):
+    make_ingestor().ingest(docs, [1])
+    (docs / "SOP-012_rev C.md").unlink()
+    (docs / "SOP-012_rev D.md").write_text(LUBRIFICAZIONE.replace("500", "400"))
+    results = make_ingestor().ingest(docs, [1])
+
+    assert statuses(results) == {"SOP-012_rev C.md": "archived", "SOP-012_rev D.md": "added"}
+    assert [row[1] for row in documents(conn)] == ["archived", "active"]
+    assert documents(conn)[1][4] == "D"
+
+
 def test_no_prune_keeps_removed_file_active(conn, make_ingestor, docs):
     make_ingestor().ingest(docs, [1])
     (docs / "SOP-012_rev C.md").unlink()

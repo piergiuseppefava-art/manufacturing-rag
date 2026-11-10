@@ -61,15 +61,16 @@ class Ingestor:
             if p.is_file()
             and not any(part.startswith((".", "~$")) for part in p.relative_to(path).parts)
         )
-        results = [self.ingest_file(p, allowed_levels) for p in files]
+        # Archive removed files first: a new revision that replaces a removed
+        # file (same document code, new file name) must not conflict with it.
+        archived = []
         if prune:
             seen = [str(p) for p in files]
             archived = store.archive_missing(self.conn, SOURCE, f"{path}/", seen)
-            results += [
-                FileResult(source_id, "archived", "file no longer present")
-                for source_id in archived
-            ]
-        return results
+        results = [self.ingest_file(p, allowed_levels) for p in files]
+        return results + [
+            FileResult(source_id, "archived", "file no longer present") for source_id in archived
+        ]
 
     def ingest_file(self, path: Path, allowed_levels: list[int]) -> FileResult:
         source_id = str(path)
