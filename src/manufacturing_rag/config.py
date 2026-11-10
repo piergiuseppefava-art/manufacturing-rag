@@ -15,9 +15,12 @@ class Settings(BaseSettings):
 
     # LLM Configuration
     anthropic_api_key: SecretStr
-    openai_api_key: SecretStr
+    openai_api_key: SecretStr | None = None  # only for gpt-* or text-embedding-* models
     primary_model: str = "claude-sonnet-5-5"
-    fallback_model: str = "gpt-4o-mini"
+    # Answers when the primary model fails or refuses. Same provider: one key,
+    # one vendor receiving the questions; on the evaluation set it answers
+    # almost as well as the primary (70 vs 71 of 79).
+    fallback_model: str = "claude-haiku-5-5"
     # Same provider as the primary model: user questions go to one vendor only.
     guard_model: str = "claude-haiku-5-5"
     llm_timeout_seconds: float = 60

@@ -27,5 +27,7 @@ def build_chat_model(model: str, settings: Settings, effort: str | None = None) 
             **common,
         )
     if model.startswith("gpt"):
+        if settings.openai_api_key is None:
+            raise ValueError(f"OPENAI_API_KEY is not set: it is needed for {model!r}")
         return ChatOpenAI(api_key=settings.openai_api_key, temperature=0, **common)
     raise ValueError(f"Unsupported model: {model!r}")

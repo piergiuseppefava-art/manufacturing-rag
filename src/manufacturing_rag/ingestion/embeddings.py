@@ -56,6 +56,9 @@ class OpenAIEmbedder:
     def __init__(self, model_name: str, settings: Settings):
         from langchain_openai import OpenAIEmbeddings
 
+        if settings.openai_api_key is None:
+            raise ValueError(f"OPENAI_API_KEY is not set: it is needed for {model_name!r}")
+
         self.model_name = model_name
         self._client = OpenAIEmbeddings(
             model=model_name,

@@ -80,7 +80,7 @@ jobs:
       - name: API starts
         run: |
           docker run -d --name api -p 8000:8000 \
-            -e ANTHROPIC_API_KEY=dummy -e OPENAI_API_KEY=dummy manufacturing-rag
+            -e ANTHROPIC_API_KEY=dummy manufacturing-rag
           for i in $(seq 1 60); do
             if curl -fs http://127.0.0.1:8000/health; then echo; exit 0; fi
             sleep 2

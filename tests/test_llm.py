@@ -17,6 +17,14 @@ def test_claude_model_uses_anthropic_without_temperature():
     assert llm.reasoning_effort == "medium"
 
 
+def test_fallback_is_a_claude_model_so_one_key_is_enough():
+    settings = Settings(_env_file=None, anthropic_api_key="a", openai_api_key=None)
+
+    assert isinstance(build_chat_model(settings.fallback_model, settings), ChatAnthropic)
+    with pytest.raises(ValueError, match="OPENAI_API_KEY is not set"):
+        build_chat_model("gpt-4o-mini", settings)
+
+
 def test_gpt_model_uses_openai_with_zero_temperature():
     llm = build_chat_model("gpt-4o-mini", get_settings())
     assert isinstance(llm, ChatOpenAI)

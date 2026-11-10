@@ -26,7 +26,7 @@ Un utente senza livello assegnato non può usare il servizio.
 
 - Python 3.11 e [uv](https://docs.astral.sh/uv/)
 - Un progetto Supabase (Postgres con pgvector, Supabase Auth), preferibilmente in regione UE
-- Chiave API Anthropic. Serve anche quella OpenAI finché il modello di riserva è OpenAI.
+- Chiave API Anthropic. Quella OpenAI serve solo se si sceglie un modello `gpt-*` o `text-embedding-*`.
 - Circa 6 GB di RAM liberi e 7 GB di disco per i modelli locali: embedding bge-m3, reranker bge-reranker-v2-m3 e lettura dei documenti con docling. Con meno memoria il servizio funziona ma è molto lento.
 
 ## Configurazione (`.env`)
@@ -37,7 +37,7 @@ Obbligatorie:
 
 | Variabile | Descrizione |
 |---|---|
-| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Chiavi dei fornitori LLM |
+| `ANTHROPIC_API_KEY` | Chiave del fornitore LLM. `OPENAI_API_KEY` solo con modelli OpenAI. |
 | `SUPABASE_DB_URL` | Stringa di connessione **Session pooler** (porta 5432). Non usare il Transaction pooler (6543). |
 | `APP_ENV` | `production` (default) oppure `development` |
 
@@ -45,7 +45,7 @@ Principali facoltative:
 
 | Variabile | Default | Descrizione |
 |---|---|---|
-| `PRIMARY_MODEL` / `FALLBACK_MODEL` | `claude-sonnet-5-5` / `gpt-4o-mini` | Modello che risponde e riserva in caso di errore o rifiuto |
+| `PRIMARY_MODEL` / `FALLBACK_MODEL` | `claude-sonnet-5-5` / `claude-haiku-5-5` | Modello che risponde e riserva in caso di errore o rifiuto. Stesso fornitore: una sola chiave, ma un'interruzione dell'intero fornitore non ha riserva. |
 | `GUARD_MODEL` | `claude-haiku-5-5` | Classificatore di sicurezza |
 | `LLM_EFFORT` | `medium` | Quanto ragiona Claude prima di rispondere |
 | `EMBEDDING_MODEL` | `BAAI/bge-m3` | Modello locale. Nomi `text-embedding-*` usano OpenAI, ma i documenti escono dall'azienda. |
