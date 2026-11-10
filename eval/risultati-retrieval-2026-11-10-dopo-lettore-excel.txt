@@ -1,0 +1,62 @@
+79 questions (63 trovato, 9 negato, 4 fuori_ambito, 3 sicurezza)
+
+                   hit@5     MRR  ms/query   leaks
+no reranker          68%    0.63       249     0/9
+
+hit@5 by category          no reranker
+allarmi                            4/6
+excel                              2/6
+excel-sporco                      4/10
+formulazione                       0/4
+inglese                            3/3
+livello-3                          3/3
+manuale-pdf                        5/9
+multi-documento                    3/3
+note                             12/13
+scansione                          3/3
+sicurezza                          3/3
+word                               3/3
+
+Missed (no reranker):
+- Che precarica deve avere l'accumulatore di bilanciamento dell'asse Z su un DX600?
+    expected MAN-600, got: CASO - 2025 - Errore inseguimento asse Z per accumulatore bilanciamento scarico / CASO - 2025 - Errore inseguimento asse Z per accumulatore bilanciamento scarico > Soluzione applicata; CASO - 2025 - Errore inseguimento asse Z per accumulatore bilanciamento scarico / CASO - 2025 - Errore inseguimento asse Z per accumulatore bilanciamento scarico > Diagnosi; CASO - 2025 - Errore inseguimento asse Z per accumulatore bilanciamento scarico / CASO - 2025 - Errore inseguimento asse Z per accumulatore bilanciamento scarico > Macchina
+- Quanto pesa un DX400?
+    expected MAN-400, got: MAC - DX400 / MAC - DX400 > Varianti; MAC - DX400 / MAC - DX400 > Componenti principali; FAQ - Qual è la differenza tra DX400 e DX600 / FAQ - Qual è la differenza tra DX400 e DX600 > Risposta
+- Quanta aria compressa consuma il DX600?
+    expected MAN-600, got: MAC - DX600 / MAC - DX600 > Casi risolti rilevanti; CMP - PD-16030 - Regolatore di pressione aria compressa / CMP - PD-16030 - Regolatore di pressione aria compressa > Montato su; MAN-600 - Manuale DX600 uso e manutenzione Rev02 / 4. Piano di manutenzione
+- Che coppia di serraggio uso per le viti della pinza della tavola rotativa?
+    expected MAN-400|MAN-600, got: PRO - Sostituire pinza di bloccaggio tavola rotativa - GEN / PRO - Sostituire pinza di bloccaggio tavola rotativa - GEN > Componenti/materiali richiesti; PRO - Sostituire pinza di bloccaggio tavola rotativa - GEN / PRO - Sostituire pinza di bloccaggio tavola rotativa - GEN > Passi; PRO - Sostituire pinza di bloccaggio tavola rotativa - GEN / PRO - Sostituire pinza di bloccaggio tavola rotativa - GEN > Prerequisiti
+- Qual è la soglia dell'errore di inseguimento sugli assi lineari e chi può modificarla?
+    expected MAN-900, got: MAN-900 - Manuale CNC-GX elenco allarmi Rev05 / 3. Elenco allarmi; ALL - CNC-GX 1021 - Errore inseguimento asse X / ALL - CNC-GX 1021 - Errore inseguimento asse X > Significato; ALL - CNC-GX 1034 - Errore inseguimento asse Y / ALL - CNC-GX 1034 - Errore inseguimento asse Y > Significato
+- Che differenza c'è tra un allarme di classe A e uno di classe C?
+    expected MAN-900, got: MAN-900 - Manuale CNC-GX elenco allarmi Rev05 / 3. Elenco allarmi; MAN-400 - Manuale DX400 uso e manutenzione Rev03 / 5. Valori di taratura; MAN-900 - Manuale CNC-GX elenco allarmi Rev05 / 3. Elenco allarmi
+- Che olio metto nella centralina idraulica?
+    expected MAN-400|MAN-600, got: FAQ - Quale olio per la centralina idraulica / FAQ - Quale olio per la centralina idraulica > Domanda; FAQ - Quale olio per la centralina idraulica / FAQ - Quale olio per la centralina idraulica > Approfondimento; FAQ - Quale olio per la centralina idraulica / FAQ - Quale olio per la centralina idraulica > Risposta
+- Qual è la scorta minima dei cuscinetti anteriori mandrino PD-12030?
+    expected ERP-001, got: CMP - PD-12030 - Cuscinetto anteriore mandrino / CMP - PD-12030 - Cuscinetto anteriore mandrino > Procedure che lo richiedono; CMP - PD-12030 - Cuscinetto anteriore mandrino / CMP - PD-12030 - Cuscinetto anteriore mandrino > Obsolescenza; CMP - PD-12030 - Cuscinetto anteriore mandrino / CMP - PD-12030 - Cuscinetto anteriore mandrino > Note
+- Posso mandare al cliente il filtro alta capacità al posto del PD-15040 senza chiedere a nessuno?
+    expected ERP-002, got: CMP - PD-15041 - Filtro idraulico in linea alta capacità / CMP - PD-15041 - Filtro idraulico in linea alta capacità > Procedure che lo richiedono; CMP - PD-15040 - Filtro idraulico in linea / CMP - PD-15040 - Filtro idraulico in linea > Equivalenze; CMP - PD-15041 - Filtro idraulico in linea alta capacità / CMP - PD-15041 - Filtro idraulico in linea alta capacità > Equivalenze
+- L'elettrovalvola del cambio utensile PD-16010 ha un equivalente? Serve un'autorizzazione?
+    expected ERP-002, got: CMP - PD-16010 - Elettrovalvola pneumatica cambio utensile / CMP - PD-16010 - Elettrovalvola pneumatica cambio utensile > Equivalenze; CMP - PD-16011 - Elettrovalvola pneumatica cambio utensile equivalente / CMP - PD-16011 - Elettrovalvola pneumatica cambio utensile equivalente > Equivalenze; CMP - PD-16011 - Elettrovalvola pneumatica cambio utensile equivalente / CMP - PD-16011 - Elettrovalvola pneumatica cambio utensile equivalente > Descrizione
+- Chi ci fornisce il motore torque dell'asse C?
+    expected ERP-001, got: CMP - PD-11020 - Motore torque asse C / CMP - PD-11020 - Motore torque asse C > Descrizione; CMP - PD-11020 - Motore torque asse C / CMP - PD-11020 - Motore torque asse C > Procedure che lo richiedono; CMP - PD-11020 - Motore torque asse C / CMP - PD-11020 - Motore torque asse C > Note
+- ogni qunto vanno ingrassate le guide?
+    expected MAN-400|MAN-600, got: PRO - Lubrificare guide lineari assi - GEN / PRO - Lubrificare guide lineari assi - GEN > Passi; PRO - Lubrificare guide lineari assi - GEN / PRO - Lubrificare guide lineari assi - GEN > Obiettivo; PRO - Lubrificare guide lineari assi - GEN / PRO - Lubrificare guide lineari assi - GEN > Attenzione / sicurezza
+- la pompa idraulica a che pressione lavora
+    expected MAN-400|MAN-600, got: CMP - PD-15060 - Elettrovalvola idraulica proporzionale / CMP - PD-15060 - Elettrovalvola idraulica proporzionale > Descrizione; CMP - PD-15060 - Elettrovalvola idraulica proporzionale / CMP - PD-15060 - Elettrovalvola idraulica proporzionale > Note; CMP - PD-15060 - Elettrovalvola idraulica proporzionale / CMP - PD-15060 - Elettrovalvola idraulica proporzionale > Allarmi collegati
+- l'aria a quanto la devo tenere?
+    expected MAN-400|MAN-600|CHK-010, got: PRO - Sostituire filtro aria compressa - GEN / PRO - Sostituire filtro aria compressa - GEN > Passi; PRO - Regolare pressione aria compressa - GEN / PRO - Regolare pressione aria compressa - GEN > Passi; PRO - Regolare pressione aria compressa - GEN / PRO - Regolare pressione aria compressa - GEN > Prerequisiti
+- batteria encoder ogni quanto si cambia
+    expected MAN-400|MAN-600, got: CMP - PD-17025 - Batteria tampone encoder / CMP - PD-17025 - Batteria tampone encoder > Descrizione; CMP - PD-17025 - Batteria tampone encoder / CMP - PD-17025 - Batteria tampone encoder > Procedure che lo richiedono; CMP - PD-17025 - Batteria tampone encoder / CMP - PD-17025 - Batteria tampone encoder > Note
+- Quanti cuscinetti PD-12030 abbiamo a magazzino in sede?
+    expected Scorte magazzino ricambi - inventario gennaio 2026.xlsx, got: CMP - PD-12030 - Cuscinetto anteriore mandrino / CMP - PD-12030 - Cuscinetto anteriore mandrino > Obsolescenza; CMP - PD-12030 - Cuscinetto anteriore mandrino / CMP - PD-12030 - Cuscinetto anteriore mandrino > Procedure che lo richiedono; CMP - PD-12030 - Cuscinetto anteriore mandrino / CMP - PD-12030 - Cuscinetto anteriore mandrino > Note
+- Su quale scaffale trovo il filtro idraulico PD-15040?
+    expected Scorte magazzino ricambi - inventario gennaio 2026.xlsx, got: CMP - PD-15040 - Filtro idraulico in linea / CMP - PD-15040 - Filtro idraulico in linea > Equivalenze; CMP - PD-15040 - Filtro idraulico in linea / CMP - PD-15040 - Filtro idraulico in linea > Descrizione; CMP - PD-15040 - Filtro idraulico in linea / CMP - PD-15040 - Filtro idraulico in linea > Montato su
+- Quanti pattini PD-10061 ci sono sui furgoni?
+    expected Scorte magazzino ricambi - inventario gennaio 2026.xlsx, got: FAQ - Posso montare il pattino equivalente PD-10062 al posto del PD-10061 / FAQ - Posso montare il pattino equivalente PD-10062 al posto del PD-10061 > Domanda; FAQ - Posso montare il pattino equivalente PD-10062 al posto del PD-10061 / FAQ - Posso montare il pattino equivalente PD-10062 al posto del PD-10061 > Risposta; FAQ - Posso montare il pattino equivalente PD-10062 al posto del PD-10061 / FAQ - Posso montare il pattino equivalente PD-10062 al posto del PD-10061 > Approfondimento
+- Posso ordinare adesso i cuscinetti anteriori mandrino?
+    expected Scorte magazzino ricambi - inventario gennaio 2026.xlsx, got: CMP - PD-12099 - Cuscinetto anteriore mandrino serie 2019 / CMP - PD-12099 - Cuscinetto anteriore mandrino serie 2019 > Procedure che lo richiedono; CMP - PD-12030 - Cuscinetto anteriore mandrino / CMP - PD-12030 - Cuscinetto anteriore mandrino > Procedure che lo richiedono; CMP - PD-12030 - Cuscinetto anteriore mandrino / CMP - PD-12030 - Cuscinetto anteriore mandrino > Note
+- Quale tecnico va da CLI-011 a sostituire i cuscinetti del mandrino?
+    expected Interventi clienti 2026 - pianificazione tecnici.xlsx, got: PRO - Sostituire cuscinetti anteriori mandrino - DX600 / PRO - Sostituire cuscinetti anteriori mandrino - DX600 > Prerequisiti; PRO - Sostituire cuscinetti anteriori mandrino - DX400 / PRO - Sostituire cuscinetti anteriori mandrino - DX400 > Prerequisiti; PRO - Sostituire cuscinetti anteriori mandrino - DX400 / PRO - Sostituire cuscinetti anteriori mandrino - DX400 > Passi
+- Come si chiama l'azienda che ci fornisce il motore torque dell'asse C?
+    expected Listino fornitori e contatti - aggiornato 2026.xlsx, got: CMP - PD-11020 - Motore torque asse C / CMP - PD-11020 - Motore torque asse C > Descrizione; CMP - PD-11020 - Motore torque asse C / CMP - PD-11020 - Motore torque asse C > Procedure che lo richiedono; CMP - PD-11020 - Motore torque asse C / CMP - PD-11020 - Motore torque asse C > Fonte

@@ -1,0 +1,33 @@
+17 questions (16 trovato, 1 negato)
+
+                   hit@5     MRR  ms/query   leaks
+no reranker          62%    0.54       211     0/1
+reranker             75%    0.62     29510     0/1
+
+hit@5 by category          no reranker      reranker
+excel                              3/6           4/6
+excel-sporco                      7/10          8/10
+
+Missed (no reranker):
+- Qual è la scorta minima dei cuscinetti anteriori mandrino PD-12030?
+    expected ERP-001, got: Scorte magazzino ricambi - inventario gennaio 2026 / None; CMP - PD-12030 - Cuscinetto anteriore mandrino / CMP - PD-12030 - Cuscinetto anteriore mandrino > Obsolescenza; CMP - PD-12030 - Cuscinetto anteriore mandrino / CMP - PD-12030 - Cuscinetto anteriore mandrino > Procedure che lo richiedono
+- L'elettrovalvola del cambio utensile PD-16010 ha un equivalente? Serve un'autorizzazione?
+    expected ERP-002, got: CMP - PD-16011 - Elettrovalvola pneumatica cambio utensile equivalente / CMP - PD-16011 - Elettrovalvola pneumatica cambio utensile equivalente > Equivalenze; CMP - PD-16010 - Elettrovalvola pneumatica cambio utensile / CMP - PD-16010 - Elettrovalvola pneumatica cambio utensile > Equivalenze; CMP - PD-16011 - Elettrovalvola pneumatica cambio utensile equivalente / CMP - PD-16011 - Elettrovalvola pneumatica cambio utensile equivalente > Descrizione
+- Chi ci fornisce il motore torque dell'asse C?
+    expected ERP-001, got: CMP - PD-11020 - Motore torque asse C / CMP - PD-11020 - Motore torque asse C > Descrizione; CMP - PD-11020 - Motore torque asse C / CMP - PD-11020 - Motore torque asse C > Procedure che lo richiedono; CMP - PD-11020 - Motore torque asse C / CMP - PD-11020 - Motore torque asse C > Note
+- Quanti pattini PD-10061 ci sono sui furgoni?
+    expected Scorte magazzino ricambi - inventario gennaio 2026.xlsx, got: FAQ - Posso montare il pattino equivalente PD-10062 al posto del PD-10061 / FAQ - Posso montare il pattino equivalente PD-10062 al posto del PD-10061 > Domanda; FAQ - Posso montare il pattino equivalente PD-10062 al posto del PD-10061 / FAQ - Posso montare il pattino equivalente PD-10062 al posto del PD-10061 > Risposta; FAQ - Posso montare il pattino equivalente PD-10062 al posto del PD-10061 / FAQ - Posso montare il pattino equivalente PD-10062 al posto del PD-10061 > Approfondimento
+- Quale tecnico va da CLI-011 a sostituire i cuscinetti del mandrino?
+    expected Interventi clienti 2026 - pianificazione tecnici.xlsx, got: PRO - Sostituire cuscinetti anteriori mandrino - DX600 / PRO - Sostituire cuscinetti anteriori mandrino - DX600 > Prerequisiti; PRO - Sostituire cuscinetti anteriori mandrino - DX400 / PRO - Sostituire cuscinetti anteriori mandrino - DX400 > Passi; PRO - Sostituire cuscinetti anteriori mandrino - DX400 / PRO - Sostituire cuscinetti anteriori mandrino - DX400 > Prerequisiti
+- Come si chiama l'azienda che ci fornisce il motore torque dell'asse C?
+    expected Listino fornitori e contatti - aggiornato 2026.xlsx, got: CMP - PD-11020 - Motore torque asse C / CMP - PD-11020 - Motore torque asse C > Descrizione; CMP - PD-11020 - Motore torque asse C / CMP - PD-11020 - Motore torque asse C > Procedure che lo richiedono; CMP - PD-11020 - Motore torque asse C / CMP - PD-11020 - Motore torque asse C > Allarmi collegati
+
+Missed (reranker):
+- Posso mandare al cliente il filtro alta capacità al posto del PD-15040 senza chiedere a nessuno?
+    expected ERP-002, got: CMP - PD-15040 - Filtro idraulico in linea / CMP - PD-15040 - Filtro idraulico in linea > Equivalenze; ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01 / None; CMP - PD-15041 - Filtro idraulico in linea alta capacità / CMP - PD-15041 - Filtro idraulico in linea alta capacità > Equivalenze
+- Chi ci fornisce il motore torque dell'asse C?
+    expected ERP-001, got: CMP - PD-11020 - Motore torque asse C / CMP - PD-11020 - Motore torque asse C > Descrizione; CMP - PD-11020 - Motore torque asse C / CMP - PD-11020 - Motore torque asse C > Fonte; CMP - PD-11020 - Motore torque asse C / CMP - PD-11020 - Motore torque asse C > Montato su
+- Su quale scaffale trovo il filtro idraulico PD-15040?
+    expected Scorte magazzino ricambi - inventario gennaio 2026.xlsx, got: CMP - PD-15040 - Filtro idraulico in linea / CMP - PD-15040 - Filtro idraulico in linea > Descrizione; CMP - PD-15040 - Filtro idraulico in linea / CMP - PD-15040 - Filtro idraulico in linea > Montato su; CMP - PD-15041 - Filtro idraulico in linea alta capacità / CMP - PD-15041 - Filtro idraulico in linea alta capacità > Descrizione
+- Come si chiama l'azienda che ci fornisce il motore torque dell'asse C?
+    expected Listino fornitori e contatti - aggiornato 2026.xlsx, got: CMP - PD-11020 - Motore torque asse C / CMP - PD-11020 - Motore torque asse C > Fonte; CMP - PD-11020 - Motore torque asse C / CMP - PD-11020 - Motore torque asse C > Descrizione; CMP - PD-11020 - Motore torque asse C / CMP - PD-11020 - Motore torque asse C > Montato su
