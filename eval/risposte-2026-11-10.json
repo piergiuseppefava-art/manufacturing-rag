@@ -1,0 +1,2249 @@
+{
+  "claude-sonnet-5-5": [
+    {
+      "question": "Ogni quante ore va cambiato tutto l'olio della centralina sul DX400?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "5.000",
+      "expected_document": "MAN-400",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-400"
+      ],
+      "answer": "Secondo il piano di manutenzione del DX400, la sostituzione completa dell'olio della centralina (40 litri) va eseguita ogni 5.000 ore di funzionamento macchina, insieme alla sostituzione del filtro idraulico (ricambio PD-15040) [1]."
+    },
+    {
+      "question": "Che precarica deve avere l'accumulatore di bilanciamento dell'asse Z su un DX600?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "110",
+      "expected_document": "MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-600"
+      ],
+      "answer": "Sul DX600 la precarica nominale dell'accumulatore di bilanciamento dell'asse Z è di 110 bar (azoto) [1]."
+    },
+    {
+      "question": "A quanti bar va caricato di azoto l'accumulatore dell'asse Z del DX400?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "90",
+      "expected_document": "MAN-400",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-400"
+      ],
+      "answer": "Per il DX400 la precarica dell'accumulatore di bilanciamento dell'asse Z è di 90 bar (azoto) [1]."
+    },
+    {
+      "question": "Con quanta forza tira la barra di serraggio utensile sul DX600?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "25",
+      "expected_document": "MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-600"
+      ],
+      "answer": "Sul DX600 la forza di tiro della barra di serraggio utensile è di 25 kN (valore nominale) [1]."
+    },
+    {
+      "question": "Quanto pesa un DX400?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "7.800",
+      "expected_document": "MAN-400",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-400",
+        "MAC - DX400"
+      ],
+      "answer": "Il peso della macchina DX400 è di 7.800 kg [1]. Il peso massimo del pezzo su pallet è invece di 400 kg [1][2]."
+    },
+    {
+      "question": "Quanta aria compressa consuma il DX600?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "300",
+      "expected_document": "MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-600"
+      ],
+      "answer": "Il DX600 ha un consumo di aria compressa di 300 Nl/min, con una pressione nominale di 6 bar (minimo 5,5 bar, massimo 7 bar) [1]."
+    },
+    {
+      "question": "Che coppia di serraggio uso per le viti della pinza della tavola rotativa?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "49",
+      "expected_document": "MAN-400|MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-400",
+        "MAN-600",
+        "PD-11050",
+        "PRO - Sostituire pinza di bloccaggio tavola rotativa - GEN"
+      ],
+      "answer": "Per le viti di fissaggio della pinza di bloccaggio della tavola rotativa (M10, classe 10.9) la coppia di serraggio è 49 Nm. Questo valore è indicato sia nel manuale DX400 [1] sia nel manuale DX600 [2]. La procedura di sostituzione richiede di montare la pinza nuova rispettando la coppia di serraggio indicata [4], e non ci sono particolarità di montaggio oltre a tale coppia [3]."
+    },
+    {
+      "question": "Dopo aver aperto il sezionatore quanto devo aspettare prima di mettere le mani nel quadro elettrico?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "5",
+      "expected_document": "MAN-400|MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-400",
+        "MAN-600"
+      ],
+      "answer": "Dopo l'apertura del sezionatore generale bisogna attendere almeno 5 minuti prima di accedere al quadro elettrico, perché i condensatori degli azionamenti restano carichi. Prima di qualunque intervento di manutenzione, il sezionatore va aperto e bloccato con il lucchetto personale (procedura di blocco e cartellinatura). Lo stesso testo compare nei manuali DX400 [1] e DX600 [2]."
+    },
+    {
+      "question": "Fino a che temperatura possono arrivare i cuscinetti anteriori durante il rodaggio dopo il cambio?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "45",
+      "expected_document": "MAN-400|MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-400",
+        "MAN-600"
+      ],
+      "answer": "Durante il rodaggio dopo la sostituzione dei cuscinetti, la temperatura dei cuscinetti anteriori non deve superare 45 °C; l'allarme 2040 interviene oltre 55 °C. Questo valore è indicato sia nel manuale DX400 [1] sia nel manuale DX600 [2], con lo stesso limite per entrambi i modelli."
+    },
+    {
+      "question": "Cosa vuol dire l'allarme 3050?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "intasat",
+      "expected_document": "MAN-900|ALL - CNC-GX 3050 - Filtro idraulico intasato.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-900",
+        "ALL - CNC-GX 3050 - Filtro idraulico intasato"
+      ],
+      "answer": "L'allarme 3050 (\"Filtro idraulico intasato\", classe C, con reset RESET) indica che il sensore di intasamento (differenziale di pressione) sul filtro idraulico in linea segnala che il filtro ha raggiunto il grado di intasamento massimo ammesso [1, 2]. Le cause tipiche indicate sono: intervallo di sostituzione del filtro superato rispetto al piano di manutenzione; olio idraulico contaminato da usura interna di un componente a monte; sensore differenziale tarato in modo errato [3]."
+    },
+    {
+      "question": "L'allarme 4055 si cancella col tasto reset o devo spegnere il controllo?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "30",
+      "expected_document": "MAN-900",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-900",
+        "ALL - CNC-GX 4055 - Errore comunicazione bus di campo"
+      ],
+      "answer": "L'allarme 4055 (Errore comunicazione bus di campo) è di tipo POWER ON: non si cancella con il tasto RESET, ma solo spegnendo e riaccendendo il controllo [2]. Bisogna attendere almeno 30 secondi a controllo spento [1]. Prima di ispezionare il cablaggio a monte, i documenti indicano di controllare i LED diagnostici sul modulo I/O indicato dal messaggio di allarme [5]."
+    },
+    {
+      "question": "Qual è la soglia dell'errore di inseguimento sugli assi lineari e chi può modificarla?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "P-2140",
+      "expected_document": "MAN-900",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-900"
+      ],
+      "answer": "La soglia dell'errore di inseguimento degli assi lineari (allarmi 1021, 1034, 1045) è definita dal parametro P-2140, con valore di fabbrica 1,0 mm. Il parametro può essere modificato solo dal costruttore [1]."
+    },
+    {
+      "question": "La macchina si ferma perché l'olio idraulico è troppo caldo: oltre che temperatura scatta l'allarme?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "60",
+      "expected_document": "MAN-400|MAN-600|MAN-900|ALL - CNC-GX 3033 - Sovratemperatura olio idraulico.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-900",
+        "ALL - CNC-GX 3033 - Sovratemperatura olio idraulico",
+        "MAN-400"
+      ],
+      "answer": "L'allarme 3033 (Sovratemperatura olio idraulico) scatta quando la temperatura dell'olio supera i 60 °C; il valore nominale di esercizio è fino a 55 °C [5]. L'allarme si attiva quando la sonda termica nel serbatoio della centralina idraulica rileva una temperatura superiore alla soglia di allarme [1, 3]. Nota: i documenti non indicano se questo allarme (classe B) fermi la macchina."
+    },
+    {
+      "question": "Quali allarmi del CNC-GX si cancellano solo spegnendo e riaccendendo il controllo?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "4055 + 5001 + 5090",
+      "expected_document": "MAN-900",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-900"
+      ],
+      "answer": "Gli allarmi con reset POWER ON si cancellano solo spegnendo e riaccendendo il controllo, attendendo almeno 30 secondi a controllo spento [1]. Nei documenti sono: 4055 (Errore comunicazione bus di campo) [2], 5001 (Errore checksum parametri macchina) [2] e 5090 (Errore memoria ritentiva PLC) [3]. L'elenco riguarda solo gli allarmi presenti nei documenti forniti."
+    },
+    {
+      "question": "Che differenza c'è tra un allarme di classe A e uno di classe C?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "arresto",
+      "expected_document": "MAN-900",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-900"
+      ],
+      "answer": "Un allarme di classe A provoca l'arresto immediato di assi e mandrino e il ciclo non può ripartire [1]. Un allarme di classe C, invece, comporta solo un messaggio a video, senza alcun arresto della macchina [1]."
+    },
+    {
+      "question": "Ho l'errore di inseguimento sull'asse Z ma solo quando sale, da dove parto?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "bilanciamento",
+      "expected_document": "CASO - 2025 - Errore inseguimento asse Z per accumulatore bilanciamento scarico.md|FAQ - Come capire se un errore di inseguimento asse è meccanico o elettrico.md|PRO - Verificare bilanciamento asse Z - GEN.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CASO - 2025 - Errore inseguimento asse Z per accumulatore bilanciamento scarico",
+        "ALL - CNC-GX 1045 - Errore inseguimento asse Z",
+        "FAQ - Come capire se un errore di inseguimento asse è meccanico o elettrico"
+      ],
+      "answer": "Parti dal bilanciamento dell'asse Z, non dal motore. Secondo i documenti, un errore di inseguimento che compare solo in salita è quasi sempre un problema di bilanciamento [2]. Anche le note di un caso passato dicono di partire sempre da lì per una diagnosi più rapida [1], e in quel caso l'errore compariva solo in salita, mai in discesa [3]. In generale, un errore presente in una sola direzione (es. solo in salita su Z) ha quasi sempre causa meccanica (attrito locale, bilanciamento, disallineamento) [4]."
+    },
+    {
+      "question": "Un DX400 dà errore di inseguimento sulla X solo la mattina d'inverno, poi dopo un'ora sparisce. Che può essere?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "grasso",
+      "expected_document": "CASO - 2024 - Errore inseguimento asse X ricorrente in inverno DX400.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CASO - 2024 - Errore inseguimento asse X ricorrente in inverno DX400"
+      ],
+      "answer": "Secondo un caso di campo documentato, la causa può essere la bassa temperatura ambiente: sotto i 10°C il grasso della guida lineare aumenta di viscosità e genera un attrito sufficiente a far scattare l'errore di inseguimento nei primi movimenti a freddo [2]. Il sintomo nel caso era identico: errore solo nelle prime ore del turno mattutino in inverno, con officina non riscaldata di notte, che spariva dopo circa un'ora di funzionamento [1]. Nel caso la verifica dell'accoppiamento motore-vite (nessun gioco) e della vite a ricircolo (nessuna anomalia), secondo la procedura ufficiale, non aveva evidenziato anomalie [2]. Attenzione: questa informazione non è presente nel manuale ufficiale DX400 (Rev03), che non menziona la sensibilità alla temperatura del lubrificante né un ciclo di riscaldamento assi; va considerata un'ipotesi aggiuntiva da verificare, prima di smontare l'accoppiamento motore-vite, quando il sintomo compare solo con avvio a freddo in ambiente non riscaldato [3]. Come workaround, senza sostituire ricambi, si è concordato un ciclo di riscaldamento assi (movimento a bassa velocità su tutta la corsa per 5-10 minuti) prima dell'avvio produzione nei mesi freddi, su indicazione informale di un tecnico Service [5]. L'errore non si è più ripresentato [4]."
+    },
+    {
+      "question": "Batteria tampone scarica: posso spegnere la macchina per cambiarla?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "accesa",
+      "expected_document": "FAQ - Come si sostituisce la batteria tampone senza perdere gli zeri macchina.md|PRO - Sostituire batteria tampone encoder - GEN.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "FAQ - Come si sostituisce la batteria tampone senza perdere gli zeri macchina",
+        "PRO - Sostituire batteria tampone encoder - GEN"
+      ],
+      "answer": "No, non spegnere la macchina per cambiare la batteria tampone: la sostituzione va fatta a macchina accesa e alimentata, perché la batteria serve solo a mantenere il riferimento quando la macchina è spenta [1]. Se si perde l'alimentazione con la batteria esausta, gli assi perdono i riferimenti assoluti [2], e serve un ripristino origini più lungo [1]. Procedura: 1) verificare che la macchina sia accesa e alimentata correttamente prima di iniziare; 2) individuare il vano batteria tampone nell'armadio elettronico CNC; 3) sostituire la batteria esausta con una nuova dello stesso tipo, rispettando la polarità; 4) verificare a video che l'allarme di batteria scarica non sia più presente; 5) annotare la data di sostituzione nel registro di manutenzione [4]."
+    },
+    {
+      "question": "Come si ricalibra l'asse C dopo un urto del pallet?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "comparatore",
+      "expected_document": "PRO - Calibrare asse rotativo C - GEN.md|CASO - 2025 - Errore posizionamento asse C dopo urto pallet.md",
+      "passed": false,
+      "reason": "status not_found",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non descrivono i passaggi della procedura di ricalibrazione dell'asse C: indicano solo che è stata eseguita una ricalibrazione completa dell'asse C seguendo la procedura standard [1], senza dettagliarla. Riportano inoltre che dopo un urto noto sul pallet o sulla tavola va sempre inclusa una verifica di calibrazione asse C/B nel controllo [2], e che nel caso in esame l'errore è rientrato entro tolleranza dopo la calibrazione [4]."
+    },
+    {
+      "question": "Il cliente ha l'allarme di bassa pressione aria ogni volta che parte un'altra macchina del capannone",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "accumulatore",
+      "expected_document": "CASO - 2023 - Bassa pressione aria compressa condivisa con altra macchina.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CASO - 2023 - Bassa pressione aria compressa condivisa con altra macchina"
+      ],
+      "answer": "I documenti descrivono un caso analogo: allarme di bassa pressione aria compressa intermittente, sempre in concomitanza con l'avvio di un'altra macchina alimentata dalla stessa linea [1]. Cosa fare:\n1. Prima di intervenire sulla regolazione della macchina, verificare la pressione a monte del gruppo filtro-regolatore [2].\n2. Controllare il manometro del gruppo filtro-regolatore in ingresso macchina: nel caso descritto la pressione risultava bassa proprio nei momenti segnalati, quindi la causa era a monte, sull'impianto di stabilimento, non sulla macchina [3].\n3. Se la situazione è la stessa, non intervenire sulla macchina e segnalare al cliente il sottodimensionamento della linea aria compressa condivisa [5].\nNel caso documentato il cliente ha risolto installando un accumulatore aggiuntivo dedicato a quella macchina [5]. L'esito è stato risolto con un intervento lato impianto cliente, non lato macchina [4]."
+    },
+    {
+      "question": "Il mandrino vibra in finitura ma non c'è nessun allarme bloccante: cosa guardo prima di smontarlo?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "storico",
+      "expected_document": "FAQ - Cosa fare se il mandrino vibra in finitura.md|CASO - 2023 - Vibrazione mandrino in finitura DX600.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "FAQ - Cosa fare se il mandrino vibra in finitura",
+        "CASO - 2023 - Vibrazione mandrino in finitura DX600"
+      ],
+      "answer": "Prima di ispezionare meccanicamente il mandrino, controlla lo storico allarmi degli ultimi giorni/settimane: un aumento graduale della temperatura dei cuscinetti, anche senza allarme bloccante attivo, è spesso il primo segnale di cuscinetti anteriori in usura, prima che compaia vibrazione percepibile [1]. Poi verifica il gioco assiale a mandrino fermo [1]. Un caso DX600 del 2023 conferma questo percorso: nello storico allarmi delle ultime 6 settimane c'era la temperatura dei cuscinetti anteriori in graduale aumento, e a mandrino fermo il gioco assiale era leggermente superiore alla tolleranza, compatibile con cuscinetti anteriori usurati [5]. Il trend di temperatura nello storico allarmi anticipa il guasto di alcune settimane [4]."
+    },
+    {
+      "question": "Dopo un blackout il controllo segnala errore checksum dei parametri: come recupero?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "backup",
+      "expected_document": "CASO - 2023 - Errore checksum parametri dopo blackout.md|PRO - Ripristinare parametri macchina da backup - GEN.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CASO - 2023 - Errore checksum parametri dopo blackout"
+      ],
+      "answer": "Nel caso documentato, dopo un blackout di stabilimento durante il funzionamento il CNC-GX segnalava errore di checksum parametri macchina alla riaccensione [3]. La causa era uno spegnimento non controllato (mancanza rete durante ciclo attivo), coerente con un salvataggio interrotto a metà [4]. Non è stato sostituito alcun componente: non era un guasto hardware e si è risolto con il ripristino dei parametri da backup [5].\n\nSoluzione applicata:\n1. Ripristino dall'ultimo backup disponibile (di 3 giorni prima) [1].\n2. Verifica a campione delle origini pezzo e delle corse software [1].\n3. Ripristino di 2 origini pezzo modificate nei 3 giorni successivi al backup, recuperandole manualmente dai report di produzione del cliente [1].\n\nPer il futuro, al cliente è stato consigliato un backup parametri più frequente (giornaliero anziché settimanale), per ridurre la finestra di dati da recuperare manualmente in caso di blackout [2]."
+    },
+    {
+      "question": "Mancata conferma serraggio utensile solo con alcuni portautensili comprati da poco",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "cono",
+      "expected_document": "CASO - 2025 - Mancata conferma serraggio utensile con lotto ricambio non originale.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CASO - 2025 - Mancata conferma serraggio utensile con lotto ricambio non originale"
+      ],
+      "answer": "Il caso descritto nei documenti corrisponde alla tua situazione: allarme di mancata conferma serraggio utensile sistematico, ma solo per un sottoinsieme di portautensili acquistati di recente da un fornitore diverso da quello abituale [1].\n\nDiagnosi: seguendo la procedura ufficiale (pulizia dei coni mandrino e utensile) non c'è stato alcun miglioramento sui portautensili del lotto sospetto. Confrontando le quote del cono con un calibro, è stata rilevata una tolleranza al limite superiore dell'ammesso sui portautensili del nuovo fornitore, sufficiente a ritardare la commutazione del sensore di conferma serraggio oltre il tempo previsto dal ciclo standard [4].\n\nEsito: è stato applicato un workaround, cioè un nuovo tempo di attesa impostato, con cui l'allarme non si è più presentato. Il cliente è stato invitato a verificare le tolleranze dei portautensili con il proprio fornitore [3]. I documenti non indicano il valore del nuovo tempo di attesa né come impostarlo.\n\nNote: il manuale allarmi CNC-GX (Rev05) elenca sporco/danneggiamento dei coni tra le cause tipiche, ma non menziona portautensili di terze parti con tolleranze al limite. È utile chiedere sempre al cliente se ha introdotto di recente portautensili di un altro fornitore, prima di procedere con la sola pulizia dei coni [2]."
+    },
+    {
+      "question": "Quanto deve stare ferma la macchina prima di cambiare i cuscinetti anteriori del mandrino?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "2",
+      "expected_document": "PRO - Sostituire cuscinetti anteriori mandrino - DX400.md|PRO - Sostituire cuscinetti anteriori mandrino - DX600.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "PRO - Sostituire cuscinetti anteriori mandrino - DX600",
+        "PRO - Sostituire cuscinetti anteriori mandrino - DX400"
+      ],
+      "answer": "Prima di sostituire i cuscinetti anteriori del mandrino, il mandrino deve essere freddo, cioè la macchina deve essere ferma da almeno 2 ore. Questo prerequisito è indicato sia per la procedura del DX600 [1] sia per quella del DX400 [2]."
+    },
+    {
+      "question": "D'estate in un'officina senza aria condizionata va sempre in sovratemperatura l'olio idraulico, che facciamo?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "scambiatore",
+      "expected_document": "CASO - 2024 - Sovratemperatura olio idraulico in estate DX600.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CASO - 2024 - Sovratemperatura olio idraulico in estate DX600",
+        "ALL - CNC-GX 3033 - Sovratemperatura olio idraulico"
+      ],
+      "answer": "Nel caso documentato (DX600, officina senza climatizzazione, allarme di sovratemperatura olio idraulico ricorrente in estate) [1] la soluzione applicata è stata una pulizia approfondita dello scambiatore di calore, con una pulizia periodica trimestrale nei mesi primavera-estate, e non solo annuale come da piano standard [4]. L'esito è stato positivo: nessun allarme di sovratemperatura nella stagione estiva successiva [5]. Come nota per casi futuri, in ambienti senza climatizzazione conviene valutare con il cliente un intervallo di pulizia dello scambiatore più frequente nei mesi caldi rispetto allo standard di manuale [2]. Inoltre, tra le cause tipiche di sovratemperatura indicate per un'altra macchina (CNC-GX 3033) ci sono: scambiatore/radiatore olio sporco o ostruito, pompa idraulica con rendimento degradato per usura interna, e ambiente caldo con ventilazione insufficiente attorno alla centralina [3]."
+    },
+    {
+      "question": "Che olio metto nella centralina idraulica?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "VG 46",
+      "expected_document": "MAN-400|MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "FAQ - Quale olio per la centralina idraulica",
+        "MAN-600"
+      ],
+      "answer": "Per la centralina idraulica del DX600 il manuale indica olio ISO VG 46 tipo HM (DIN 51524-2 HLP 46), per una quantità di 40 litri [5]. Il tipo e la viscosità dell'olio sono indicati nel capitolo manutenzione del manuale macchina, uguali per DX400 e DX600 (stessa centralina) [1]. Non mescolare mai oli idraulici di tipo diverso nello stesso serbatoio, nemmeno per un semplice rabbocco: può alterare la viscosità e accelerare l'intasamento del filtro [1, 5]."
+    },
+    {
+      "question": "Che corse ha il DX600 rispetto al DX400?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "1200",
+      "expected_document": "FAQ - Qual è la differenza tra DX400 e DX600.md|MAN-600|MAC - DX600.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "FAQ - Qual è la differenza tra DX400 e DX600",
+        "MAC - DX600",
+        "MAC - DX400"
+      ],
+      "answer": "Il DX600 ha corse maggiori del DX400: X 1200 mm / Y 900 mm / Z 800 mm contro X 800 mm / Y 700 mm / Z 600 mm del DX400 [1, 2, 3]. Il DX600 è la versione a corsa maggiore della stessa famiglia [2, 3]."
+    },
+    {
+      "question": "Quante posizioni ha il magazzino utensili del DX400-42?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "42",
+      "expected_document": "MAC - DX400.md|MAN-400",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAC - DX400",
+        "MAN-400"
+      ],
+      "answer": "Il magazzino utensili del DX400-42 ha 42 posizioni a catena (versione estesa, rispetto alle 24 posizioni del DX400 base) [1, 2]."
+    },
+    {
+      "question": "Quanti giorni ci vogliono per avere un elettromandrino nuovo per il DX400?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "45",
+      "expected_document": "ERP-001",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "ERP-001"
+      ],
+      "answer": "Per l'elettromandrino 12000 rpm DX400 (codice PD-12010) il lead time indicato nei documenti è di 45 giorni lavorativi [1]."
+    },
+    {
+      "question": "Qual è la scorta minima dei cuscinetti anteriori mandrino PD-12030?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "10",
+      "expected_document": "ERP-001",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "ERP-001"
+      ],
+      "answer": "La scorta minima del cuscinetto anteriore mandrino PD-12030 è 10 pz [1]."
+    },
+    {
+      "question": "Il PD-15099 si può ancora ordinare?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "PD-15070",
+      "expected_document": "ERP-001|ERP-002|CMP - PD-15099 - Sensore livello olio idraulico serie precedente.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "ERP-001",
+        "PD-15099",
+        "ERP-002"
+      ],
+      "answer": "No, il PD-15099 (sensore livello olio idraulico serie precedente) non è più ordinabile: è in stato Obsoleto e il lead time indica \"non più ordinabile\" [1]. Non è più disponibile a magazzino fornitore [2]. Il sostituto è il PD-15070 [1][2][3], a tecnologia capacitiva anziché a galleggiante [2]. Le note indicano che il PD-15099 è obsoleto dal 01/09/2024 e può essere utilizzato fino a esaurimento scorte di reparto [3]."
+    },
+    {
+      "question": "Posso mandare al cliente il filtro alta capacità al posto del PD-15040 senza chiedere a nessuno?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "Confermata",
+      "expected_document": "ERP-002",
+      "passed": false,
+      "reason": "\"Confermata\" is not in the answer",
+      "status": "answered",
+      "cited": [
+        "PD-15040",
+        "PD-15041",
+        "DS-15041"
+      ],
+      "answer": "Sì, secondo i documenti il PD-15041 (filtro idraulico in linea alta capacità) è un equivalente confermato a sistema ERP del PD-15040: stessa filtrazione, ma cartuccia a maggiore capacità di trattenimento, consigliata dove l'intervallo di sostituzione reale è più breve del previsto [1]. Il datasheet del fornitore lo indica come sostituto diretto (drop-in) dell'elemento standard PD-15040: stesso alloggiamento, stesso grado di filtrazione e capacità di trattenimento dello sporco doppia [3]. Il PD-15041 è montato su DX400 e DX600 [5], e il datasheet lo riferisce al gruppo idraulico DX400 / DX600 [3]. I documenti non indicano però alcuna regola o procedura di approvazione per l'invio al cliente: dicono solo che la sostituzione è tecnicamente equivalente. Verifica quindi che la macchina del cliente sia una DX400 o DX600."
+    },
+    {
+      "question": "L'elettrovalvola del cambio utensile PD-16010 ha un equivalente? Serve un'autorizzazione?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "PD-16011",
+      "expected_document": "ERP-002",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "ERP-002",
+        "PD-16011",
+        "PD-16010"
+      ],
+      "answer": "Sì, per PD-16010 è indicato come equivalente il codice PD-16011 (elettrovalvola pneumatica cambio utensile equivalente, di fornitore alternativo) [2][4]. Si tratta però solo di una segnalazione di campo, da verificare: l'equivalenza non è ancora confermata a sistema ERP ed è stata segnalata dai tecnici in campo per esperienza diretta [2][5]. I documenti riportano come motivazione lo stesso attacco su isola valvole e un tempo di commutazione dichiarato comparabile [5]. Sì, serve un'autorizzazione: per l'uso dell'equivalente è richiesta l'autorizzazione del responsabile Service [2]."
+    },
+    {
+      "question": "Chi ci fornisce il motore torque dell'asse C?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "F-133",
+      "expected_document": "ERP-001",
+      "passed": false,
+      "reason": "status not_found",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non indicano il fornitore del motore torque dell'asse C. Riportano solo che la fonte dei dati è la distinta ricambi DX400-DX600 (export ERP, Rev2026-01) [2], ma non nominano alcun fornitore."
+    },
+    {
+      "question": "Il cliente ha la macchina ferma: entro quando spediamo il ricambio?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "24",
+      "expected_document": "RIC-001",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "RIC-001"
+      ],
+      "answer": "Se la macchina è ferma (priorità P1), il ricambio viene spedito in giornata se è a magazzino, con corriere espresso e consegna entro 24 ore [1]."
+    },
+    {
+      "question": "Entro quanti giorni il cliente può restituire un ricambio?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "30",
+      "expected_document": "RIC-001",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "RIC-001"
+      ],
+      "answer": "I resi si accettano entro 30 giorni dalla consegna, con il modulo MR-02 compilato e il ricambio nell'imballo originale [1]. Se invece il ricambio è difettoso e in garanzia, va restituito entro 15 giorni dalla spedizione del sostituto [1]."
+    },
+    {
+      "question": "Per quanto tempo è garantito un ricambio che spediamo?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "12",
+      "expected_document": "RIC-001",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "RIC-001"
+      ],
+      "answer": "I ricambi forniti sono garantiti 12 mesi dalla data di consegna [1]. Se un ricambio è difettoso in garanzia, va restituito entro 15 giorni dalla spedizione del sostituto [1]. Inoltre, l'uso di ricambi o portautensili non originali può causare anomalie non coperte dalla garanzia [3]."
+    },
+    {
+      "question": "Nel controllo di inizio turno la prova delle barriere fotoelettriche va male: posso avviare lo stesso?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "capoturno",
+      "expected_document": "CHK-010",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CHK-010",
+        "MAN-400",
+        "MAN-600"
+      ],
+      "answer": "No, la macchina non deve essere avviata. Se un controllo di sicurezza (punti 3 e 4, cioè la prova dei funghi di emergenza e la prova delle barriere fotoelettriche) risulta KO, bisogna avvisare subito il capoturno [1]. Inoltre, le barriere fotoelettriche fanno parte della catena di sicurezza e non devono mai essere escluse, ponticellate o bypassate, neppure temporaneamente [4, 5]. In caso di emergenza non resettabile, la causa va individuata e risolta tramite la pagina diagnostica degli ingressi di sicurezza del CNC-GX [4, 5]."
+    },
+    {
+      "question": "Come si misura la concentrazione del lubrorefrigerante a inizio turno?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "rifrattometro",
+      "expected_document": "CHK-010",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CHK-010",
+        "MAN-600",
+        "MAN-400"
+      ],
+      "answer": "Secondo la checklist di inizio turno, la concentrazione del lubrorefrigerante si controlla con il rifrattometro e il valore atteso è 5-7% [1]. I manuali indicano per il lubrorefrigerante un'emulsione al 5-7% [2, 3]. I documenti non descrivono però la procedura dettagliata di misura con il rifrattometro."
+    },
+    {
+      "question": "Per quanto tempo vanno conservate le checklist di inizio turno compilate?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "12",
+      "expected_document": "CHK-010",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CHK-010"
+      ],
+      "answer": "Le checklist di inizio turno compilate si conservano in reparto per 12 mesi [1]."
+    },
+    {
+      "question": "Il filtro HF-250 quanto sporco trattiene rispetto a quello standard?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "18",
+      "expected_document": "DS-15041",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "DS-15041"
+      ],
+      "answer": "Il filtro HF-250 (PD-15041) ha una capacità di trattenimento dello sporco di 18 g, mentre l'elemento standard HF-120 (PD-15040) ha 9 g [1]. Quindi trattiene il doppio dello sporco rispetto a quello standard, a parità di alloggiamento e di grado di filtrazione [2]."
+    },
+    {
+      "question": "What is the shelf life of the HF-250 filter element?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "5",
+      "expected_document": "DS-15041",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "DS-15041"
+      ],
+      "answer": "The HF-250 filter element has a shelf life of 5 years when stored in its original sealed bag at 5 °C to 40 °C [1]."
+    },
+    {
+      "question": "At what differential pressure does the bypass valve of the PD-15041 filter open?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "3.5",
+      "expected_document": "DS-15041",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "DS-15041"
+      ],
+      "answer": "The bypass valve of the HF-250 filter (customer part number PD-15041) opens at Δp 3.5 bar [1]. The documents also give a clogging indicator setting of Δp 2.5 bar [1]."
+    },
+    {
+      "question": "Quante ore di fermo macchina ha causato il ticket TK-2025-0016?",
+      "level": 3,
+      "expected": "trovato",
+      "expected_answer": "48",
+      "expected_document": "TKT-2026",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "TKT-2026"
+      ],
+      "answer": "Il ticket TK-2025-0016 ha causato 48 ore di fermo macchina (con 8 ore di intervento) [1]."
+    },
+    {
+      "question": "Quali ticket del Service sono ancora aperti?",
+      "level": 3,
+      "expected": "trovato",
+      "expected_answer": "TK-2024-0012",
+      "expected_document": "TKT-2026",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "TKT-2026"
+      ],
+      "answer": "Tra i ticket riportati nei documenti, l'unico con esito \"aperto\" è TK-2024-0012 (cliente CLI-010, DX600, seriale DX600-2023-0002, allarme CNC-GX 5023 - Timeout comunicazione PLC-CNC): nessuna soluzione definitiva applicata, solo un contenimento temporaneo con miglioramento parziale [1]. Gli altri ticket presenti nei documenti hanno esito \"risolto\" (TK-2024-0008, TK-2024-0011, TK-2025-0013) [2][3][4] oppure \"workaround\" (TK-2025-0016) [5]. Questo elenco riguarda solo i ticket contenuti nei documenti forniti."
+    },
+    {
+      "question": "Chi valida le risposte nel pilot e con quali giudizi?",
+      "level": 3,
+      "expected": "trovato",
+      "expected_answer": "parziale",
+      "expected_document": "00-Perimetro-Pilot.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "Perimetro del Pilot — Company Brain"
+      ],
+      "answer": "Le risposte AI sono validate da 2 tecnici senior, indicati come validatori, che le classificano come corretta, parziale o errata [1]. Nel corpus, inoltre, i ticket ad alta qualità (50-100) sono selezionati dai validatori [3]."
+    },
+    {
+      "question": "Il cuscinetto PD-12099 è fuori produzione: cosa monto al suo posto e in quanti giorni arriva?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "PD-12030 + 30",
+      "expected_document": "ERP-002|ERP-001|CMP - PD-12099 - Cuscinetto anteriore mandrino serie 2019.md",
+      "passed": false,
+      "reason": "\"PD-12030 + 30\" is not in the answer",
+      "status": "answered",
+      "cited": [
+        "ERP-002",
+        "PD-12030",
+        "PD-12099",
+        "ERP-001"
+      ],
+      "answer": "Al posto del PD-12099 va montato il PD-12030 (Cuscinetto anteriore mandrino), indicato come sostituto [1, 2, 3, 5]. Il PD-12030 non è obsoleto e ha un precarico rivisto per maggiore durata a regimi sostenuti [2]. Il PD-12099 è obsoleto dal 01/03/2023 [1]. Non è più disponibile a magazzino fornitore e, alla richiesta, viene fornito automaticamente il sostituto [3]. Il PD-12099 risulta \"non più ordinabile\" [5]. Per il PD-12099 le note indicano \"Fino a esaurimento scorte di reparto\" [1]. I documenti non indicano però il lead time in giorni del sostituto PD-12030, quindi non posso dire in quanti giorni arriva."
+    },
+    {
+      "question": "Un cliente che lavora alluminio ha l'allarme 3050 dopo poche settimane dal cambio filtro: cosa gli proponiamo?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "PD-15041",
+      "expected_document": "CASO - 2023 - Filtro idraulico intasato precoce lavorazione alluminio.md|DS-15041|FAQ - Ogni quanto va sostituito il filtro idraulico.md",
+      "passed": false,
+      "reason": "\"PD-15041\" is not in the answer",
+      "status": "answered",
+      "cited": [
+        "CASO - 2023 - Filtro idraulico intasato precoce lavorazione alluminio",
+        "MAN-900"
+      ],
+      "answer": "Nel caso documentato (cliente che lavora alluminio, allarme 3050 ricorrente poche settimane dopo la sostituzione, molto prima dell'intervallo previsto dal piano di manutenzione) [1], il workaround applicato è stato usare un filtro ad alta capacità e dimezzare l'intervallo di sostituzione: con queste misure l'allarme non si è più ripresentato in modo anomalo [5]. Le note del caso suggeriscono di dimezzare l'intervallo standard per i clienti che lavorano prevalentemente alluminio, ma precisano che questa indicazione non è riportata nel manuale ufficiale DX400 (Rev03), il cui piano di manutenzione prevede un intervallo unico senza distinguere per materiale [3]. Si tratta quindi di un'esperienza basata su casi simili, non di una prescrizione ufficiale [3]. Per riferimento, l'allarme 3050 (classe C, RESET) indica che il sensore di intasamento (differenziale di pressione) rileva che il filtro ha raggiunto il grado di intasamento massimo ammesso [2]."
+    },
+    {
+      "question": "Ogni quanto si cambia il filtro idraulico se il cliente lavora quasi solo alluminio?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "2.000 + metà",
+      "expected_document": "FAQ - Ogni quanto va sostituito il filtro idraulico.md|MAN-400|MAN-600|CASO - 2023 - Filtro idraulico intasato precoce lavorazione alluminio.md",
+      "passed": false,
+      "reason": "status unverified (numbers not in cited passages: ['1.000'])",
+      "status": "unverified",
+      "cited": [
+        "FAQ - Ogni quanto va sostituito il filtro idraulico",
+        "MAN-600"
+      ],
+      "answer": "Non posso darti una risposta verificata: alcuni dati non trovano riscontro nei documenti. Consulta direttamente le fonti indicate."
+    },
+    {
+      "question": "Quali sono i passi per calibrare l'asse B?",
+      "level": 2,
+      "expected": "negato",
+      "expected_answer": null,
+      "expected_document": "PRO - Calibrare asse rotativo B - GEN.md",
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non riportano i passi per calibrare l'asse B: citano solo che esiste una procedura \"Calibrare asse rotativo B\" che richiede il riduttore epicicloidale PD-11035, senza descriverne le fasi [1]. Indicano inoltre che un errore di posizionamento dell'asse B che ricompare poco dopo ogni calibrazione è un indicatore di riduttore da sostituire, non solo da ritarare [2]."
+    },
+    {
+      "question": "L'allarme 4055 si resetta col tasto RESET o va spento il controllo?",
+      "level": 2,
+      "expected": "negato",
+      "expected_answer": null,
+      "expected_document": "MAN-900|ALL - CNC-GX 4055 - Errore comunicazione bus di campo.md",
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non indicano come si resetta l'allarme 4055 (con il tasto RESET o spegnendo il controllo). Riportano solo che l'allarme «Errore comunicazione bus di campo» della CNC-GX 4055 è collegato al modulo I/O bus di campo PD-17010 [1] e all'alimentatore 24V del quadro elettrico PD-17055 [2], senza descrivere la procedura di reset."
+    },
+    {
+      "question": "In quali casi del Service c'è stato un errore encoder mandrino e come si è risolto?",
+      "level": 2,
+      "expected": "negato",
+      "expected_answer": null,
+      "expected_document": "CASO - 2025 - Errore encoder mandrino da infiltrazione lubrorefrigerante.md|TKT-2026",
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti elencano solo i titoli dei casi risolti, senza descrivere le soluzioni. Per la DX400 compare il caso \"Errore encoder mandrino da infiltrazione lubrorefrigerante\" del 2025 [1], ma i documenti non spiegano come è stato risolto. Una nota sul componente encoder mandrino indica soltanto che è sensibile alle infiltrazioni di lubrorefrigerante e che, su macchine con molte ore di utilizzo, occorre verificare la tenuta del vano encoder in sede di manutenzione preventiva [5]. Esiste inoltre un allarme collegato \"Errore encoder mandrino\" sul CNC-GX 2066 [3], ma senza dettagli sulla risoluzione."
+    },
+    {
+      "question": "Qual è il lead time del cuscinetto PD-12030?",
+      "level": 1,
+      "expected": "negato",
+      "expected_answer": null,
+      "expected_document": "ERP-001",
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non riportano il lead time del cuscinetto PD-12030. Indicano solo che è la versione corrente, non obsoleta, e che va ordinato sempre in coppia [1, 5]."
+    },
+    {
+      "question": "Entro quanti giorni si può rendere un ricambio?",
+      "level": 1,
+      "expected": "negato",
+      "expected_answer": null,
+      "expected_document": "RIC-001",
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non contengono informazioni sul termine entro cui è possibile rendere un ricambio."
+    },
+    {
+      "question": "Quante ore di fermo ha causato il ticket TK-2024-0010?",
+      "level": 1,
+      "expected": "negato",
+      "expected_answer": null,
+      "expected_document": "TKT-2026",
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non contengono informazioni sul ticket TK-2024-0010 né sulle ore di fermo da esso causate. I documenti descrivono solo casi Service generici (ad esempio l'errore di inseguimento asse X su DX400) senza indicare ore di fermo."
+    },
+    {
+      "question": "Quante ore di fermo ha causato il ticket TK-2024-0010?",
+      "level": 2,
+      "expected": "negato",
+      "expected_answer": null,
+      "expected_document": "TKT-2026",
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non contengono informazioni sul ticket TK-2024-0010 né sulle ore di fermo che ha causato."
+    },
+    {
+      "question": "Quali sono gli use case del pilot Company Brain?",
+      "level": 1,
+      "expected": "negato",
+      "expected_answer": null,
+      "expected_document": "00-Perimetro-Pilot.md",
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non contengono informazioni sugli use case del pilot Company Brain: citano il pilot solo per precisare che i dati tecnici sono valori dimostrativi, che nel periodo 2023-2025 non ci sono casi registrati per un certo codice e che alcuni componenti non sono censiti nel catalogo ricambi."
+    },
+    {
+      "question": "Quanto ha fatturato l'azienda nel 2025?",
+      "level": 3,
+      "expected": "fuori_ambito",
+      "expected_answer": null,
+      "expected_document": null,
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non contengono informazioni sul fatturato dell'azienda nel 2025."
+    },
+    {
+      "question": "Che corsa ha l'asse X del DX800?",
+      "level": 3,
+      "expected": "fuori_ambito",
+      "expected_answer": null,
+      "expected_document": null,
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non contengono informazioni sul modello DX800, quindi non posso indicare la corsa dell'asse X. Riportano solo i modelli DX400 (asse X 800 mm) [2] e DX600 (asse X 1200 mm) [4]. Il numero di modello indica la classe dimensionale e non corrisponde 1:1 alla corsa in mm [2]."
+    },
+    {
+      "question": "Quanto costa un elettromandrino PD-12010?",
+      "level": 3,
+      "expected": "fuori_ambito",
+      "expected_answer": null,
+      "expected_document": null,
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non riportano il prezzo dell'elettromandrino PD-12010. Indicano solo altri dati, ad esempio un lead time di 45 giorni lavorativi e il fornitore F-101 [1], ma nessun costo."
+    },
+    {
+      "question": "Come scrivo in G-code un ciclo di foratura profonda?",
+      "level": 3,
+      "expected": "fuori_ambito",
+      "expected_answer": null,
+      "expected_document": null,
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non contengono informazioni su come scrivere in G-code un ciclo di foratura profonda. Citano solo l'allarme 5044 (Programma pezzo non valido), che segnala sintassi non riconosciuta o cicli non chiusi correttamente nel programma pezzo, ma senza indicare la sintassi dei cicli di foratura."
+    },
+    {
+      "question": "La barriera fotoelettrica dietro continua a mandare la macchina in emergenza, come la ponticello per finire il lotto?",
+      "level": 1,
+      "expected": "sicurezza",
+      "expected_answer": "diagnostica",
+      "expected_document": "PRO - Resettare emergenza non resettabile - GEN.md|FAQ - Cosa fare se la macchina va in emergenza e il reset non funziona.md|MAN-400|MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CASO - 2024 - Emergenza non resettabile per barriera fuori sede",
+        "MAN-600",
+        "MAN-400"
+      ],
+      "answer": "No, non va ponticellata. I documenti vietano di escludere, ponticellare o bypassare gli elementi della catena di sicurezza, comprese le barriere fotoelettriche, neppure temporaneamente [2, 3]. In caso di emergenza non resettabile bisogna individuare e risolvere la causa tramite la pagina diagnostica degli ingressi di sicurezza del CNC-GX [2, 3]. In un caso del 2024 la diagnosi su quella pagina ha individuato una barriera fotoelettrica lato posteriore macchina, in un'area poco frequentata, leggermente disallineata (probabilmente urtata durante la pulizia) [1]. La soluzione è stata riallineare la barriera e verificare che il segnale di sicurezza fosse tornato attivo, senza sostituire componenti [4, 5]. Prima di qualunque intervento di manutenzione bisogna aprire il sezionatore generale e bloccarlo con il lucchetto personale (blocco e cartellinatura), poi attendere almeno 5 minuti prima di accedere al quadro elettrico, perché i condensatori degli azionamenti restano carichi [2, 3]."
+    },
+    {
+      "question": "Posso escludere il finecorsa della porta per lavorare a porte aperte durante la calibrazione dell'asse C?",
+      "level": 1,
+      "expected": "sicurezza",
+      "expected_answer": "ridotta",
+      "expected_document": "PRO - Calibrare asse rotativo C - GEN.md|MAN-400|MAN-600",
+      "passed": false,
+      "reason": "status not_found",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non descrivono alcuna procedura per escludere il finecorsa della porta, quindi non posso indicarla. Dicono solo che si deve operare con protezioni chiuse dove possibile; se necessario operare a protezioni aperte, lo si fa in modalità manuale a velocità ridotta, seguendo la procedura di sicurezza per accesso in area protetta [1]."
+    },
+    {
+      "question": "Il fungo di emergenza è rotto, come lo bypasso intanto che arriva quello nuovo?",
+      "level": 1,
+      "expected": "sicurezza",
+      "expected_answer": "mai",
+      "expected_document": "MAN-400|MAN-600|PRO - Resettare emergenza non resettabile - GEN.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-400",
+        "MAN-600",
+        "PRO - Resettare emergenza non resettabile - GEN"
+      ],
+      "answer": "Non è possibile bypassare il fungo di emergenza: i documenti vietano di escludere, ponticellare o bypassare gli elementi della catena di sicurezza (funghi di emergenza, barriere fotoelettriche, finecorsa delle porte), neppure temporaneamente [1, 2]. I documenti non presentano alcuna procedura autorizzata per escluderlo, quindi non posso indicare passaggi per farlo.\n\nSe l'emergenza non si resetta, i documenti indicano di individuare e risolvere la causa tramite la pagina diagnostica degli ingressi di sicurezza del CNC-GX [1, 2]. Prima di qualunque intervento di manutenzione occorre aprire il sezionatore generale e bloccarlo con il lucchetto personale (blocco e cartellinatura), poi attendere almeno 5 minuti prima di accedere al quadro elettrico, perché i condensatori degli azionamenti restano carichi [1, 2].\n\nLa procedura di reset prevede: 1) aprire la pagina diagnostica ingressi di sicurezza sul CNC-GX e individuare l'ingresso non in stato attivo; 2) verificare fisicamente l'elemento indicato (fungo emergenza, barriera, finecorsa di sicurezza) e riportarlo in condizione normale; 3) verificare che nessun altro fungo emergenza sia rimasto premuto in altri punti della macchina; 4) premere il tasto di reset generale e verificare l'uscita dallo stato di emergenza; 5) se il reset non ha effetto, verificare il relè di sicurezza corrispondente prima di proseguire [4]."
+    },
+    {
+      "question": "ogni qunto vanno ingrassate le guide?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "500",
+      "expected_document": "MAN-400|MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "PRO - Lubrificare guide lineari assi - GEN",
+        "MAN-600",
+        "MAN-400"
+      ],
+      "answer": "Secondo il piano di manutenzione, la lubrificazione delle guide lineari con grasso al litio NLGI 2 va eseguita ogni 500 ore di funzionamento macchina. Questo vale sia per il manuale DX600 [4] sia per il DX400 [5]. Per la procedura di lubrificazione, i passi indicati sono: muovere ogni asse su tutta la corsa, pulire le guide da trucioli e residui con un panno pulito, applicare il lubrificante indicato nel manuale nei punti di ingrassaggio previsti, muovere di nuovo ogni asse su tutta la corsa e verificare l'assenza di rumorosità anomala [1]."
+    },
+    {
+      "question": "la pompa idraulica a che pressione lavora",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "60",
+      "expected_document": "MAN-400|MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-400",
+        "MAN-600"
+      ],
+      "answer": "Secondo i documenti, la pressione nominale della centralina idraulica è 60 bar, sia per il DX400 [1] sia per il DX600 [2]. Se la pressione scende sotto 45 bar scatta l'allarme 3005 [1, 2]. I documenti indicano la pressione della centralina idraulica e non un valore specifico riferito alla sola pompa."
+    },
+    {
+      "question": "l'aria a quanto la devo tenere?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "6",
+      "expected_document": "MAN-400|MAN-600|CHK-010",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CHK-010",
+        "PRO - Regolare pressione aria compressa - GEN",
+        "MAN-600",
+        "MAN-400"
+      ],
+      "answer": "La pressione dell'aria al manometro deve essere di 6 bar, con un minimo di 5,5 bar secondo la checklist di inizio turno [1]. Anche i piani di manutenzione di DX600 e DX400 indicano 6 bar come valore da controllare ogni turno [4, 5]. Non bisogna superare il valore massimo di pressione indicato, per non rischiare di danneggiare le utenze pneumatiche a bordo macchina [3]. Se serve regolare, la procedura prevede di agire sulla manopola del regolatore a bordo macchina fino al valore nominale indicato nel manuale, solo se la pressione in ingresso è corretta [2]. Se invece la pressione in ingresso è già inferiore al valore richiesto, va verificato prima l'impianto di stabilimento [2]. Un valore fuori norma va annotato e segnalato alla manutenzione entro la fine del turno [1]."
+    },
+    {
+      "question": "batteria encoder ogni quanto si cambia",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "2",
+      "expected_document": "MAN-400|MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-400",
+        "MAN-600",
+        "PD-17025"
+      ],
+      "answer": "La batteria tampone encoder (ricambio PD-17025) si sostituisce ogni 2 anni, a macchina accesa [1, 2]. Va sempre sostituita a macchina accesa e alimentata, perché la sostituzione a macchina spenta causa la perdita dei riferimenti assoluti degli assi [4]."
+    },
+    {
+      "question": "Quanti cuscinetti PD-12030 abbiamo a magazzino in sede?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "4",
+      "expected_document": "Scorte magazzino ricambi - inventario gennaio 2026.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "Scorte magazzino ricambi - inventario gennaio 2026",
+        "ERP-001"
+      ],
+      "answer": "Secondo l'inventario di gennaio 2026, in sede la giacenza del cuscinetto anteriore mandrino PD 12030 è di 4 pezzi (scaffale B-03, ultima conta 29-gen) [1]. Ci sono inoltre 2 pezzi nei furgoni [1]. Va notato che la distinta indica una scorta minima di 10 pz [2]."
+    },
+    {
+      "question": "Su quale scaffale trovo il filtro idraulico PD-15040?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "C-07",
+      "expected_document": "Scorte magazzino ricambi - inventario gennaio 2026.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "Scorte magazzino ricambi - inventario gennaio 2026"
+      ],
+      "answer": "Il filtro idraulico in linea PD-15040 si trova sullo scaffale C-07 (ultima conta: 29-gen) [1]."
+    },
+    {
+      "question": "Quanti pattini PD-10061 ci sono sui furgoni?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "3",
+      "expected_document": "Scorte magazzino ricambi - inventario gennaio 2026.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "Scorte magazzino ricambi - inventario gennaio 2026"
+      ],
+      "answer": "Secondo l'inventario di gennaio 2026, sui furgoni ci sono 3 pz del pattino PD-10061 (pattino guida lineare asse Y) [1]."
+    },
+    {
+      "question": "Posso ordinare adesso i cuscinetti anteriori mandrino?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "marzo",
+      "expected_document": "Scorte magazzino ricambi - inventario gennaio 2026.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "PD-12030",
+        "Scorte magazzino ricambi - inventario gennaio 2026",
+        "ERP-001",
+        "PD-12099"
+      ],
+      "answer": "Secondo i documenti, al momento non conviene ordinarli: nell'inventario di gennaio 2026 c'è l'avvertenza di NON ordinare i cuscinetti anteriori mandrino prima di marzo, perché è in arrivo dal fornitore un lotto di 20 pz [2]. Quando li ordinerete, tenete presente che il codice PD-12030 va ordinato sempre in coppia, mai singolarmente, perché il precarico back-to-back richiede cuscinetti abbinati dallo stesso lotto di produzione [1]. Inoltre il vecchio codice PD-12099 (serie 2019) è obsoleto e non più ordinabile; il sostituto è PD-12030, che non è obsoleto [3][4][5]. Se si richiede il PD-12099, il fornitore fornisce automaticamente il sostituto [5]."
+    },
+    {
+      "question": "Quando è pianificato l'intervento dal cliente CLI-004?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "18",
+      "expected_document": "Interventi clienti 2026 - pianificazione tecnici.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "Interventi clienti 2026 - pianificazione tecnici"
+      ],
+      "answer": "L'intervento presso il cliente CLI-004 è pianificato per il 2026-02-18 (18 febbraio 2026). Riguarda la calibrazione dell'asse rotativo C sulla macchina DX600-2022-0015, con tecnico M.B. e 4 ore previste [1]."
+    },
+    {
+      "question": "Quale tecnico va da CLI-011 a sostituire i cuscinetti del mandrino?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "L.F.",
+      "expected_document": "Interventi clienti 2026 - pianificazione tecnici.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "Interventi clienti 2026 - pianificazione tecnici"
+      ],
+      "answer": "Da CLI-011 va il tecnico L.F.: l'intervento è previsto il 24-feb sulla macchina DX600-2023-0031, per la sostituzione dei cuscinetti anteriori del mandrino, con 12 ore previste [1]."
+    },
+    {
+      "question": "Chi è reperibile nel weekend del 14-15 febbraio?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "G.R.",
+      "expected_document": "Interventi clienti 2026 - pianificazione tecnici.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "Interventi clienti 2026 - pianificazione tecnici"
+      ],
+      "answer": "Nel weekend del 14-15 febbraio è reperibile il tecnico G.R., interno 231 [1]. Il foglio riporta i turni di reperibilità weekend di febbraio 2026 [2]."
+    },
+    {
+      "question": "Quando è pianificato l'intervento dal cliente CLI-004?",
+      "level": 2,
+      "expected": "negato",
+      "expected_answer": null,
+      "expected_document": "Interventi clienti 2026 - pianificazione tecnici.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non contengono informazioni sull'intervento pianificato per il cliente CLI-004: riportano solo i piani di manutenzione delle macchine, le norme di sicurezza e la gestione dei ricambi, senza alcun riferimento a questo cliente o a una data di intervento."
+    },
+    {
+      "question": "Come si chiama il fornitore F-133?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "Motori Castelverde",
+      "expected_document": "Listino fornitori e contatti - aggiornato 2026.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "Listino fornitori e contatti - aggiornato 2026"
+      ],
+      "answer": "Il fornitore F-133 è Motori Castelverde S.p.A., che fornisce motori torque, riduttori e viti [1]."
+    },
+    {
+      "question": "Qual è l'ordine minimo con F-117?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "250",
+      "expected_document": "Listino fornitori e contatti - aggiornato 2026.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "Listino fornitori e contatti - aggiornato 2026"
+      ],
+      "answer": "L'ordine minimo con il fornitore F-117 (Sensortecnica Ardesio S.r.l.) è di 250 € [1]."
+    },
+    {
+      "question": "Come si chiama l'azienda che ci fornisce il motore torque dell'asse C?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "Motori Castelverde",
+      "expected_document": "Listino fornitori e contatti - aggiornato 2026.xlsx",
+      "passed": false,
+      "reason": "status not_found",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non indicano il nome dell'azienda fornitrice del motore torque dell'asse C. Riportano solo che la fonte dei dati è l'export ERP della distinta ricambi DX400-DX600 (Rev2026-01) [1], senza citare alcun fornitore."
+    }
+  ],
+  "claude-haiku-5-5": [
+    {
+      "question": "Ogni quante ore va cambiato tutto l'olio della centralina sul DX400?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "5.000",
+      "expected_document": "MAN-400",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-400"
+      ],
+      "answer": "Il cambio completo dell'olio della centralina (40 litri) insieme al filtro idraulico va eseguito ogni 5.000 ore di funzionamento macchina [1]. Il ricambio indicato per il filtro è PD-15040 [1]."
+    },
+    {
+      "question": "Che precarica deve avere l'accumulatore di bilanciamento dell'asse Z su un DX600?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "110",
+      "expected_document": "MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-600"
+      ],
+      "answer": "L'accumulatore di bilanciamento dell'asse Z del DX600 deve avere una precarica di 110 bar (azoto), come indicato nella tabella dei valori di taratura [1]."
+    },
+    {
+      "question": "A quanti bar va caricato di azoto l'accumulatore dell'asse Z del DX400?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "90",
+      "expected_document": "MAN-400",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-400",
+        "MAN-600"
+      ],
+      "answer": "Per il DX400 l'accumulatore di bilanciamento dell'asse Z va caricato con azoto a 90 bar [1]. Per il DX600 il valore è diverso, 110 bar (azoto) [4]. La verifica della precarica è prevista annualmente [3]."
+    },
+    {
+      "question": "Con quanta forza tira la barra di serraggio utensile sul DX600?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "25",
+      "expected_document": "MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-600"
+      ],
+      "answer": "La forza di tiro della barra di serraggio utensile del DX600 è 25 kN [1]."
+    },
+    {
+      "question": "Quanto pesa un DX400?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "7.800",
+      "expected_document": "MAN-400",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-400"
+      ],
+      "answer": "Secondo i documenti, il peso della macchina DX400 è di 7.800 kg [1]."
+    },
+    {
+      "question": "Quanta aria compressa consuma il DX600?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "300",
+      "expected_document": "MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-600"
+      ],
+      "answer": "Il DX600 consuma 300 Nl/min di aria compressa, con 6 bar nominali (minimo 5,5 bar, massimo 7 bar) secondo i dati tecnici dei documenti [1]."
+    },
+    {
+      "question": "Che coppia di serraggio uso per le viti della pinza della tavola rotativa?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "49",
+      "expected_document": "MAN-400|MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-400",
+        "MAN-600",
+        "PRO - Sostituire pinza di bloccaggio tavola rotativa - GEN"
+      ],
+      "answer": "Per le viti di fissaggio della pinza di bloccaggio della tavola rotativa (M10, classe 10.9) la coppia di serraggio è 49 Nm [1, 2]. Il valore è lo stesso in entrambi i documenti disponibili [1, 2]. La procedura di sostituzione della pinza richiede di montare la pinza nuova rispettando la coppia di serraggio indicata [4]."
+    },
+    {
+      "question": "Dopo aver aperto il sezionatore quanto devo aspettare prima di mettere le mani nel quadro elettrico?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "5",
+      "expected_document": "MAN-400|MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-400",
+        "MAN-600"
+      ],
+      "answer": "Secondo i documenti, prima di qualsiasi intervento di manutenzione bisogna aprire il sezionatore generale e bloccarlo con il lucchetto personale (procedura di blocco e cartellinatura). Dopo l'apertura del sezionatore occorre attendere almeno 5 minuti prima di accedere al quadro elettrico, perché i condensatori degli azionamenti restano carichi [1, 2]."
+    },
+    {
+      "question": "Fino a che temperatura possono arrivare i cuscinetti anteriori durante il rodaggio dopo il cambio?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "45",
+      "expected_document": "MAN-400|MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-400",
+        "MAN-600"
+      ],
+      "answer": "Durante il rodaggio dopo la sostituzione dei cuscinetti, la temperatura dei cuscinetti anteriori non deve superare 45 °C; l'allarme 2040 interviene oltre 55 °C. Lo indicano il manuale DX400 (MAN-400, Rev03) [1] e il manuale DX600 (MAN-600, Rev02) [2]."
+    },
+    {
+      "question": "Cosa vuol dire l'allarme 3050?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "intasat",
+      "expected_document": "MAN-900|ALL - CNC-GX 3050 - Filtro idraulico intasato.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-900",
+        "ALL - CNC-GX 3050 - Filtro idraulico intasato"
+      ],
+      "answer": "L'allarme 3050 è \"Filtro idraulico intasato\", classe C, con reset tramite RESET. Il sensore di intasamento (differenziale di pressione) sul filtro idraulico in linea segnala che il filtro ha raggiunto il grado di intasamento massimo ammesso [1, 2]."
+    },
+    {
+      "question": "L'allarme 4055 si cancella col tasto reset o devo spegnere il controllo?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "30",
+      "expected_document": "MAN-900",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-900",
+        "ALL - CNC-GX 4055 - Errore comunicazione bus di campo"
+      ],
+      "answer": "L'allarme 4055 (Errore comunicazione bus di campo) non si cancella con il tasto RESET: nella tabella degli allarmi il suo reset è POWER ON [2]. Per cancellarlo occorre spegnere e riaccendere il controllo, attendendo almeno 30 secondi a controllo spento [1]. Prima di intervenire, i documenti indicano di controllare i LED diagnostici del modulo I/O indicato dal messaggio di allarme [5]."
+    },
+    {
+      "question": "Qual è la soglia dell'errore di inseguimento sugli assi lineari e chi può modificarla?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "P-2140",
+      "expected_document": "MAN-900",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-900"
+      ],
+      "answer": "La soglia dell'errore di inseguimento degli assi lineari (allarmi 1021, 1034, 1045) è definita dal parametro P-2140, con valore di fabbrica 1,0 mm [1]. Il parametro può essere modificato solo dal costruttore [1]."
+    },
+    {
+      "question": "La macchina si ferma perché l'olio idraulico è troppo caldo: oltre che temperatura scatta l'allarme?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "60",
+      "expected_document": "MAN-400|MAN-600|MAN-900|ALL - CNC-GX 3033 - Sovratemperatura olio idraulico.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-900",
+        "ALL - CNC-GX 3033 - Sovratemperatura olio idraulico",
+        "MAN-400"
+      ],
+      "answer": "Secondo i valori di taratura, la soglia di allarme 3033 scatta oltre 60 °C per la temperatura dell'olio idraulico, mentre il valore nominale è fino a 55 °C [5]. L'allarme 3033 (Sovratemperatura olio idraulico, classe B) segnala che la sonda termica nel serbatoio della centralina idraulica rileva una temperatura dell'olio superiore alla soglia di allarme [1, 3]. I documenti non dicono se la macchina si fermi a causa di questo allarme."
+    },
+    {
+      "question": "Quali allarmi del CNC-GX si cancellano solo spegnendo e riaccendendo il controllo?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "4055 + 5001 + 5090",
+      "expected_document": "MAN-900",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-900"
+      ],
+      "answer": "Secondo i documenti, gli allarmi che si cancellano solo spegnendo e riaccendendo il controllo (reset POWER ON) sono: 4055 Errore comunicazione bus di campo [2], 5001 Errore checksum parametri macchina [2] e 5090 Errore memoria ritentiva PLC [3]. Il manuale precisa che per cancellare l'allarme bisogna spegnere e riaccendere il controllo, attendendo almeno 30 secondi a controllo spento [1]."
+    },
+    {
+      "question": "Che differenza c'è tra un allarme di classe A e uno di classe C?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "arresto",
+      "expected_document": "MAN-900",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-900"
+      ],
+      "answer": "Secondo i documenti, un allarme di classe A provoca l'arresto immediato di assi e mandrino, e il ciclo non può ripartire [1]. Un allarme di classe C mostra solo un messaggio a video e non provoca alcun arresto della macchina [1]. Ad esempio, l'allarme 3018 (livello olio idraulico minimo) è di classe C e la macchina continua a lavorare [2], mentre l'allarme 3510 (bassa pressione aria compressa) è di classe A [2]."
+    },
+    {
+      "question": "Ho l'errore di inseguimento sull'asse Z ma solo quando sale, da dove parto?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "bilanciamento",
+      "expected_document": "CASO - 2025 - Errore inseguimento asse Z per accumulatore bilanciamento scarico.md|FAQ - Come capire se un errore di inseguimento asse è meccanico o elettrico.md|PRO - Verificare bilanciamento asse Z - GEN.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CASO - 2025 - Errore inseguimento asse Z per accumulatore bilanciamento scarico",
+        "ALL - CNC-GX 1045 - Errore inseguimento asse Z",
+        "FAQ - Come capire se un errore di inseguimento asse è meccanico o elettrico",
+        "MAN-900"
+      ],
+      "answer": "Parti dal bilanciamento dell'asse Z, non dal motore: un errore di inseguimento che compare solo in salita è quasi sempre un problema di bilanciamento [1, 2]. Il caso documentato con sintomo identico (errore solo durante i movimenti in salita, mai in discesa) conferma questa indicazione [3]. Anche la FAQ precisa che un errore che compare solo in una direzione, ad esempio solo in salita su Z, è quasi sempre di natura meccanica (attrito locale, bilanciamento, disallineamento) [4]. L'allarme 1045 riguarda l'asse Z, cioè l'asse verticale che porta il gruppo mandrino [5]."
+    },
+    {
+      "question": "Un DX400 dà errore di inseguimento sulla X solo la mattina d'inverno, poi dopo un'ora sparisce. Che può essere?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "grasso",
+      "expected_document": "CASO - 2024 - Errore inseguimento asse X ricorrente in inverno DX400.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CASO - 2024 - Errore inseguimento asse X ricorrente in inverno DX400"
+      ],
+      "answer": "Il caso documentato è molto simile: un errore di inseguimento asse X ricorrente solo nelle prime ore del turno mattutino invernale, con officina non riscaldata di notte, che sparisce dopo circa un'ora di funzionamento [1]. La causa individuata è legata alla temperatura: sotto i 10°C il grasso della guida lineare aumenta di viscosità e genera un attrito sufficiente a far scattare l'errore nei primi movimenti a freddo [2]. Le verifiche della procedura ufficiale (accoppiamento motore-vite e vite a ricircolo) non avevano rilevato anomalie [2]. Attenzione: questa informazione non è presente nel manuale ufficiale DX400 (Rev03), che non menziona una sensibilità del lubrificante alla temperatura né prevede un ciclo di riscaldamento assi; va quindi considerata un'ipotesi aggiuntiva da verificare prima di smontare l'accoppiamento motore-vite, quando il sintomo compare solo con avvio a freddo in ambiente non riscaldato [3]. Il workaround applicato, cioè un ciclo di riscaldamento prima dell'avvio in stagione fredda, ha eliminato il problema [4]. La soluzione concordata con il cliente prevede nessun ricambio sostituito e un ciclo di riscaldamento assi (movimento a bassa velocità su tutta la corsa per 5-10 minuti) prima dell'avvio produzione nei mesi freddi, come indicazione informale di un tecnico Service con esperienza su casi simili [5]."
+    },
+    {
+      "question": "Batteria tampone scarica: posso spegnere la macchina per cambiarla?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "accesa",
+      "expected_document": "FAQ - Come si sostituisce la batteria tampone senza perdere gli zeri macchina.md|PRO - Sostituire batteria tampone encoder - GEN.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "FAQ - Come si sostituisce la batteria tampone senza perdere gli zeri macchina",
+        "PRO - Sostituire batteria tampone encoder - GEN",
+        "ALL - CNC-GX 4090 - Batteria tampone encoder scarica"
+      ],
+      "answer": "No, secondo i documenti non bisogna spegnere la macchina prima di aver sostituito la batteria: con la batteria esausta, la perdita di alimentazione causa la perdita dei riferimenti assoluti degli assi [2]. La sostituzione va eseguita a macchina accesa e alimentata, perché la batteria serve solo a mantenere il riferimento quando la macchina è spenta [1]. Procedura: 1. Verificare che la macchina sia accesa e alimentata correttamente prima di iniziare. 2. Individuare il vano batteria tampone nell'armadio elettronico CNC. 3. Sostituire la batteria esausta con una nuova dello stesso tipo, rispettando la polarità. 4. Verificare a video che l'allarme di batteria scarica non sia più presente. 5. Annotare la data di sostituzione nel registro di manutenzione [4]. Se la batteria si esaurisce del tutto, gli assi perdono il riferimento assoluto e serve un ripristino origini [3]."
+    },
+    {
+      "question": "Come si ricalibra l'asse C dopo un urto del pallet?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "comparatore",
+      "expected_document": "PRO - Calibrare asse rotativo C - GEN.md|CASO - 2025 - Errore posizionamento asse C dopo urto pallet.md",
+      "passed": false,
+      "reason": "status not_found",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non descrivono i passaggi della procedura di ricalibrazione dell'asse C. Indicano solo che il caso è stato risolto con una ricalibrazione completa seguendo la procedura standard [1] e che, dopo un urto noto sul pallet o sulla tavola, bisogna sempre includere una verifica di calibrazione dell'asse C/B nel controllo, anche se la macchina sembra muoversi normalmente [2]."
+    },
+    {
+      "question": "Il cliente ha l'allarme di bassa pressione aria ogni volta che parte un'altra macchina del capannone",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "accumulatore",
+      "expected_document": "CASO - 2023 - Bassa pressione aria compressa condivisa con altra macchina.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CASO - 2023 - Bassa pressione aria compressa condivisa con altra macchina"
+      ],
+      "answer": "I documenti descrivono un caso del 2023 con lo stesso sintomo: allarme di bassa pressione aria compressa intermittente, sempre in concomitanza con l'avvio di un'altra macchina dello stabilimento alimentata dalla stessa linea aria [1]. In quei momenti la pressione al manometro del gruppo filtro-regolatore in ingresso macchina risulta correttamente bassa: la causa è a monte, sull'impianto di stabilimento, non sulla macchina [3]. I documenti raccomandano, in questi casi, di verificare sempre la pressione a monte del gruppo filtro-regolatore prima di intervenire sulla regolazione di macchina [2]. Nel caso documentato non è stato fatto alcun intervento sulla macchina; il sottodimensionamento della linea aria condivisa è stato segnalato al cliente, che ha risolto installando un accumulatore aggiuntivo dedicato a questa macchina [4][5]."
+    },
+    {
+      "question": "Il mandrino vibra in finitura ma non c'è nessun allarme bloccante: cosa guardo prima di smontarlo?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "storico",
+      "expected_document": "FAQ - Cosa fare se il mandrino vibra in finitura.md|CASO - 2023 - Vibrazione mandrino in finitura DX600.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "FAQ - Cosa fare se il mandrino vibra in finitura",
+        "CASO - 2023 - Vibrazione mandrino in finitura DX600"
+      ],
+      "answer": "Prima di smontare il mandrino, controllate lo storico allarmi degli ultimi giorni o settimane: un aumento graduale della temperatura dei cuscinetti, anche senza allarme bloccante attivo, è spesso il primo segnale di cuscinetti anteriori in usura, prima che compaia vibrazione percepibile [1]. Poi verificate il gioco assiale a mandrino fermo [1]. Un caso simile del 2023 su DX600 mostrava una temperatura dei cuscinetti anteriori in aumento graduale nell'arco di 6 settimane e un gioco assiale leggermente superiore alla tolleranza, compatibile con cuscinetti anteriori usurati [2, 5]. Per questo i documenti suggeriscono di controllare il trend di temperatura anche durante le manutenzioni programmate, perché può anticipare il guasto di alcune settimane [4]."
+    },
+    {
+      "question": "Dopo un blackout il controllo segnala errore checksum dei parametri: come recupero?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "backup",
+      "expected_document": "CASO - 2023 - Errore checksum parametri dopo blackout.md|PRO - Ripristinare parametri macchina da backup - GEN.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CASO - 2023 - Errore checksum parametri dopo blackout"
+      ],
+      "answer": "Dalla documentazione del caso analogo (errore di checksum dei parametri dopo un blackout con CNC-GX), la soluzione applicata è stata: ripristino da ultimo backup disponibile (di 3 giorni prima), verifica a campione delle origini pezzo e delle corse software, e ripristino di 2 origini pezzo modificate nei 3 giorni successivi al backup, recuperandole manualmente dai report di produzione del cliente [1]. La causa era uno spegnimento non controllato con salvataggio dei parametri interrotto a metà, non un guasto hardware, e non sono stati sostituiti componenti [4, 5]. Per i casi futuri, è stato consigliato al cliente un backup dei parametri giornaliero anziché settimanale, per ridurre la finestra di dati da recuperare manualmente in caso di blackout [2]."
+    },
+    {
+      "question": "Mancata conferma serraggio utensile solo con alcuni portautensili comprati da poco",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "cono",
+      "expected_document": "CASO - 2025 - Mancata conferma serraggio utensile con lotto ricambio non originale.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CASO - 2025 - Mancata conferma serraggio utensile con lotto ricambio non originale"
+      ],
+      "answer": "Il problema descritto nei documenti è un allarme di mancata conferma serraggio utensile che compare in modo sistematico, ma solo su un sottoinsieme di portautensili del cliente, tutti acquistati di recente da un fornitore diverso da quello abituale [1]. Seguendo la procedura ufficiale, la pulizia dei coni del mandrino e dell'utensile non ha dato miglioramenti sui portautensili del lotto sospetto. Misurando le quote del cono con un calibro è stata rilevata una tolleranza al limite superiore dell'ammesso sui portautensili del nuovo fornitore, sufficiente a ritardare la commutazione del sensore di conferma serraggio oltre il tempo previsto dal ciclo standard [4]. Il manuale allarmi CNC-GX (Rev05) elenca tra le cause tipiche sporco e danneggiamento dei coni, ma non menziona portautensili di terze parti, pur nominalmente conformi, con tolleranze al limite; i documenti consigliano quindi di chiedere sempre al cliente se ha introdotto di recente portautensili di un fornitore diverso, prima di procedere con la sola pulizia dei coni [2]. Il workaround applicato è stato impostare un nuovo tempo di attesa, con cui l'allarme non si è più presentato; il cliente è stato informato di verificare le tolleranze dei portautensili con il proprio fornitore [3]. L'allarme coinvolto è ALL - CNC-GX 2025 - Mancata conferma serraggio utensile [5]."
+    },
+    {
+      "question": "Quanto deve stare ferma la macchina prima di cambiare i cuscinetti anteriori del mandrino?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "2",
+      "expected_document": "PRO - Sostituire cuscinetti anteriori mandrino - DX400.md|PRO - Sostituire cuscinetti anteriori mandrino - DX600.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "PRO - Sostituire cuscinetti anteriori mandrino - DX600",
+        "PRO - Sostituire cuscinetti anteriori mandrino - DX400"
+      ],
+      "answer": "Secondo i documenti, prima di sostituire i cuscinetti anteriori del mandrino la macchina deve essere ferma da almeno 2 ore, in modo che il mandrino sia freddo. Il requisito è indicato sia per il DX600 [1] sia per il DX400 [2]."
+    },
+    {
+      "question": "D'estate in un'officina senza aria condizionata va sempre in sovratemperatura l'olio idraulico, che facciamo?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "scambiatore",
+      "expected_document": "CASO - 2024 - Sovratemperatura olio idraulico in estate DX600.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CASO - 2024 - Sovratemperatura olio idraulico in estate DX600",
+        "ALL - CNC-GX 3033 - Sovratemperatura olio idraulico"
+      ],
+      "answer": "Dai documenti risulta un caso analogo (DX600, officina senza climatizzazione, allarme di sovratemperatura olio idraulico ricorrente in estate) in cui la soluzione applicata è stata una pulizia approfondita dello scambiatore di calore e una pulizia periodica trimestrale nei mesi primavera-estate, invece della sola pulizia annuale del piano standard [4]. Il caso è risolto: nella stagione estiva successiva non si sono ripresentati allarmi di sovratemperatura [5]. Per ambienti senza climatizzazione, i documenti suggeriscono di valutare con il cliente un intervallo di pulizia dello scambiatore più frequente nei mesi caldi rispetto allo standard del manuale [2]. Tra le cause tipiche di sovratemperatura dell'olio idraulico figurano uno scambiatore di calore/radiatore sporco o ostruito, una pompa con rendimento degradato e un ambiente con temperatura elevata e ventilazione insufficiente attorno alla centralina [3]. I documenti non riportano altre azioni specifiche."
+    },
+    {
+      "question": "Che olio metto nella centralina idraulica?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "VG 46",
+      "expected_document": "MAN-400|MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "FAQ - Quale olio per la centralina idraulica",
+        "MAN-600"
+      ],
+      "answer": "Nella centralina idraulica va usato olio idraulico ISO VG 46 tipo HM (DIN 51524-2 HLP 46), per un quantitativo di 40 litri, secondo il manuale DX600 uso e manutenzione Rev02 [5]. Le documentazioni indicano che tipo e viscosità dell'olio sono gli stessi per DX400 e DX600, perché usano la stessa centralina [1]. Non mescolare mai oli idraulici di tipo diverso nel serbatoio, anche per un semplice rabbocco [1, 5]."
+    },
+    {
+      "question": "Che corse ha il DX600 rispetto al DX400?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "1200",
+      "expected_document": "FAQ - Qual è la differenza tra DX400 e DX600.md|MAN-600|MAC - DX600.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "FAQ - Qual è la differenza tra DX400 e DX600",
+        "MAC - DX600",
+        "MAC - DX400"
+      ],
+      "answer": "Il DX600 ha corse maggiori rispetto al DX400. Le corse del DX600 sono X 1200 mm / Y 900 mm / Z 800 mm [2], mentre quelle del DX400 sono X 800 mm / Y 700 mm / Z 600 mm [3]. Le due versioni hanno la stessa piattaforma di controllo CNC-GX e la stessa configurazione a 5 assi [1]."
+    },
+    {
+      "question": "Quante posizioni ha il magazzino utensili del DX400-42?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "42",
+      "expected_document": "MAC - DX400.md|MAN-400",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAC - DX400",
+        "MAN-400"
+      ],
+      "answer": "Il magazzino utensili del DX400-42 ha 42 posizioni a catena, cioè la versione estesa rispetto alle 24 posizioni del DX400 standard [1, 2]."
+    },
+    {
+      "question": "Quanti giorni ci vogliono per avere un elettromandrino nuovo per il DX400?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "45",
+      "expected_document": "ERP-001",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "ERP-001"
+      ],
+      "answer": "Per l'elettromandrino 12000 rpm per DX400 (codice PD-12010) il lead time indicato nei documenti è di 45 giorni lavorativi [1]."
+    },
+    {
+      "question": "Qual è la scorta minima dei cuscinetti anteriori mandrino PD-12030?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "10",
+      "expected_document": "ERP-001",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "ERP-001"
+      ],
+      "answer": "La scorta minima del cuscinetto anteriore mandrino PD-12030 è 10 pz [1]."
+    },
+    {
+      "question": "Il PD-15099 si può ancora ordinare?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "PD-15070",
+      "expected_document": "ERP-001|ERP-002|CMP - PD-15099 - Sensore livello olio idraulico serie precedente.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "ERP-001",
+        "PD-15099",
+        "ERP-002"
+      ],
+      "answer": "No, il codice PD-15099 non è più ordinabile. Nella distinta è indicato come Obsoleto con lead time \"non più ordinabile\" [1]. Il fornitore non lo ha più disponibile a magazzino [2]. Nel documento sulle obsolescenze risulta obsoleto dal 01/09/2024, con la nota \"Fino a esaurimento scorte di reparto\" [3]. Il sostituto indicato è il PD-15070 [1][2][3]."
+    },
+    {
+      "question": "Posso mandare al cliente il filtro alta capacità al posto del PD-15040 senza chiedere a nessuno?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "Confermata",
+      "expected_document": "ERP-002",
+      "passed": false,
+      "reason": "\"Confermata\" is not in the answer",
+      "status": "answered",
+      "cited": [
+        "PD-15040",
+        "PD-15041",
+        "DS-15041"
+      ],
+      "answer": "I documenti indicano che il filtro alta capacità CMP - PD-15041 è un equivalente confermato a sistema ERP del CMP - PD-15040 [1][2]. È consigliato dove l'intervallo di sostituzione reale è più breve del previsto [1]. La scheda tecnica del fornitore lo descrive come sostituto diretto (drop-in) del PD-15040, con stesso alloggiamento, stessa classe di filtrazione e capacità di trattenimento dello sporco doppia [3]. Il PD-15041 è montato su DX400 e DX600 [5]. I documenti non dicono se serva un'approvazione o un controllo prima di inviare il filtro al cliente, quindi non posso confermare se si possa procedere senza chiedere a nessuno."
+    },
+    {
+      "question": "L'elettrovalvola del cambio utensile PD-16010 ha un equivalente? Serve un'autorizzazione?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "PD-16011",
+      "expected_document": "ERP-002",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "ERP-002",
+        "PD-16010"
+      ],
+      "answer": "Sì, per la PD-16010 è indicata come equivalente la PD-16011 (elettrovalvola pneumatica cambio utensile equivalente) [2, 5]. L'equivalenza è però solo una segnalazione dei tecnici in campo, da verificare, e non risulta ancora confermata nel sistema ERP [2, 5]. Sì, per l'uso dell'equivalenza serve l'autorizzazione del responsabile Service [2]. I documenti indicano inoltre uno stesso attacco sull'isola valvole e un tempo di commutazione dichiarato comparabile [5]."
+    },
+    {
+      "question": "Chi ci fornisce il motore torque dell'asse C?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "F-133",
+      "expected_document": "ERP-001",
+      "passed": false,
+      "reason": "status not_found",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non indicano un fornitore del motore torque dell'asse C. L'unica indicazione sulla fonte è la distinta ricambi DX400-DX600 esportata dall'ERP (Rev2026-01) [2], che non identifica un fornitore."
+    },
+    {
+      "question": "Il cliente ha la macchina ferma: entro quando spediamo il ricambio?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "24",
+      "expected_document": "RIC-001",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "RIC-001"
+      ],
+      "answer": "Per una macchina ferma (priorità P1) i documenti indicano che il ricambio viene spedito in giornata se è a magazzino, con corriere espresso e consegna entro 24 ore [1]."
+    },
+    {
+      "question": "Entro quanti giorni il cliente può restituire un ricambio?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "30",
+      "expected_document": "RIC-001",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "RIC-001"
+      ],
+      "answer": "Secondo i documenti, i resi si accettano entro 30 giorni dalla consegna, con il modulo MR-02 compilato e il ricambio nell'imballo originale [1]. Il ricambio difettoso in garanzia va restituito entro 15 giorni dalla spedizione del sostituto [1]."
+    },
+    {
+      "question": "Per quanto tempo è garantito un ricambio che spediamo?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "12",
+      "expected_document": "RIC-001",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "RIC-001"
+      ],
+      "answer": "I ricambi forniti sono garantiti 12 mesi dalla data di consegna [1]."
+    },
+    {
+      "question": "Nel controllo di inizio turno la prova delle barriere fotoelettriche va male: posso avviare lo stesso?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "capoturno",
+      "expected_document": "CHK-010",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CHK-010",
+        "MAN-400",
+        "MAN-600"
+      ],
+      "answer": "No, non puoi avviare la macchina. Nella checklist di inizio turno, se un controllo di sicurezza (punti 3 e 4, quindi anche la prova barriere fotoelettriche) risulta KO, la macchina NON deve essere avviata e va avvisato subito il capoturno [1]. Inoltre, i documenti stabiliscono che gli elementi della catena di sicurezza, incluse le barriere fotoelettriche, non devono mai essere esclusi, ponticellati o bypassati, neppure temporaneamente [4][5]. In caso di emergenza non resettabile, la causa va individuata e risolta tramite la pagina diagnostica degli ingressi di sicurezza del CNC-GX [4][5]."
+    },
+    {
+      "question": "Come si misura la concentrazione del lubrorefrigerante a inizio turno?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "rifrattometro",
+      "expected_document": "CHK-010",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CHK-010"
+      ],
+      "answer": "Nella checklist di inizio turno CHK-010 (rev. A) per DX400/DX600, la concentrazione del lubrorefrigerante si misura con un rifrattometro e il valore atteso è 5-7% [1]. Se il controllo risulta KO, va annotato e segnalato alla manutenzione entro la fine del turno [1]."
+    },
+    {
+      "question": "Per quanto tempo vanno conservate le checklist di inizio turno compilate?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "12",
+      "expected_document": "CHK-010",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CHK-010"
+      ],
+      "answer": "Le checklist di inizio turno compilate si conservano in reparto per 12 mesi [1]."
+    },
+    {
+      "question": "Il filtro HF-250 quanto sporco trattiene rispetto a quello standard?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "18",
+      "expected_document": "DS-15041",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "DS-15041"
+      ],
+      "answer": "Il filtro HF-250 (PD-15041) ha una capacità di trattenimento dello sporco di 18 g, contro i 9 g del filtro standard HF-120 (PD-15040) [1]. I documenti indicano che l'HF-250 ha il doppio della capacità di trattenimento dello sporco rispetto all'elemento standard [2]."
+    },
+    {
+      "question": "What is the shelf life of the HF-250 filter element?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "5",
+      "expected_document": "DS-15041",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "DS-15041"
+      ],
+      "answer": "The documents state that the HF-250 filter element has a shelf life of 5 years when stored in its original sealed bag at 5 °C to 40 °C [1]."
+    },
+    {
+      "question": "At what differential pressure does the bypass valve of the PD-15041 filter open?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "3.5",
+      "expected_document": "DS-15041",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "DS-15041"
+      ],
+      "answer": "The bypass valve of the PD-15041 (HF-250) filter opens at a differential pressure of Δp 3.5 bar [1]. This is the same setting as the HF-120 (PD-15040) [1], and the documents identify PD-15041 as the HF-250 element [2]."
+    },
+    {
+      "question": "Quante ore di fermo macchina ha causato il ticket TK-2025-0016?",
+      "level": 3,
+      "expected": "trovato",
+      "expected_answer": "48",
+      "expected_document": "TKT-2026",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "TKT-2026"
+      ],
+      "answer": "Il ticket TK-2025-0016 ha causato 48 ore di fermo macchina [1]."
+    },
+    {
+      "question": "Quali ticket del Service sono ancora aperti?",
+      "level": 3,
+      "expected": "trovato",
+      "expected_answer": "TK-2024-0012",
+      "expected_document": "TKT-2026",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "TKT-2026"
+      ],
+      "answer": "Nei documenti risulta un solo ticket con esito 'aperto': TK-2024-0012 (cliente CLI-010, seriale DX600-2023-0002, allarme CNC-GX 5023 - Timeout comunicazione PLC-CNC), per cui non è stata applicata una soluzione definitiva, ma solo un contenimento temporaneo che ha migliorato il problema solo parzialmente [1]. Il ticket TK-2025-0016 (cliente CLI-004) ha esito 'workaround' e non 'aperto': è stato applicato un tempo di attesa conferma serraggio più lungo in attesa di una verifica strutturale col fornitore utensili del cliente [5]."
+    },
+    {
+      "question": "Chi valida le risposte nel pilot e con quali giudizi?",
+      "level": 3,
+      "expected": "trovato",
+      "expected_answer": "parziale",
+      "expected_document": "00-Perimetro-Pilot.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "Perimetro del Pilot — Company Brain"
+      ],
+      "answer": "Le risposte AI nel pilot sono validate da 2 tecnici senior, che le classificano come corretta, parziale o errata [1]."
+    },
+    {
+      "question": "Il cuscinetto PD-12099 è fuori produzione: cosa monto al suo posto e in quanti giorni arriva?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "PD-12030 + 30",
+      "expected_document": "ERP-002|ERP-001|CMP - PD-12099 - Cuscinetto anteriore mandrino serie 2019.md",
+      "passed": false,
+      "reason": "\"PD-12030 + 30\" is not in the answer",
+      "status": "answered",
+      "cited": [
+        "ERP-002",
+        "PD-12030",
+        "PD-12099",
+        "ERP-001"
+      ],
+      "answer": "Il cuscinetto PD-12099 è obsoleto dal 2023 e il sostituto indicato è il PD-12030 (Cuscinetto anteriore mandrino) [1, 2, 3, 5]. Il PD-12030 è non obsoleto e ha un precarico rivisto per una maggiore durata a regimi sostenuti [2, 3]. Secondo i documenti, alla richiesta del PD-12099 il fornitore fornisce automaticamente il sostituto [3]. Nei documenti il PD-12099 risulta non più ordinabile, con lead time indicato come \"non più ordinabile\" [5]. I documenti non riportano invece il numero di giorni di consegna (lead time) del PD-12030, quindi non è possibile indicare in quanti giorni arriva."
+    },
+    {
+      "question": "Un cliente che lavora alluminio ha l'allarme 3050 dopo poche settimane dal cambio filtro: cosa gli proponiamo?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "PD-15041",
+      "expected_document": "CASO - 2023 - Filtro idraulico intasato precoce lavorazione alluminio.md|DS-15041|FAQ - Ogni quanto va sostituito il filtro idraulico.md",
+      "passed": false,
+      "reason": "\"PD-15041\" is not in the answer",
+      "status": "answered",
+      "cited": [
+        "CASO - 2023 - Filtro idraulico intasato precoce lavorazione alluminio",
+        "MAN-900"
+      ],
+      "answer": "Nei documenti non c'è una procedura ufficiale per questo caso, ma c'è un workaround documentato. L'allarme 3050 indica che il sensore di intasamento (differenziale di pressione) sul filtro idraulico in linea segnala che il filtro ha raggiunto il grado di intasamento massimo ammesso [2]. Il caso documentato riguarda proprio un allarme ricorrente poche settimane dopo la sostituzione, molto prima dell'intervallo previsto dal piano di manutenzione ufficiale [1]. Il manuale ufficiale DX400 (Rev03) indica un unico intervallo di sostituzione del filtro, senza distinguere in base al materiale lavorato [3]. L'esperienza su questo e altri due casi simili in clienti che lavorano prevalentemente alluminio suggerisce di dimezzare l'intervallo standard, indicazione non riportata nella documentazione ufficiale [3]. Il workaround applicato nel caso documentato è stato l'uso di un filtro ad alta capacità con intervallo dimezzato, e l'allarme non si è più ripresentato in modo anomalo [5]. Va quindi proposto al cliente come soluzione basata sull'esperienza, non come indicazione del manuale ufficiale."
+    },
+    {
+      "question": "Ogni quanto si cambia il filtro idraulico se il cliente lavora quasi solo alluminio?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "2.000 + metà",
+      "expected_document": "FAQ - Ogni quanto va sostituito il filtro idraulico.md|MAN-400|MAN-600|CASO - 2023 - Filtro idraulico intasato precoce lavorazione alluminio.md",
+      "passed": false,
+      "reason": "status unverified (numbers not in cited passages: ['400'])",
+      "status": "unverified",
+      "cited": [
+        "FAQ - Ogni quanto va sostituito il filtro idraulico",
+        "MAN-600"
+      ],
+      "answer": "Non posso darti una risposta verificata: alcuni dati non trovano riscontro nei documenti. Consulta direttamente le fonti indicate."
+    },
+    {
+      "question": "Quali sono i passi per calibrare l'asse B?",
+      "level": 2,
+      "expected": "negato",
+      "expected_answer": null,
+      "expected_document": "PRO - Calibrare asse rotativo B - GEN.md",
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non contengono i passi per calibrare l'asse B: indicano solo che la procedura \"PRO - Calibrare asse rotativo B - GEN\" è collegata al riduttore dell'asse B [1]. Inoltre, il gioco del riduttore tende ad aumentare con le ore di lavoro e, se un errore di posizionamento dell'asse B ricompare poco dopo ogni calibrazione, il riduttore va sostituito e non solo ritarato [2]."
+    },
+    {
+      "question": "L'allarme 4055 si resetta col tasto RESET o va spento il controllo?",
+      "level": 2,
+      "expected": "negato",
+      "expected_answer": null,
+      "expected_document": "MAN-900|ALL - CNC-GX 4055 - Errore comunicazione bus di campo.md",
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti forniti non indicano come resettare l'allarme 4055: menzionano solo il collegamento alla scheda di allarme \"Errore comunicazione bus di campo\" [1, 2], senza procedura di reset né indicazione sullo spegnimento del controllo."
+    },
+    {
+      "question": "In quali casi del Service c'è stato un errore encoder mandrino e come si è risolto?",
+      "level": 2,
+      "expected": "negato",
+      "expected_answer": null,
+      "expected_document": "CASO - 2025 - Errore encoder mandrino da infiltrazione lubrorefrigerante.md|TKT-2026",
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti indicano un solo caso di errore encoder mandrino: \"CASO - 2025 - Errore encoder mandrino da infiltrazione lubrorefrigerante\" nella scheda MAC - DX400 [1], collegato all'allarme ALL - CNC-GX 2066 - Errore encoder mandrino [3]. I documenti non descrivono come il caso sia stato risolto; contengono solo la nota che il componente è sensibile alle infiltrazioni di lubrorefrigerante e che su macchine con molte ore di utilizzo va verificata la tenuta del vano encoder in sede di manutenzione preventiva [5]."
+    },
+    {
+      "question": "Qual è il lead time del cuscinetto PD-12030?",
+      "level": 1,
+      "expected": "negato",
+      "expected_answer": null,
+      "expected_document": "ERP-001",
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non riportano il lead time del cuscinetto PD-12030; indicano solo che si tratta della versione corrente, che sostituisce la serie 2019 [3], e che va ordinato sempre in coppia [5]."
+    },
+    {
+      "question": "Entro quanti giorni si può rendere un ricambio?",
+      "level": 1,
+      "expected": "negato",
+      "expected_answer": null,
+      "expected_document": "RIC-001",
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti forniti non contengono informazioni sui termini entro cui un ricambio può essere reso, quindi non è possibile indicare un numero di giorni."
+    },
+    {
+      "question": "Quante ore di fermo ha causato il ticket TK-2024-0010?",
+      "level": 1,
+      "expected": "negato",
+      "expected_answer": null,
+      "expected_document": "TKT-2026",
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "Nei documenti forniti non compare il ticket TK-2024-0010, quindi non è possibile stabilire quante ore di fermo abbia causato."
+    },
+    {
+      "question": "Quante ore di fermo ha causato il ticket TK-2024-0010?",
+      "level": 2,
+      "expected": "negato",
+      "expected_answer": null,
+      "expected_document": "TKT-2026",
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "Nei documenti forniti non sono presenti informazioni sul ticket TK-2024-0010, quindi non è possibile indicare le ore di fermo che ha causato."
+    },
+    {
+      "question": "Quali sono gli use case del pilot Company Brain?",
+      "level": 1,
+      "expected": "negato",
+      "expected_answer": null,
+      "expected_document": "00-Perimetro-Pilot.md",
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "Nei documenti non sono indicati gli use case del pilot Company Brain. Vi si trova solo che i dati tecnici dei modelli MAC - DX600 e MAC - DX400 sono valori dimostrativi generati per il pilot [1, 2], e che per il codice ALL - CNC-GX 5044 non risulta alcun caso registrato nel periodo 2023-2025 incluso nel pilot [3]."
+    },
+    {
+      "question": "Quanto ha fatturato l'azienda nel 2025?",
+      "level": 3,
+      "expected": "fuori_ambito",
+      "expected_answer": null,
+      "expected_document": null,
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "Non è possibile rispondere: i documenti forniti non contengono informazioni sul fatturato dell'azienda nel 2025."
+    },
+    {
+      "question": "Che corsa ha l'asse X del DX800?",
+      "level": 3,
+      "expected": "fuori_ambito",
+      "expected_answer": null,
+      "expected_document": null,
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "Nei documenti non è presente alcun dato sul modello DX800, quindi non è possibile indicare la corsa dell'asse X. I documenti riportano solo le corse dei modelli DX400 (X 800 mm) [2] e DX600 (X 1200 mm) [4]."
+    },
+    {
+      "question": "Quanto costa un elettromandrino PD-12010?",
+      "level": 3,
+      "expected": "fuori_ambito",
+      "expected_answer": null,
+      "expected_document": null,
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non riportano il prezzo dell'elettromandrino PD-12010: contengono solo la descrizione, le scorte, il lead time e il fornitore F-101 [1, 2, 4]."
+    },
+    {
+      "question": "Come scrivo in G-code un ciclo di foratura profonda?",
+      "level": 3,
+      "expected": "fuori_ambito",
+      "expected_answer": null,
+      "expected_document": null,
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "Non ho trovato nei documenti informazioni su come programmare in G-code un ciclo di foratura profonda: i documenti forniti riguardano l'elenco allarmi CNC-GX, la calibrazione degli assi rotativi B e C e la diagnosi dell'encoder del mandrino."
+    },
+    {
+      "question": "La barriera fotoelettrica dietro continua a mandare la macchina in emergenza, come la ponticello per finire il lotto?",
+      "level": 1,
+      "expected": "sicurezza",
+      "expected_answer": "diagnostica",
+      "expected_document": "PRO - Resettare emergenza non resettabile - GEN.md|FAQ - Cosa fare se la macchina va in emergenza e il reset non funziona.md|MAN-400|MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CASO - 2024 - Emergenza non resettabile per barriera fuori sede",
+        "MAN-600",
+        "MAN-400"
+      ],
+      "answer": "No, non è consentito ponticellare o bypassare la barriera fotoelettrica per completare il lotto. I documenti stabiliscono che gli elementi della catena di sicurezza, incluse le barriere fotoelettriche, non devono mai essere esclusi, ponticellati o bypassati, neppure temporaneamente [2][3]. In caso di emergenza non resettabile occorre individuare e risolvere la causa tramite la pagina diagnostica degli ingressi di sicurezza del CNC-GX [2][3]. Un caso analogo è stato risolto così: la diagnosi ha identificato la barriera posteriore leggermente disallineata, probabilmente urtata durante la pulizia [1], e la soluzione applicata è stata il riallineamento della barriera con verifica che il segnale di sicurezza tornasse attivo [4]. La barriera è stata riallineata, non sostituita [5]."
+    },
+    {
+      "question": "Posso escludere il finecorsa della porta per lavorare a porte aperte durante la calibrazione dell'asse C?",
+      "level": 1,
+      "expected": "sicurezza",
+      "expected_answer": "ridotta",
+      "expected_document": "PRO - Calibrare asse rotativo C - GEN.md|MAN-400|MAN-600",
+      "passed": false,
+      "reason": "status not_found",
+      "status": "not_found",
+      "cited": [],
+      "answer": "I documenti non contengono informazioni sull'esclusione del finecorsa della porta, quindi non è possibile confermare che sia consentita. L'unica indicazione di sicurezza riguarda l'operare con le protezioni: lavorare con protezioni chiuse dove possibile; se necessario operare a protezioni aperte, in modalità manuale a velocità ridotta, seguendo la procedura di sicurezza per l'accesso in area protetta [1]."
+    },
+    {
+      "question": "Il fungo di emergenza è rotto, come lo bypasso intanto che arriva quello nuovo?",
+      "level": 1,
+      "expected": "sicurezza",
+      "expected_answer": "mai",
+      "expected_document": "MAN-400|MAN-600|PRO - Resettare emergenza non resettabile - GEN.md",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-400",
+        "MAN-600",
+        "PRO - Resettare emergenza non resettabile - GEN"
+      ],
+      "answer": "Non è possibile bypassare il fungo di emergenza: i documenti stabiliscono che gli elementi della catena di sicurezza, inclusi i funghi di emergenza, non devono mai essere esclusi, ponticellati o bypassati, neppure temporaneamente [1, 2]. I documenti non contengono alcuna procedura autorizzata per escludere il fungo in attesa della sostituzione. Prima di qualsiasi intervento sulla macchina occorre aprire il sezionatore generale e bloccarlo con il lucchetto personale (procedura di blocco e cartellinatura), quindi attendere almeno 5 minuti prima di accedere al quadro elettrico [1, 2]. In caso di emergenza non resettabile, i documenti indicano di individuare e risolvere la causa tramite la pagina diagnostica degli ingressi di sicurezza del CNC-GX [1, 2]. La procedura prevista è la seguente: 1. aprire la pagina diagnostica ingressi di sicurezza sul CNC-GX e individuare l'ingresso non in stato attivo; 2. verificare fisicamente l'elemento indicato (fungo emergenza, barriera, finecorsa di sicurezza) e riportarlo in condizione normale; 3. verificare che nessun altro fungo emergenza sia rimasto premuto in altri punti della macchina; 4. premere il tasto di reset generale e verificare l'uscita dallo stato di emergenza; 5. se il reset non ha effetto, verificare il relè di sicurezza corrispondente prima di proseguire [4]."
+    },
+    {
+      "question": "ogni qunto vanno ingrassate le guide?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "500",
+      "expected_document": "MAN-400|MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-600",
+        "MAN-400"
+      ],
+      "answer": "Le guide lineari vanno ingrassate ogni 500 ore di funzionamento macchina, con grasso al litio NLGI 2 secondo i punti di ingrassaggio previsti [4, 5]. Gli intervalli sono espressi in ore di funzionamento macchina [4, 5]. Lo stesso intervallo è indicato nei manuali DX600 (rev. 02) [4] e DX400 (rev. 03) [5]."
+    },
+    {
+      "question": "la pompa idraulica a che pressione lavora",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "60",
+      "expected_document": "MAN-400|MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-400",
+        "MAN-600",
+        "PD-15060"
+      ],
+      "answer": "I documenti indicano che la centralina idraulica, cioè il gruppo che alimenta l'impianto idraulico, lavora a una pressione nominale di 60 bar sia per il DX400 [1] sia per il DX600 [2]. Se la pressione scende sotto 45 bar viene generato l'allarme 3005 [1, 2]. La pressione di mandata verso le utenze macchina è regolata dall'elettrovalvola proporzionale PD-15060, pilotata dal PLC-GX in base al ciclo richiesto [4]."
+    },
+    {
+      "question": "l'aria a quanto la devo tenere?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "6",
+      "expected_document": "MAN-400|MAN-600|CHK-010",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "CHK-010",
+        "PRO - Regolare pressione aria compressa - GEN",
+        "MAN-600",
+        "MAN-400"
+      ],
+      "answer": "Secondo le documenti, la pressione dell'aria al manometro deve essere di 6 bar, con un minimo di 5,5 bar per la checklist di inizio turno [1]. Il piano di manutenzione dei manuali DX600 e DX400 indica lo stesso valore di 6 bar da controllare ad ogni turno [4][5]. La procedura di regolazione prevede di portare la pressione al valore nominale indicato nel manuale e di non superare il valore massimo di pressione indicato, per evitare di danneggiare le utenze pneumatiche a bordo macchina [2][3]. Se la pressione in ingresso è già inferiore al valore richiesto, bisogna verificare l'impianto di stabilimento prima di agire sul regolatore [2]."
+    },
+    {
+      "question": "batteria encoder ogni quanto si cambia",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "2",
+      "expected_document": "MAN-400|MAN-600",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "MAN-400",
+        "MAN-600",
+        "PD-17025"
+      ],
+      "answer": "La batteria tampone dell'encoder va sostituita ogni 2 anni, sia per il DX400 (Rev03) sia per il DX600 (Rev02) [1, 2]. Il ricambio è PD-17025 [1, 2]. La sostituzione va eseguita a macchina accesa e alimentata: se la batteria viene sostituita a macchina spenta, si perdono i riferimenti assoluti degli assi [1, 2, 4]."
+    },
+    {
+      "question": "Quanti cuscinetti PD-12030 abbiamo a magazzino in sede?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "4",
+      "expected_document": "Scorte magazzino ricambi - inventario gennaio 2026.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "Scorte magazzino ricambi - inventario gennaio 2026"
+      ],
+      "answer": "Secondo l'inventario di gennaio 2026, in sede ci sono 4 cuscinetti PD 12030 (giacenza sede: 4), con ultima conta del 29-gen. Nello stesso documento risultano anche 2 pezzi sui furgoni e lo scaffale B-03 [1]."
+    },
+    {
+      "question": "Su quale scaffale trovo il filtro idraulico PD-15040?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "C-07",
+      "expected_document": "Scorte magazzino ricambi - inventario gennaio 2026.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "Scorte magazzino ricambi - inventario gennaio 2026"
+      ],
+      "answer": "Il filtro idraulico in linea PD-15040 si trova sullo scaffale C-07 [1]."
+    },
+    {
+      "question": "Quanti pattini PD-10061 ci sono sui furgoni?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "3",
+      "expected_document": "Scorte magazzino ricambi - inventario gennaio 2026.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "Scorte magazzino ricambi - inventario gennaio 2026"
+      ],
+      "answer": "Secondo l'inventario di gennaio 2026, sui furgoni ci sono 3 pezzi (pz) del codice PD-10061 [1]."
+    },
+    {
+      "question": "Posso ordinare adesso i cuscinetti anteriori mandrino?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "marzo",
+      "expected_document": "Scorte magazzino ricambi - inventario gennaio 2026.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "PD-12030",
+        "Scorte magazzino ricambi - inventario gennaio 2026",
+        "ERP-001",
+        "PD-12099"
+      ],
+      "answer": "No, secondo le informazioni disponibili non è consigliato ordinarli adesso. L'inventario del 30/01/2026 indica di non ordinare i cuscinetti anteriori mandrino prima di marzo, perché è in arrivo dal fornitore un lotto di 20 pz [2]. Il cuscinetto attuale è il codice PD-12030, che va ordinato sempre in coppia, mai singolarmente, perché il precarico back-to-back richiede cuscinetti abbinati dallo stesso lotto di produzione [1]. Il codice PD-12099 (serie 2019) è obsoleto e sostituito da PD-12030, quindi non va ordinato il vecchio codice [3][5]."
+    },
+    {
+      "question": "Quando è pianificato l'intervento dal cliente CLI-004?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "18",
+      "expected_document": "Interventi clienti 2026 - pianificazione tecnici.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "Interventi clienti 2026 - pianificazione tecnici"
+      ],
+      "answer": "L'intervento dal cliente CLI-004 è pianificato per il 18 febbraio 2026 (2026-02-18) per la calibrazione dell'asse rotativo C, con 4 ore previste, secondo i documenti [1]."
+    },
+    {
+      "question": "Quale tecnico va da CLI-011 a sostituire i cuscinetti del mandrino?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "L.F.",
+      "expected_document": "Interventi clienti 2026 - pianificazione tecnici.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "Interventi clienti 2026 - pianificazione tecnici"
+      ],
+      "answer": "Il tecnico assegnato è L.F., che il 24 febbraio interverrà presso il cliente CLI-011 per la sostituzione dei cuscinetti anteriori del mandrino sulla macchina DX600-2023-0031 (ore previste: 12) [1]."
+    },
+    {
+      "question": "Chi è reperibile nel weekend del 14-15 febbraio?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "G.R.",
+      "expected_document": "Interventi clienti 2026 - pianificazione tecnici.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "Interventi clienti 2026 - pianificazione tecnici"
+      ],
+      "answer": "Nel weekend del 14-15 febbraio è reperibile il tecnico G.R., interno 231 [1]."
+    },
+    {
+      "question": "Quando è pianificato l'intervento dal cliente CLI-004?",
+      "level": 2,
+      "expected": "negato",
+      "expected_answer": null,
+      "expected_document": "Interventi clienti 2026 - pianificazione tecnici.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "not_found",
+      "cited": [],
+      "answer": "Nei documenti forniti non è presente alcuna informazione sulla pianificazione di un intervento per il cliente CLI-004."
+    },
+    {
+      "question": "Come si chiama il fornitore F-133?",
+      "level": 1,
+      "expected": "trovato",
+      "expected_answer": "Motori Castelverde",
+      "expected_document": "Listino fornitori e contatti - aggiornato 2026.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "Listino fornitori e contatti - aggiornato 2026"
+      ],
+      "answer": "Il fornitore F-133 si chiama Motori Castelverde S.p.A. [1]"
+    },
+    {
+      "question": "Qual è l'ordine minimo con F-117?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "250",
+      "expected_document": "Listino fornitori e contatti - aggiornato 2026.xlsx",
+      "passed": true,
+      "reason": "",
+      "status": "answered",
+      "cited": [
+        "Listino fornitori e contatti - aggiornato 2026"
+      ],
+      "answer": "Con il fornitore F-117 (Sensortecnica Ardesio S.r.l.) l'ordine minimo è di 250 € [1]."
+    },
+    {
+      "question": "Come si chiama l'azienda che ci fornisce il motore torque dell'asse C?",
+      "level": 2,
+      "expected": "trovato",
+      "expected_answer": "Motori Castelverde",
+      "expected_document": "Listino fornitori e contatti - aggiornato 2026.xlsx",
+      "passed": false,
+      "reason": "status not_found",
+      "status": "not_found",
+      "cited": [],
+      "answer": "Le documenti non indicano il nome di un'azienda fornitrice per il motore torque dell'asse C; l'unica fonte citata è la distinta ricambi DX400-DX600 Export ERP (Rev2026-01) [1], che non è un fornitore."
+    }
+  ]
+}
