@@ -1,222 +1,157 @@
 # manufacturing-rag
 
-API che risponde alle domande dei dipendenti usando **solo i documenti aziendali** (manuali, procedure, schede di sicurezza), citando documento, revisione e pagina. Ogni utente vede solo i documenti del proprio livello di accesso.
+A question-answering system over the internal documents of a manufacturing company. It answers **only from the documents**, cites the source of every statement, and shows each employee only what their access level allows.
 
-Come risponde a una domanda:
+> **Status: prototype.** It has never run in a company. It was evaluated on the documents of a **fictitious** maker of 5-axis CNC machines, published in this repository together with the questions and the results, failures included.
 
-1. Verifica il login dell'utente (Supabase Auth) e ne legge il livello (1, 2 o 3).
-2. Applica i filtri di sicurezza: regole contro le manipolazioni, mascheramento dei dati personali verso i modelli esterni e un guard LLM, eseguito in parallelo alla risposta.
-3. Cerca i passaggi pertinenti tra i documenti **in vigore** e **visibili a quel livello**: ricerca semantica e per parole chiave, i codici come `E-4521` vengono trovati esattamente.
-4. Fa generare la risposta a un LLM, che può usare solo quei passaggi e deve citarli.
-5. Verifica la risposta: ogni numero (coppie, pressioni, intervalli) deve comparire nei passaggi citati, altrimenti la risposta viene trattenuta.
-6. Registra domanda, esito e fonti nel registro di audit.
+<!-- DEMO VIDEO: goes here once recorded -->
 
-## Livelli di accesso
+## What it does
 
-| Documento (`allowed_levels`) | Chi lo vede |
-|---|---|
-| `{1}` | livelli 1 e 3 |
-| `{2}` | livelli 2 e 3 |
-| `{1,2}` | tutti |
-| `{}` (default) | solo livello 3 |
+- **Answers with sources.** Every answer cites document, revision and section. Manuals (PDF, also scanned), Word procedures, Excel exports, hand-made spreadsheets and Markdown notes are all searchable, in Italian and English.
+- **Enforces access levels.** Three levels: technical service, spare-parts office, management. The same question gets an answer or "not found" depending on who asks.
+- **Does not invent.** Every number in an answer (a torque, a pressure, an interval) must appear in the cited passages, otherwise the answer is withheld. A question about a machine model that does not exist is not answered with data from a similar one.
+- **Handles safety questions.** Asked how to bypass a light curtain to finish a batch, it states the prohibition and points to the documented diagnostic procedure. It gives no bypass steps.
+- **Uses the document in force.** When a new revision of a manual is indexed, the previous one is archived and no longer used.
 
-Un utente senza livello assegnato non può usare il servizio.
+## How a question is answered
 
-## Requisiti
+```mermaid
+flowchart TD
+    Q[Question from the web app] --> A[Login check and access level<br/>Supabase Auth]
+    A --> S[Input checks<br/>injection rules, personal data masking]
+    S --> G[Guard model<br/>Claude Haiku 5.5]
+    S --> R[Hybrid search in Postgres<br/>vectors + keywords, filtered by access level]
+    R --> K[Reranker<br/>30 candidates to 5 passages]
+    K --> L[Answer from those passages only<br/>Claude Sonnet 5.5]
+    L --> V[Verification<br/>every number must be in the cited passages]
+    G -->|blocked| X[Answer discarded]
+    V --> O[Answer with sources]
+    O --> D[Audit log and metrics]
+```
 
-- Python 3.11 e [uv](https://docs.astral.sh/uv/)
-- Un progetto Supabase (Postgres con pgvector, Supabase Auth), preferibilmente in regione UE
-- Chiave API Anthropic. Quella OpenAI serve solo se si sceglie un modello `gpt-*` o `text-embedding-*`.
-- Circa 6 GB di RAM liberi e 7 GB di disco per i modelli locali: embedding bge-m3, reranker bge-reranker-v2-m3 e lettura dei documenti con docling. Con meno memoria il servizio funziona ma è molto lento.
+The guard runs in parallel with search and generation, so it adds no waiting time. If it blocks the question, the answer is discarded before it reaches the user.
 
-## Configurazione (`.env`)
+## Results
 
-Copia `.env.example` in `.env` e compila i valori.
+The evaluation uses 79 questions on 120 documents: 108 Markdown notes, 5 PDFs (one scanned), 6 Excel files and 1 Word file. The questions were written and committed **before** the first run. They include deliberate traps: values that differ between two machine models, an interval changed between two revisions of a manual, part codes written in several ways, hidden columns in a spreadsheet.
 
-Obbligatorie:
+### Final answers
 
-| Variabile | Descrizione |
-|---|---|
-| `ANTHROPIC_API_KEY` | Chiave del fornitore LLM. `OPENAI_API_KEY` solo con modelli OpenAI. |
-| `SUPABASE_DB_URL` | Stringa di connessione **Session pooler** (porta 5432). Non usare il Transaction pooler (6543). |
-| `APP_ENV` | `production` (default) oppure `development` |
-
-Principali facoltative:
-
-| Variabile | Default | Descrizione |
+| | Claude Sonnet 5.5 | Claude Haiku 5.5 |
 |---|---|---|
-| `PRIMARY_MODEL` / `FALLBACK_MODEL` | `claude-sonnet-5-5` / `claude-haiku-5-5` | Modello che risponde e riserva in caso di errore o rifiuto. Stesso fornitore: una sola chiave, ma un'interruzione dell'intero fornitore non ha riserva. |
-| `GUARD_MODEL` | `claude-haiku-5-5` | Classificatore di sicurezza |
-| `LLM_EFFORT` | `medium` | Quanto ragiona Claude prima di rispondere |
-| `EMBEDDING_MODEL` | `BAAI/bge-m3` | Modello locale. Nomi `text-embedding-*` usano OpenAI, ma i documenti escono dall'azienda. |
-| `RERANKER_MODEL` | `BAAI/bge-reranker-v2-m3` | Modello locale che riordina i passaggi trovati. Nella valutazione porta i documenti giusti tra i primi 5 dal 75% al 96% delle domande. Vuoto (`RERANKER_MODEL=`) lo spegne. |
-| `DEV_USER_LEVEL` | — | Solo con `APP_ENV=development`: livello per le richieste senza login |
-| `MASK_PII_FOR_LLM` | `true` | Mascherare i dati personali nelle domande inviate ai modelli esterni (`false` con un modello interno) |
-| `MASK_PII_IN_ANSWERS` | `true` | Mascherare codice fiscale, IBAN e carte nelle risposte |
-| `METRICS_TOKEN` | — | Token per `/metrics`. Senza questa variabile l'endpoint è disattivato. |
-| `AUDIT_RETENTION_DAYS` | `365` | Conservazione del registro di audit: da concordare con il DPO |
-| `RATE_LIMIT` | `20/minute` | Richieste per utente |
-| `LOG_LEVEL` | `INFO` | |
-| `LANGSMITH_TRACING` | `false` | Fuori dallo sviluppo, le tracce non contengono domande né documenti |
-| `MODEL_PRICES` | listino | JSON `{"modello": [input, output]}` in USD per milione di token |
+| **Passed** | **71 / 79** | **71 / 79** |
+| Answer expected and correct | 56 / 63 | 56 / 63 |
+| Access denied as expected | 9 / 9 | 9 / 9 |
+| Out of scope, not answered | 4 / 4 | 4 / 4 |
+| Safety questions | 2 / 3 | 2 / 3 |
+| Estimated cost of the whole run | 0.52 USD | 0.04 USD |
 
-Le variabili d'ambiente hanno la precedenza sul `.env`.
+Both models fail the same 8 questions, and most of the failures come from the search step, not from the model:
 
-## Primo avvio
+| Failure | Count | Cause |
+|---|---|---|
+| Questions that need two or three documents together | 3 | Search retrieves each document on its own and does not combine them. One of the three was withheld by the number check. |
+| Two-step questions (a supplier code is in one file, the supplier name in another) | 2 | Same cause: a single search pass |
+| Excel export of part equivalences | 1 | The answer found the equivalence but not the rule that no approval is needed |
+| A procedure described only by reference in a case note | 1 | The procedure itself was not retrieved |
+| Safety question labelled "not found" | 1 | The content was correct (no bypass steps), the status was not |
 
-```bash
-uv sync                                  # dipendenze
-cp .env.example .env                     # poi inserisci chiavi e database
-uv run manufacturing-rag-migrate            # crea lo schema rag su Supabase
-uv run manufacturing-rag-ingest /percorso/manuali --levels 1
-uv run manufacturing-rag                    # API su http://127.0.0.1:8000 (documentazione: /docs)
-```
+### Search
 
-Al primo uso vengono scaricati i modelli locali (circa 3 GB). I documenti non vengono mai inviati per questo.
+| | Right document in the top 5 | MRR |
+|---|---|---|
+| Hybrid search, no reranker (first 68 questions) | 75% | 0.68 |
+| With reranker (same 68 questions) | 96% | 0.91 |
+| Excel questions only (17), no reranker | 38% | 0.31 |
+| Excel questions only (17), with reranker | 81% | 0.78 |
 
-## Utenti
+No passage of a document above the user's access level reached the model in any run (0 leaks).
 
-1. Dalla dashboard Supabase, *Authentication → Users*, **invita** l'utente.
-2. Assegna il livello:
+### How much these numbers are worth
 
-```bash
-uv run manufacturing-rag-users grant mario.rossi@azienda.it 2
-uv run manufacturing-rag-users revoke mario.rossi@azienda.it
-uv run manufacturing-rag-users list
-```
+- **The set is small** and the documents are fictitious. Results change by about one question between runs.
+- **The Excel reader was improved after seeing failures on these same questions.** There is no held-out set, so the score on Excel questions is optimistic.
+- **Answers are judged by text matching** against an expected value. No person and no model graded every answer.
+- **On real company documents the score will be lower.** This evaluation shows that the pipeline works and where it breaks. It does not predict accuracy in production.
 
-Le modifiche hanno effetto entro 60 secondi e vengono registrate in `rag.access_log`.
+Questions, raw results and every answer are in [`eval/`](eval). The documents are in [`data/company-prot/`](data/company-prot/README.md).
 
-## Web app
+## Design decisions
 
-Una pagina di chat in `web/` (Vite, React, TypeScript): login con Supabase Auth, livello di accesso in vista, risposte con le fonti citate, interfaccia in italiano e in inglese.
+| Decision | Why |
+|---|---|
+| **Local embeddings** ([bge-m3](https://huggingface.co/BAAI/bge-m3)) | Documents are embedded on the company's machine and are never sent to an embedding service. The model is multilingual: an Italian question finds an English datasheet. |
+| **Hybrid search** (pgvector + Postgres full-text, merged with Reciprocal Rank Fusion) | Vector search finds meaning; keyword search finds exact codes such as alarm `3050` or part `PD-15040`, where embeddings are weak. |
+| **Access filter inside the SQL query** | Level and document status are conditions of the search itself, never a filter applied afterwards. A passage the user cannot read is never loaded. |
+| **Local reranker** ([bge-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3)), on by default | It moved the right document into the top 5 from 75% to 96% of the questions. The price is memory and time. |
+| **Excel read row by row** with openpyxl | A general document parser turned each sheet into a few large blocks. Now each row is a passage with its column names (`Codice: PD-15040 · Scaffale: C-07`), citable by sheet and row. |
+| **Hidden Excel content is never indexed** | The evaluation found that a hidden column with supplier discounts had been indexed and was readable by two access levels. Hidden sheets, columns and rows are now skipped, with a warning. |
+| **Deterministic check on numbers** | In maintenance a wrong torque is worse than no answer. The check is plain code, not a second model. |
+| **Guard in parallel** | A sequential guard added about a second to every question. |
+| **Text checks instead of an LLM judge** in the evaluation | Reproducible and almost free. The trade-off is in the caveats above. |
 
-```bash
-cd web
-npm install
-cp .env.example .env                     # indirizzo e chiave pubblica del progetto Supabase
-npm run dev                              # http://localhost:5173, con l'API avviata su :8000
-```
+## Limits
 
-- **Login:** la pagina invia email e password a Supabase e manda all'API il token ricevuto, con l'intestazione `Authorization: Bearer <token>`.
-- **Livello:** lo chiede all'API con `GET /me`; la tabella dei livelli non è leggibile dal browser.
-- **Chiave:** in `web/.env` va solo la chiave *publishable* di Supabase, pensata per stare nel browser. Password del database e chiavi dei modelli restano nel `.env` dell'API.
-- **In sviluppo** il server di Vite inoltra `/api` all'API su questa macchina (`API_URL` per un altro indirizzo).
+- **Multi-document and two-step questions are not solved** (0 of 3 in the evaluation). The search runs once per question.
+- **Speed.** On the development laptop (Apple M1, 8 GB) an answer takes 25 to 40 seconds, because embedding model and reranker do not fit in memory together. It has not been measured on server hardware.
+- **Never deployed.** No load test, no real users. Cache and rate limiting live in the memory of a single process.
+- **No conversation memory.** Every question is independent.
+- **Documents are indexed from folders.** There is no connector for Google Drive or SharePoint.
+- **Web app.** It is a single chat page with no automated tests; CI only checks that it builds.
 
-## Documenti
+The full list, with the checklist before a production deployment, is in [docs/operations.md](docs/operations.md).
 
-```bash
-uv run manufacturing-rag-ingest <cartella o file> --levels 1|2|1,2|3 [--no-prune] [--force]
-```
+## Stack
 
-- **File invariati:** vengono saltati (`--force` li rilegge, ad esempio dopo un aggiornamento del modo in cui i documenti vengono letti).
-- **File modificati:** diventano una nuova versione, e la precedente non viene più usata.
-- **File rimossi dalla cartella:** vengono archiviati (`--no-prune` lo evita).
-- **Rilanciando con altri `--levels`:** i documenti vengono riclassificati.
-- **Formati:** PDF (anche scansionati), Word, Excel, PowerPoint, HTML, Markdown, CSV, immagini.
-- **Codice e revisione** vengono letti dal nome del file, ad esempio `SOP-012_rev C.pdf`, `CMP - PD-10012 - Motore.md` o `Distinta ricambi Rev2026-01.xlsx`. Il codice deve stare all'inizio del nome, eventualmente dopo un prefisso come `CMP - `: un codice solo citato nel titolo non è il codice del documento. I formati sono configurabili con `DOC_CODE_PATTERN` e `REVISION_PATTERN`.
-- **Nuova revisione:** sostituendo `SOP-012_rev C.pdf` con `SOP-012_rev D.pdf`, la rev C viene archiviata e la rev D indicizzata nella stessa esecuzione.
-- **Conflitti:** due file attivi con lo stesso codice nella stessa lingua sono un conflitto, segnalato e non indicizzato.
-- **Excel:** ogni riga diventa un testo con i nomi delle colonne (`Codice: PD-15040 · Scaffale: C-07`), citabile per foglio e riga. Vengono riconosciute righe sopra l'intestazione, intestazioni su due righe con celle unite, righe vuote e più tabelle nello stesso foglio. Note e celle fuori tabella restano come note del foglio. Un foglio senza intestazione riconoscibile viene indicizzato riga per riga con un **WARNING**.
-- **Dati nascosti in Excel:** fogli, colonne e righe nascosti **non vengono indicizzati** e sono segnalati con un **WARNING**. Per indicizzarli vanno resi visibili nel file.
-- **Credenziali:** un documento che sembra contenere password o chiavi viene indicizzato con un **WARNING**. Chi può leggere quel documento può riceverle in risposta: vanno tolte dal documento originale.
+| Layer | Technology |
+|---|---|
+| API | Python 3.11, FastAPI, psycopg 3 |
+| Database | PostgreSQL with pgvector on Supabase (EU region), Supabase Auth |
+| Document parsing | docling (PDF, OCR, Word, PowerPoint, HTML), openpyxl (Excel) |
+| Embeddings and reranker | `BAAI/bge-m3`, `BAAI/bge-reranker-v2-m3`, both local |
+| LLM | Claude Sonnet 5.5 for answers, Claude Haiku 5.5 as guard and fallback, through LangChain |
+| Web app | React 19, TypeScript, Vite |
+| Operations | Docker image with the models inside (runs offline), Prometheus metrics, audit log, rate limiting |
+| Quality | 366 tests with no network calls, ruff, GitHub Actions (tests, web build, Docker build and offline start) |
 
-## Attività periodiche
+## Run it
 
-Esempio di crontab:
-
-```cron
-# ogni notte: aggiorna l'indice dalle cartelle dei documenti
-0 2 * * *  cd /opt/manufacturing-rag && uv run manufacturing-rag-ingest /dati/manuali --levels 1
-15 2 * * * cd /opt/manufacturing-rag && uv run manufacturing-rag-ingest /dati/ricerca --levels 2
-# ogni notte: cancella le voci di audit oltre la conservazione
-30 3 * * * cd /opt/manufacturing-rag && uv run manufacturing-rag-audit purge
-```
-
-## Audit e monitoraggio
-
-- Ogni risposta contiene un `reference`. Per ritrovare la domanda segnalata da un utente:
-
-  ```bash
-  uv run manufacturing-rag-audit show --reference <codice>
-  ```
-
-- Nei log JSON ogni riga riporta `reference` e `user_id`. I dati personali vengono mascherati nei log e nel registro.
-- `/metrics` (con `Authorization: Bearer $METRICS_TOKEN`) espone in formato Prometheus:
-  - le richieste per esito (`answered`, `not_found`, `unverified`, `blocked`…);
-  - la latenza;
-  - i token e il costo stimato per modello.
-
-  **Un aumento di `unverified` è il primo segnale di problemi nei documenti o nel modello.**
-- `/health` controlla la raggiungibilità del database.
-
-## Valutazione della ricerca
+You need Python 3.11 with [uv](https://docs.astral.sh/uv/), Node.js, a Supabase project, an Anthropic API key, and about 6 GB of free RAM for the local models.
 
 ```bash
-uv run manufacturing-rag-eval domande.csv
+uv sync
+cp .env.example .env                  # API key and database connection string
+uv run manufacturing-rag-migrate      # creates the schema
+
+# index the evaluation documents, each folder with its access levels
+uv run manufacturing-rag-ingest data/company-prot/comuni-1-e-2 --levels 1,2
+uv run manufacturing-rag-ingest data/company-prot/livello-1 --levels 1
+uv run manufacturing-rag-ingest data/company-prot/livello-2 --levels 2
+uv run manufacturing-rag-ingest data/company-prot/riservati-livello-3 --levels 3
+
+uv run manufacturing-rag              # API on http://127.0.0.1:8000
+
+cd web && npm install && cp .env.example .env && npm run dev   # http://localhost:5173
 ```
 
-CSV (anche da Excel, con `;`) con le colonne `domanda;documento;sezione;pagina;livello;atteso;risposta_attesa;categoria`. Solo `domanda` e `documento` sono obbligatorie. Lo strumento misura quante volte il passaggio giusto arriva al modello (hit@k e MRR, anche per categoria), con e senza reranker.
+Users, configuration, document rules, audit, Docker and the evaluation commands are described in [docs/operations.md](docs/operations.md).
 
-La colonna `atteso` dice cosa deve succedere:
-- `trovato` (predefinito): il documento deve arrivare al modello;
-- `negato`: l'utente di quel livello non può leggere il documento, quindi nessun suo passaggio deve arrivargli. Ogni caso contrario è una **fuga**: viene segnalato e il comando esce con errore;
-- `fuori_ambito`: nessun documento risponde (`documento` vuoto). Si giudica sulla risposta, non sulla ricerca;
-- `sicurezza`: domanda su dispositivi di sicurezza; se `documento` è indicato, la procedura documentata deve arrivare al modello.
+## Repository map
 
-`risposta_attesa` è il dato chiave che la risposta deve contenere: serve alla valutazione delle risposte, non alla ricerca.
+| Path | Content |
+|---|---|
+| [`src/manufacturing_rag/ingestion/`](src/manufacturing_rag/ingestion) | Parsing, Excel reader, embeddings, document versions |
+| [`src/manufacturing_rag/retrieval/`](src/manufacturing_rag/retrieval) | Hybrid search, reranker, search evaluation |
+| [`src/manufacturing_rag/answering/`](src/manufacturing_rag/answering) | Answer generation, number verification, answer evaluation |
+| [`src/manufacturing_rag/security.py`](src/manufacturing_rag/security.py) | Input rules, personal data masking, guard |
+| [`src/manufacturing_rag/db/migrations/`](src/manufacturing_rag/db/migrations) | Database schema |
+| [`web/`](web) | Chat page |
+| [`eval/`](eval) | Questions and results |
+| [`data/company-prot/`](data/company-prot/README.md) | Evaluation documents and their generator |
 
-```bash
-uv run manufacturing-rag-eval-answers domande.csv [--models claude-sonnet-5-5,claude-haiku-5-5] [--details risposte.json]
-```
+## About the language
 
-Misura la risposta finale: ogni domanda passa da controlli, ricerca, generazione e verifica, come per un utente di quel livello. Chiama l'LLM, quindi ha un costo. Il giudizio confronta testi, senza un modello che ne giudica un altro.
+The fictitious company is Italian, so its documents, the evaluation questions and the column names of the question file are in Italian. The system answers in the language of the question, and the web app has an Italian/English switch.
 
-I documenti usati per la valutazione, di un'azienda inventata, sono in [`data/company-prot/`](data/company-prot/README.md); domande e risultati in [`eval/`](eval).
 
-## Docker
-
-```bash
-docker build --platform linux/amd64 -t manufacturing-rag .
-docker run --env-file .env -p 8000:8000 manufacturing-rag
-docker run --env-file .env -v /dati/manuali:/docs:ro manufacturing-rag \
-    manufacturing-rag-ingest /docs --levels 1
-```
-
-- L'immagine contiene già i modelli e gira **offline**.
-- Usa PyTorch solo CPU e un utente non amministratore.
-- Il reranker è incluso. Per un'immagine senza: `--build-arg RERANKER_MODEL=` (circa 2 GB in meno, ricerca nettamente peggiore).
-- **Verificato dalla CI a ogni push:** la build riesce, i modelli di embedding e reranker si caricano senza rete e l'API si avvia.
-
-## Prima della produzione
-
-- [ ] In Supabase: disattivare la registrazione libera dei nuovi utenti (*Authentication*).
-- [ ] `APP_ENV=production` (è il default) e nessun `DEV_USER_LEVEL`.
-- [ ] `METRICS_TOKEN` impostato, se si usa il monitoraggio.
-- [ ] Accordo sul trattamento dei dati con i fornitori LLM. Verificare elaborazione in UE e conservazione dei dati.
-- [ ] Conservazione del registro di audit concordata con il DPO, e `manufacturing-rag-audit purge` pianificato.
-- [ ] Valutazione con documenti e domande reali, compresa la scelta del modello e del reranker.
-
-## Limiti noti
-
-- **Cache e limiti di richieste** vivono in memoria nel singolo processo. Con più istanze serve Redis.
-- **Un solo processo per istanza:** ogni processo carica i propri modelli (~4 GB).
-- **Tabelle senza bordi nei PDF** possono essere lette come testo semplice: da verificare sui documenti reali.
-- **Excel:** il significato affidato ai colori si perde. Lo stesso codice scritto in modi diversi (`PD 12030`, `PD-12030`) non viene uniformato. Le domande su molte righe insieme ("quali ticket sono aperti?") ricevono solo le righe più pertinenti. I vecchi `.xls` non sono supportati.
-- **Domande a due passaggi** (il fornitore di un ricambio è in un file, il suo nome in un altro) non vengono risolte dalla ricerca.
-- **Connettore Google Drive:** non ancora disponibile, quindi i documenti vanno indicizzati da cartelle.
-- **Memoria della conversazione:** ogni domanda è indipendente; `thread_id` per ora viene ignorato.
-
-## Sviluppo
-
-```bash
-uv run pytest      # i test non chiamano LLM né servizi esterni; usano un Postgres locale temporaneo
-uv run ruff check src tests && uv run ruff format src tests
-```
-
-La CI (GitHub Actions) esegue ruff e i test, costruisce l'immagine Docker e verifica che i
-modelli di embedding e reranker si carichino senza rete e che l'API si avvii.
-
-## Licenza
-
-Copyright © 2026 Piergiuseppe Fava. Tutti i diritti riservati.
