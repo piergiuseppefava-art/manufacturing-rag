@@ -19,3 +19,6 @@ data/*
 
 # macOS
 .DS_Store
+
+# Web app
+node_modules/
