@@ -25,6 +25,7 @@ from manufacturing_rag.models import (
     ChatResponse,
     ErrorResponse,
     HealthResponse,
+    MeResponse,
     Source,
 )
 from manufacturing_rag.monitoring import MetricsCollector, request_context, setup_logging
@@ -208,6 +209,14 @@ async def health():
 async def get_metrics():
     """Prometheus format: outcomes, latency, tokens and estimated cost."""
     return Response(metrics.render(), media_type=CONTENT_TYPE_LATEST)
+
+
+@app.get("/me", response_model=MeResponse)
+@limiter.limit(settings.rate_limit)
+async def me(request: Request, user: User = Depends(current_user)):
+    """The caller's access level, for the web app to show: clients cannot
+    read rag.user_access themselves."""
+    return MeResponse(email=user.email, level=user.level)
 
 
 @app.post("/chat", response_model=ChatResponse)

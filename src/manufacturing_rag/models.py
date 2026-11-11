@@ -52,6 +52,13 @@ class ChatResponse(BaseModel):
     timestamp: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
+class MeResponse(BaseModel):
+    """Who the login token belongs to and what they may read."""
+
+    email: str | None
+    level: int
+
+
 class HealthResponse(BaseModel):
     """Health check response."""
 

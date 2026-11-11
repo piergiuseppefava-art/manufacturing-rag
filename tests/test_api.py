@@ -202,6 +202,17 @@ def test_incomplete_outcomes_are_not_cached(client, rag, status):
 # === Service availability ===
 
 
+def test_me_returns_the_callers_level(client):
+    main.app.dependency_overrides[main.current_user] = lambda: User("u2", "a@example.com", 2)
+    assert client.get("/me").json() == {"email": "a@example.com", "level": 2}
+
+
+def test_me_requires_a_login(client, monkeypatch):
+    monkeypatch.setattr(main.settings, "dev_user_level", None)
+    main.app.dependency_overrides.clear()
+    assert client.get("/me").status_code == 401
+
+
 def test_health(client):
     body = client.get("/health").json()
 
