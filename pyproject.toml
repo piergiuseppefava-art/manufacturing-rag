@@ -64,6 +64,9 @@ torchvision = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
 [tool.ruff]
 target-version = "py311"
 line-length = 100
+# The evaluation documents and the script that generates them: mostly long
+# lines of document text.
+extend-exclude = ["data"]
 
 [tool.ruff.lint]
 # pycodestyle, pyflakes, imports, bugbear, pyupgrade, simplify, ruff, blind except

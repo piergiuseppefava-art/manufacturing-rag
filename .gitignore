@@ -12,8 +12,10 @@ wheels/
 # Secrets
 .env
 
-# Documents for evaluation: kept out of the repository
-data/
+# Documents stay out of the repository, except the evaluation set of a
+# fictitious company.
+data/*
+!data/company-prot/
 
 # macOS
 .DS_Store

@@ -152,6 +152,14 @@ La colonna `atteso` dice cosa deve succedere:
 
 `risposta_attesa` è il dato chiave che la risposta deve contenere: serve alla valutazione delle risposte, non alla ricerca.
 
+```bash
+uv run manufacturing-rag-eval-answers domande.csv [--models claude-sonnet-5-5,claude-haiku-5-5] [--details risposte.json]
+```
+
+Misura la risposta finale: ogni domanda passa da controlli, ricerca, generazione e verifica, come per un utente di quel livello. Chiama l'LLM, quindi ha un costo. Il giudizio confronta testi, senza un modello che ne giudica un altro.
+
+I documenti usati per la valutazione, di un'azienda inventata, sono in [`data/company-prot/`](data/company-prot/README.md); domande e risultati in [`eval/`](eval).
+
 ## Docker
 
 ```bash

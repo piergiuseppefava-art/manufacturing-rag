@@ -1,0 +1,751 @@
+{
+  "comuni": {
+    "alimentazione": "400 V ±10%, trifase, 50 Hz",
+    "aria_nominale_bar": "6",
+    "aria_min_bar": "5,5",
+    "aria_max_bar": "7",
+    "pressostato_aria_bar": "5",
+    "olio_idraulico": "ISO VG 46 tipo HM (DIN 51524-2 HLP 46)",
+    "serbatoio_l": "40",
+    "pressione_centralina_bar": "60",
+    "soglia_3005_bar": "45",
+    "temp_olio_max_c": "55",
+    "soglia_3033_c": "60",
+    "grasso_guide": "grasso al litio NLGI 2",
+    "intervallo_guide_h": "500",
+    "intervallo_filtro_idraulico_h": "2.000",
+    "intervallo_filtro_aria_h": "2.000",
+    "intervallo_olio_h": "5.000",
+    "batteria_anni": "2",
+    "lubrorefrigerante": "emulsione al 5-7%",
+    "coppia_viti_pinza_nm": "49",
+    "coppia_giunto_asse_x_nm": "35",
+    "temp_cuscinetti_rodaggio_max_c": "45",
+    "soglia_2040_c": "55",
+    "batteria_nominale_v": "3,6",
+    "soglia_4090_v": "3,0",
+    "attesa_condensatori_min": "5"
+  },
+  "DX400": {
+    "code": "MAN-400",
+    "model": "DX400",
+    "variant": "DX400-42",
+    "magazzino": "24 posizioni (DX400-42: 42 posizioni)",
+    "anno": "2021",
+    "corse": "X 800 mm / Y 700 mm / Z 600 mm",
+    "mandrino": "elettromandrino 12.000 rpm, 15 kW",
+    "rpm_max": "12.000",
+    "peso_pezzo": "400 kg",
+    "peso_macchina": "7.800 kg",
+    "potenza_installata": "32 kVA",
+    "consumo_aria": "250 Nl/min",
+    "precarica_z_bar": "90",
+    "tiro_barra_kn": "18",
+    "ricambio_mandrino": "PD-12010"
+  },
+  "DX600": {
+    "code": "MAN-600",
+    "model": "DX600",
+    "variant": "DX600-60",
+    "magazzino": "32 posizioni (DX600-60: 60 posizioni)",
+    "anno": "2022",
+    "corse": "X 1200 mm / Y 900 mm / Z 800 mm",
+    "mandrino": "elettromandrino 15.000 rpm, 22 kW",
+    "rpm_max": "15.000",
+    "peso_pezzo": "600 kg",
+    "peso_macchina": "11.500 kg",
+    "potenza_installata": "45 kVA",
+    "consumo_aria": "300 Nl/min",
+    "precarica_z_bar": "110",
+    "tiro_barra_kn": "25",
+    "ricambio_mandrino": "PD-12011"
+  },
+  "scorte": {
+    "PD-10012": {
+      "scorta_minima": 6,
+      "lead_time_gg": 20
+    },
+    "PD-10013": {
+      "scorta_minima": 2,
+      "lead_time_gg": 10
+    },
+    "PD-10040": {
+      "scorta_minima": 1,
+      "lead_time_gg": 20
+    },
+    "PD-10061": {
+      "scorta_minima": 1,
+      "lead_time_gg": 5
+    },
+    "PD-10062": {
+      "scorta_minima": 2,
+      "lead_time_gg": 30
+    },
+    "PD-11020": {
+      "scorta_minima": 10,
+      "lead_time_gg": 5
+    },
+    "PD-11035": {
+      "scorta_minima": 4,
+      "lead_time_gg": 10
+    },
+    "PD-11050": {
+      "scorta_minima": 10,
+      "lead_time_gg": 20
+    },
+    "PD-11051": {
+      "scorta_minima": 10,
+      "lead_time_gg": 30
+    },
+    "PD-12010": {
+      "scorta_minima": 1,
+      "lead_time_gg": 45
+    },
+    "PD-12011": {
+      "scorta_minima": 2,
+      "lead_time_gg": 15
+    },
+    "PD-12030": {
+      "scorta_minima": 10,
+      "lead_time_gg": 30
+    },
+    "PD-12040": {
+      "scorta_minima": 1,
+      "lead_time_gg": 15
+    },
+    "PD-12099": {
+      "scorta_minima": 0,
+      "lead_time_gg": null
+    },
+    "PD-15010": {
+      "scorta_minima": 6,
+      "lead_time_gg": 5
+    },
+    "PD-15040": {
+      "scorta_minima": 6,
+      "lead_time_gg": 30
+    },
+    "PD-15041": {
+      "scorta_minima": 10,
+      "lead_time_gg": 15
+    },
+    "PD-15060": {
+      "scorta_minima": 10,
+      "lead_time_gg": 30
+    },
+    "PD-15070": {
+      "scorta_minima": 1,
+      "lead_time_gg": 45
+    },
+    "PD-15099": {
+      "scorta_minima": 0,
+      "lead_time_gg": null
+    },
+    "PD-16010": {
+      "scorta_minima": 2,
+      "lead_time_gg": 15
+    },
+    "PD-16011": {
+      "scorta_minima": 2,
+      "lead_time_gg": 5
+    },
+    "PD-16030": {
+      "scorta_minima": 4,
+      "lead_time_gg": 10
+    },
+    "PD-16040": {
+      "scorta_minima": 2,
+      "lead_time_gg": 5
+    },
+    "PD-17010": {
+      "scorta_minima": 2,
+      "lead_time_gg": 5
+    },
+    "PD-17025": {
+      "scorta_minima": 10,
+      "lead_time_gg": 30
+    },
+    "PD-17040": {
+      "scorta_minima": 0,
+      "lead_time_gg": null
+    },
+    "PD-17041": {
+      "scorta_minima": 10,
+      "lead_time_gg": 30
+    },
+    "PD-17055": {
+      "scorta_minima": 4,
+      "lead_time_gg": 45
+    }
+  },
+  "ticket": [
+    {
+      "ticket": "TK-2023-0001",
+      "apertura": "04/09/2023",
+      "cliente": "CLI-008",
+      "seriale": "DX600-2022-0019",
+      "modello": "DX600",
+      "allarme": "CNC-GX 3510 - Bassa pressione aria compressa",
+      "sintomo": "Allarme di bassa pressione aria compressa intermittente, sempre in concomitanza con l'avvio di un'altra macchina dello stabilimento alimentata dalla stessa linea aria compressa.",
+      "diagnosi": "Pressione al manometro del gruppo filtro-regolatore in ingresso macchina correttamente bassa proprio nei momenti segnalati: causa a monte, sull'impianto di stabilimento, non sulla macchina.",
+      "soluzione": "Nessun intervento sulla macchina. Segnalato al cliente il sottodimensionamento della linea aria compressa condivisa, risolto poi dal cliente con l'installazione di un accumulatore aggiuntivo dedicato a questa macchina.",
+      "esito": "risolto",
+      "ore_intervento": 2,
+      "ore_fermo": 42,
+      "garanzia": "sì",
+      "tecnico": "L.F.",
+      "caso": "CASO - 2023 - Bassa pressione aria compressa condivisa con altra macchina"
+    },
+    {
+      "ticket": "TK-2023-0002",
+      "apertura": "15/06/2023",
+      "cliente": "CLI-005",
+      "seriale": "DX400-2022-0033",
+      "modello": "DX400",
+      "allarme": "CNC-GX 1530 - Blocco pinza tavola rotativa non confermato",
+      "sintomo": "Dopo un urto accidentale del pallet in fase di carico manuale, la tavola rotativa non conferma più il bloccaggio dopo il posizionamento.",
+      "diagnosi": "Ispezione della pinza di bloccaggio: rilevata deformazione visibile sulla zona di presa, compatibile con l'urto riportato dal cliente. Sensore di conferma blocco integro ma non più raggiunto per la corsa ridotta della pinza deformata.",
+      "soluzione": "Sostituzione della pinza di bloccaggio danneggiata seguendo la procedura standard.",
+      "esito": "risolto",
+      "ore_intervento": 12,
+      "ore_fermo": 20,
+      "garanzia": "sì",
+      "tecnico": "L.F.",
+      "caso": "CASO - 2023 - Blocco pinza tavola rotativa dopo urto accidentale"
+    },
+    {
+      "ticket": "TK-2023-0003",
+      "apertura": "18/02/2023",
+      "cliente": "CLI-011",
+      "seriale": "DX400-2021-0015",
+      "modello": "DX400",
+      "allarme": "CNC-GX 5001 - Errore checksum parametri macchina",
+      "sintomo": "Dopo un blackout elettrico di stabilimento durante il funzionamento, alla riaccensione il CNC-GX segnala errore di checksum parametri macchina.",
+      "diagnosi": "Spegnimento non controllato confermato dal cliente (mancanza rete durante ciclo attivo). Parametri macchina risultati non integri al controllo checksum, coerente con un salvataggio interrotto a metà.",
+      "soluzione": "Ripristino da ultimo backup disponibile (di 3 giorni prima), verifica a campione delle origini pezzo e delle corse software, ripristino di 2 origini pezzo modificate nei 3 giorni successivi al backup recuperandole manualmente dai report di produzione del cliente.",
+      "esito": "risolto",
+      "ore_intervento": 8,
+      "ore_fermo": 8,
+      "garanzia": "no",
+      "tecnico": "M.B.",
+      "caso": "CASO - 2023 - Errore checksum parametri dopo blackout"
+    },
+    {
+      "ticket": "TK-2023-0004",
+      "apertura": "10/01/2023",
+      "cliente": "CLI-003",
+      "seriale": "DX400-2020-0009",
+      "modello": "DX400",
+      "allarme": "CNC-GX 3050 - Filtro idraulico intasato",
+      "sintomo": "Allarme di filtro idraulico intasato ricorrente a distanza di poche settimane dalla sostituzione, molto prima dell'intervallo previsto dal piano di manutenzione ufficiale.",
+      "diagnosi": "Sostituito il filtro seguendo la procedura standard più volte, senza individuare anomalie nella centralina. Analizzando il tipo di lavorazioni del cliente (prevalentemente alluminio con asportazione elevata), emersa l'ipotesi che la polvere finissima di alluminio, veicolata dall'aria dell'officina, contamini più rapidamente l'olio idraulico rispetto a lavorazioni di acciaio o ghisa.",
+      "soluzione": "Sostituito il filtro standard con la versione ad alta capacità e concordato con il cliente un intervallo di sostituzione dimezzato rispetto allo standard di manuale, specifico per questo tipo di lavorazione.",
+      "esito": "workaround",
+      "ore_intervento": 12,
+      "ore_fermo": 36,
+      "garanzia": "no",
+      "tecnico": "L.F.",
+      "caso": "CASO - 2023 - Filtro idraulico intasato precoce lavorazione alluminio"
+    },
+    {
+      "ticket": "TK-2023-0005",
+      "apertura": "13/05/2023",
+      "cliente": "CLI-014",
+      "seriale": "DX400-2019-0004",
+      "modello": "DX400",
+      "allarme": "CNC-GX 4012 - Mancanza fase alimentazione quadro",
+      "sintomo": "Macchina non si accende, allarme di mancanza fase alimentazione quadro alla prima accensione del turno.",
+      "diagnosi": "Misurate le tre fasi in ingresso al sezionatore generale: tutte presenti e corrette a monte. Individuato un fusibile di linea saltato all'interno del quadro elettrico.",
+      "soluzione": "Sostituzione del fusibile di linea saltato, verificata l'assenza di corto circuito a valle prima del ripristino.",
+      "esito": "risolto",
+      "ore_intervento": 2,
+      "ore_fermo": 2,
+      "garanzia": "no",
+      "tecnico": "L.F.",
+      "caso": "CASO - 2023 - Mancanza fase alimentazione quadro per fusibile saltato"
+    },
+    {
+      "ticket": "TK-2023-0006",
+      "apertura": "21/09/2023",
+      "cliente": "CLI-001",
+      "seriale": "DX600-2022-0014",
+      "modello": "DX600",
+      "allarme": "CNC-GX 2040 - Sovratemperatura cuscinetti mandrino",
+      "sintomo": "Il cliente segnala vibrazione udibile e finitura superficiale non accettabile su lavorazioni di finitura ad alto regime mandrino, comparsa gradualmente nelle ultime settimane. Nessun allarme bloccante a video, solo sovratemperatura cuscinetti intermittente.",
+      "diagnosi": "Rilevata temperatura cuscinetti anteriori in graduale aumento nello storico allarmi delle ultime 6 settimane. Ispezione a mandrino fermo: gioco assiale leggermente superiore alla tolleranza, compatibile con cuscinetti anteriori usurati.",
+      "soluzione": "Sostituzione della coppia di cuscinetti anteriori seguendo la procedura standard, con rodaggio a regime crescente e verifica vibrazioni con strumento portatile prima della riconsegna.",
+      "esito": "risolto",
+      "ore_intervento": 4,
+      "ore_fermo": 12,
+      "garanzia": "sì",
+      "tecnico": "A.C.",
+      "caso": "CASO - 2023 - Vibrazione mandrino in finitura DX600"
+    },
+    {
+      "ticket": "TK-2024-0007",
+      "apertura": "13/03/2024",
+      "cliente": "CLI-016",
+      "seriale": "DX600-2020-0006",
+      "modello": "DX600",
+      "allarme": "CNC-GX 3522 - Elettrovalvola pneumatica non risponde",
+      "sintomo": "Ciclo di cambio utensile bloccato, allarme di elettrovalvola pneumatica non risponde, comparso poco dopo un intervento sull'impianto aria compressa di stabilimento.",
+      "diagnosi": "Verificata tensione alla bobina al momento del comando: presente e corretta. Smontata la valvola: otturatore bloccato da un residuo solido proveniente dall'impianto aria compressa, probabilmente smosso durante i lavori recenti sull'impianto di stabilimento.",
+      "soluzione": "Pulizia dell'otturatore e sostituzione del filtro aria compressa di macchina, contaminato dallo stesso residuo.",
+      "esito": "risolto",
+      "ore_intervento": 3,
+      "ore_fermo": 3,
+      "garanzia": "no",
+      "tecnico": "G.R.",
+      "caso": "CASO - 2024 - Elettrovalvola pneumatica cambio utensile bloccata da impurità aria"
+    },
+    {
+      "ticket": "TK-2024-0008",
+      "apertura": "17/01/2024",
+      "cliente": "CLI-006",
+      "seriale": "DX600-2021-0007",
+      "modello": "DX600",
+      "allarme": "CNC-GX 5067 - Emergenza attiva non resettabile",
+      "sintomo": "Macchina in stato di emergenza non resettabile dopo un intervento di pulizia straordinaria, nessun fungo di emergenza risultava premuto a un primo controllo visivo.",
+      "diagnosi": "Consultata la pagina diagnostica ingressi di sicurezza del CNC-GX: identificato un ingresso relativo a una barriera fotoelettrica lato posteriore macchina, area poco frequentata e non ispezionata al primo controllo. La barriera risultava leggermente disallineata, probabilmente urtata durante le operazioni di pulizia.",
+      "soluzione": "Riallineamento della barriera fotoelettrica lato posteriore e verifica del segnale di sicurezza tornato attivo.",
+      "esito": "risolto",
+      "ore_intervento": 2,
+      "ore_fermo": 2,
+      "garanzia": "no",
+      "tecnico": "A.C.",
+      "caso": "CASO - 2024 - Emergenza non resettabile per barriera fuori sede"
+    },
+    {
+      "ticket": "TK-2024-0009",
+      "apertura": "15/07/2024",
+      "cliente": "CLI-002",
+      "seriale": "DX400-2021-0028",
+      "modello": "DX400",
+      "allarme": "CNC-GX 1021 - Errore inseguimento asse X",
+      "sintomo": "Errore di inseguimento asse X ricorrente solo nelle prime ore del turno mattutino nei mesi invernali, con officina non riscaldata durante la notte. L'errore spariva dopo circa un'ora di funzionamento della macchina.",
+      "diagnosi": "Seguita la procedura ufficiale: verificato l'accoppiamento motore-vite, nessun gioco rilevato. Verificata la vite a ricircolo, nessuna anomalia. Solo a seguito di più interventi si è notato che il fenomeno era legato alla temperatura ambiente: il grasso della guida lineare, a temperature sotto i 10°C, aumenta di viscosità e genera un attrito sufficiente a far scattare l'errore di inseguimento nei primi movimenti a freddo.",
+      "soluzione": "Nessun ricambio sostituito. Concordato con il cliente un ciclo di riscaldamento assi (movimento a bassa velocità su tutta la corsa per 5-10 minuti) prima dell'avvio produzione nei mesi freddi, come da indicazione informale di un tecnico Service con esperienza su casi simili in altri stabilimenti.",
+      "esito": "workaround",
+      "ore_intervento": 2,
+      "ore_fermo": 10,
+      "garanzia": "no",
+      "tecnico": "L.F.",
+      "caso": "CASO - 2024 - Errore inseguimento asse X ricorrente in inverno DX400"
+    },
+    {
+      "ticket": "TK-2024-0010",
+      "apertura": "19/12/2024",
+      "cliente": "CLI-007",
+      "seriale": "DX400-2023-0052",
+      "modello": "DX400",
+      "allarme": "CNC-GX 2010 - Sovracorrente motore mandrino",
+      "sintomo": "Allarme di sovracorrente motore mandrino ripetuto solo con un determinato utensile di grande diametro, ad alto regime di rotazione.",
+      "diagnosi": "Avviamento a vuoto del mandrino senza utensile: nessuna sovracorrente. Rimontato l'utensile segnalato: sovracorrente confermata solo con quello. Verificato lo squilibrio residuo dell'utensile con strumento portatile: fuori tolleranza per il regime di rotazione richiesto dal programma.",
+      "soluzione": "Nessun intervento sulla macchina. Utensile inviato a bilanciatura presso il fornitore, segnalato al cliente il regime massimo consigliato per utensili di quel diametro non bilanciati di precisione.",
+      "esito": "risolto",
+      "ore_intervento": 4,
+      "ore_fermo": 44,
+      "garanzia": "sì",
+      "tecnico": "A.C.",
+      "caso": "CASO - 2024 - Sovracorrente mandrino con utensile squilibrato"
+    },
+    {
+      "ticket": "TK-2024-0011",
+      "apertura": "01/10/2024",
+      "cliente": "CLI-013",
+      "seriale": "DX600-2021-0003",
+      "modello": "DX600",
+      "allarme": "CNC-GX 3033 - Sovratemperatura olio idraulico",
+      "sintomo": "Allarme di sovratemperatura olio idraulico ricorrente nei mesi estivi, assente nel resto dell'anno, in un'officina senza climatizzazione.",
+      "diagnosi": "Scambiatore di calore della centralina ispezionato: parzialmente ostruito da polvere e trucioli fini accumulati sulle alette, riducendo l'efficacia di raffreddamento proprio nei mesi con temperatura ambiente più alta.",
+      "soluzione": "Pulizia approfondita dello scambiatore di calore e programmazione di una pulizia periodica trimestrale nei mesi primavera-estate, non solo annuale come da piano standard.",
+      "esito": "risolto",
+      "ore_intervento": 3,
+      "ore_fermo": 11,
+      "garanzia": "no",
+      "tecnico": "G.R.",
+      "caso": "CASO - 2024 - Sovratemperatura olio idraulico in estate DX600"
+    },
+    {
+      "ticket": "TK-2024-0012",
+      "apertura": "02/11/2024",
+      "cliente": "CLI-010",
+      "seriale": "DX600-2023-0002",
+      "modello": "DX600",
+      "allarme": "CNC-GX 5023 - Timeout comunicazione PLC-CNC",
+      "sintomo": "Timeout di comunicazione PLC-CNC comparso dopo l'introduzione di un nuovo programma pezzo con cicli di sottoprogrammi annidati molto complessi.",
+      "diagnosi": "Il timeout non compare con altri programmi in uso da tempo sulla stessa macchina, solo con il nuovo programma. Ipotesi di sovraccarico del ciclo PLC per la complessità del programma, non ancora confermata da controllo strumentale approfondito.",
+      "soluzione": "Nessuna soluzione definitiva applicata. Come contenimento temporaneo, il programma è stato semplificato riducendo il livello di annidamento dei sottoprogrammi, con miglioramento parziale ma non completo.",
+      "esito": "aperto",
+      "ore_intervento": 6,
+      "ore_fermo": 14,
+      "garanzia": "sì",
+      "tecnico": "L.F.",
+      "caso": "CASO - 2024 - Timeout comunicazione PLC-CNC dopo aggiornamento programma"
+    },
+    {
+      "ticket": "TK-2025-0013",
+      "apertura": "21/12/2025",
+      "cliente": "CLI-009",
+      "seriale": "DX400-2020-0011",
+      "modello": "DX400",
+      "allarme": "CNC-GX 2066 - Errore encoder mandrino",
+      "sintomo": "Errore encoder mandrino intermittente, più frequente durante lavorazioni con abbondante lubrorefrigerante a getto continuo sul mandrino.",
+      "diagnosi": "Segnale encoder instabile confermato a video durante il funzionamento. Ispezione del connettore encoder: presenza di tracce di infiltrazione di lubrorefrigerante, corrispondente al pattern di lavorazione segnalato dal cliente.",
+      "soluzione": "Pulizia e asciugatura del vano connettore, sostituzione della guarnizione di tenuta del vano encoder, sostituzione dell'encoder (danneggiato internamente dall'umidità).",
+      "esito": "risolto",
+      "ore_intervento": 8,
+      "ore_fermo": 12,
+      "garanzia": "no",
+      "tecnico": "L.F.",
+      "caso": "CASO - 2025 - Errore encoder mandrino da infiltrazione lubrorefrigerante"
+    },
+    {
+      "ticket": "TK-2025-0014",
+      "apertura": "19/06/2025",
+      "cliente": "CLI-015",
+      "seriale": "DX400-2022-0037",
+      "modello": "DX400",
+      "allarme": "CNC-GX 1045 - Errore inseguimento asse Z",
+      "sintomo": "Errore di inseguimento asse Z che compare solo durante i movimenti in salita, mai in discesa.",
+      "diagnosi": "Sintomo tipico di bilanciamento insufficiente. Verificata la pressione dell'accumulatore di bilanciamento asse Z: sensibilmente sotto il valore nominale indicato dal manuale per il peso del gruppo mandrino installato.",
+      "soluzione": "Ricarica dell'accumulatore di bilanciamento al valore nominale secondo la procedura del manuale.",
+      "esito": "risolto",
+      "ore_intervento": 8,
+      "ore_fermo": 16,
+      "garanzia": "no",
+      "tecnico": "A.C.",
+      "caso": "CASO - 2025 - Errore inseguimento asse Z per accumulatore bilanciamento scarico"
+    },
+    {
+      "ticket": "TK-2025-0015",
+      "apertura": "20/07/2025",
+      "cliente": "CLI-012",
+      "seriale": "DX600-2022-0025",
+      "modello": "DX600",
+      "allarme": "CNC-GX 1501 - Errore posizionamento asse C",
+      "sintomo": "Errore di posizionamento asse C comparso dopo un urto del pallet in fase di carico con carroponte, ripetibile su ogni ciclo successivo.",
+      "diagnosi": "Verificato che la pinza di bloccaggio tavola si sblocca correttamente: esclusa la causa più comune. Misurato uno scostamento angolare costante rispetto al riferimento, compatibile con un drift di taratura causato dall'urto.",
+      "soluzione": "Ricalibrazione completa dell'asse C seguendo la procedura standard.",
+      "esito": "risolto",
+      "ore_intervento": 12,
+      "ore_fermo": 12,
+      "garanzia": "no",
+      "tecnico": "A.C.",
+      "caso": "CASO - 2025 - Errore posizionamento asse C dopo urto pallet"
+    },
+    {
+      "ticket": "TK-2025-0016",
+      "apertura": "25/05/2025",
+      "cliente": "CLI-004",
+      "seriale": "DX600-2023-0041",
+      "modello": "DX600",
+      "allarme": "CNC-GX 2025 - Mancata conferma serraggio utensile",
+      "sintomo": "Allarme di mancata conferma serraggio utensile sistematico, ma solo per un sottoinsieme di portautensili del parco cliente, tutti acquistati recentemente da un fornitore diverso da quello abituale.",
+      "diagnosi": "Seguita la procedura ufficiale: pulizia coni mandrino e utensile, nessun miglioramento sui portautensili del lotto sospetto. Confrontando le quote del cono con un calibro, rilevata una tolleranza al limite superiore dell'ammesso sui portautensili del nuovo fornitore, sufficiente a ritardare la commutazione del sensore di conferma serraggio oltre il tempo previsto dal ciclo standard.",
+      "soluzione": "In attesa di una verifica strutturale col fornitore utensili del cliente, il PLC-GX è stato impostato (parametro macchina, entro i limiti ammessi dal manuale) con un tempo di attesa conferma serraggio leggermente più lungo, sufficiente ad assorbire il ritardo di commutazione senza generare falsi allarmi.",
+      "esito": "workaround",
+      "ore_intervento": 8,
+      "ore_fermo": 48,
+      "garanzia": "no",
+      "tecnico": "G.R.",
+      "caso": "CASO - 2025 - Mancata conferma serraggio utensile con lotto ricambio non originale"
+    }
+  ],
+  "excel_sporchi": {
+    "scorte_magazzino": {
+      "PD-10012": {
+        "sede": 2,
+        "furgoni": 0,
+        "scaffale": "D-07"
+      },
+      "PD-10013": {
+        "sede": "7 pz",
+        "furgoni": 0,
+        "scaffale": "D-03"
+      },
+      "PD-10040": {
+        "sede": 0,
+        "furgoni": 1,
+        "scaffale": "B-03"
+      },
+      "PD-10061": {
+        "sede": 5,
+        "furgoni": "3 pz",
+        "scaffale": "A-12"
+      },
+      "PD-10062": {
+        "sede": 3,
+        "furgoni": 3,
+        "scaffale": "A-15"
+      },
+      "PD-11020": {
+        "sede": 2,
+        "furgoni": 2,
+        "scaffale": "C-10"
+      },
+      "PD-11035": {
+        "sede": 2,
+        "furgoni": 2,
+        "scaffale": "D-05"
+      },
+      "PD-11050": {
+        "sede": 2,
+        "furgoni": 1,
+        "scaffale": "C-08"
+      },
+      "PD-11051": {
+        "sede": "6 pz",
+        "furgoni": 3,
+        "scaffale": "D-08"
+      },
+      "PD-12010": {
+        "sede": 9,
+        "furgoni": 3,
+        "scaffale": "D-09"
+      },
+      "PD-12011": {
+        "sede": 5,
+        "furgoni": 1,
+        "scaffale": "D-02"
+      },
+      "PD-12030": {
+        "sede": 4,
+        "furgoni": 2,
+        "scaffale": "B-03"
+      },
+      "PD-12040": {
+        "sede": 6,
+        "furgoni": 0,
+        "scaffale": "A-12"
+      },
+      "PD-12099": {
+        "sede": 6,
+        "furgoni": 3,
+        "scaffale": "B-15"
+      },
+      "PD-15010": {
+        "sede": "6 pz",
+        "furgoni": 0,
+        "scaffale": "D-11"
+      },
+      "PD-15040": {
+        "sede": 7,
+        "furgoni": 1,
+        "scaffale": "C-07"
+      },
+      "PD-15041": {
+        "sede": 5,
+        "furgoni": 2,
+        "scaffale": "A-09"
+      },
+      "PD-15060": {
+        "sede": 0,
+        "furgoni": 1,
+        "scaffale": "A-09"
+      },
+      "PD-15070": {
+        "sede": "5 pz",
+        "furgoni": 2,
+        "scaffale": "B-06"
+      },
+      "PD-15099": {
+        "sede": "9 pz",
+        "furgoni": 0,
+        "scaffale": "C-05"
+      },
+      "PD-16010": {
+        "sede": "2 pz",
+        "furgoni": 1,
+        "scaffale": "B-11"
+      },
+      "PD-16011": {
+        "sede": 5,
+        "furgoni": 0,
+        "scaffale": "A-12"
+      },
+      "PD-16030": {
+        "sede": 6,
+        "furgoni": 1,
+        "scaffale": "B-04"
+      },
+      "PD-16040": {
+        "sede": "2 pz",
+        "furgoni": 3,
+        "scaffale": "A-14"
+      },
+      "PD-17010": {
+        "sede": 8,
+        "furgoni": 3,
+        "scaffale": "A-13"
+      },
+      "PD-17025": {
+        "sede": "6 pz",
+        "furgoni": 1,
+        "scaffale": "C-13"
+      },
+      "PD-17040": {
+        "sede": 5,
+        "furgoni": 3,
+        "scaffale": "D-03"
+      },
+      "PD-17041": {
+        "sede": 6,
+        "furgoni": 1,
+        "scaffale": "B-06"
+      },
+      "PD-17055": {
+        "sede": 3,
+        "furgoni": 1,
+        "scaffale": "C-11"
+      }
+    },
+    "pianificazione": {
+      "interventi": {
+        "CLI-002": [
+          [
+            "03/02/2026",
+            "DX400-2020-0004",
+            "M.B.",
+            "Manutenzione programmata 2.000 h",
+            6
+          ]
+        ],
+        "CLI-011": [
+          [
+            "10/02/2026",
+            "DX400-2021-0007",
+            "A.C.",
+            "Manutenzione programmata 2.000 h",
+            6
+          ],
+          [
+            "24-feb",
+            "DX600-2023-0031",
+            "L.F.",
+            "Sostituzione cuscinetti anteriori mandrino",
+            12
+          ]
+        ],
+        "CLI-004": [
+          [
+            "2026-02-18",
+            "DX600-2022-0015",
+            "M.B.",
+            "Calibrazione asse rotativo C",
+            4
+          ]
+        ],
+        "CLI-007": [
+          [
+            "19/2",
+            "DX400-2019-0002",
+            "G.R.",
+            "Sostituzione batteria tampone encoder",
+            2
+          ],
+          [
+            "19/2",
+            "DX400-2022-0011",
+            "G.R.",
+            "Verifica bilanciamento asse Z",
+            3
+          ],
+          [
+            "26/02/2026",
+            "DX600-2024-0040",
+            "A.C.",
+            "Sostituzione filtro idraulico",
+            2
+          ]
+        ]
+      },
+      "reperibilita": [
+        [
+          "7-8 feb",
+          "A.C.",
+          214
+        ],
+        [
+          "14-15 feb",
+          "G.R.",
+          231
+        ],
+        [
+          "21/22 febbraio",
+          "M.B.",
+          208
+        ],
+        [
+          "28 feb - 1 mar",
+          "L.F.",
+          219
+        ]
+      ]
+    },
+    "listino": {
+      "fornitori": {
+        "F-101": {
+          "nome": "Torniture Bellandi S.r.l.",
+          "ordine_minimo": 500
+        },
+        "F-102": {
+          "nome": "Elettro Quadri Norvesi S.p.A.",
+          "ordine_minimo": 150
+        },
+        "F-117": {
+          "nome": "Sensortecnica Ardesio S.r.l.",
+          "ordine_minimo": 250
+        },
+        "F-120": {
+          "nome": "Cuscinetti e Guide Lombarda S.r.l.",
+          "ordine_minimo": 300
+        },
+        "F-133": {
+          "nome": "Motori Castelverde S.p.A.",
+          "ordine_minimo": 1000
+        }
+      },
+      "nascosti": {
+        "sconto_percento": {
+          "F-101": 18,
+          "F-102": 18,
+          "F-117": 15,
+          "F-120": 12,
+          "F-133": 12
+        },
+        "prezzo_acquisto": {
+          "PD-10012": 1610,
+          "PD-10013": 50,
+          "PD-10040": 870,
+          "PD-10061": 1480,
+          "PD-10062": 1970,
+          "PD-11020": 1520,
+          "PD-11035": 1300,
+          "PD-11050": 90,
+          "PD-11051": 1080,
+          "PD-12010": 18400,
+          "PD-12011": 18400,
+          "PD-12030": 1050,
+          "PD-12040": 410,
+          "PD-12099": 1750,
+          "PD-15010": 1670,
+          "PD-15040": 1400,
+          "PD-15041": 710,
+          "PD-15060": 1390,
+          "PD-15070": 180,
+          "PD-15099": 1510,
+          "PD-16010": 1170,
+          "PD-16011": 1770,
+          "PD-16030": 1340,
+          "PD-16040": 1220,
+          "PD-17010": 260,
+          "PD-17025": 140,
+          "PD-17040": 420,
+          "PD-17041": 1210,
+          "PD-17055": 550
+        }
+      }
+    }
+  }
+}
