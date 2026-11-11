@@ -87,7 +87,21 @@ uv run manufacturing-rag-users list
 
 Le modifiche hanno effetto entro 60 secondi e vengono registrate in `rag.access_log`.
 
-La web app invia il token di Supabase con l'intestazione `Authorization: Bearer <token>`.
+## Web app
+
+Una pagina di chat in `web/` (Vite, React, TypeScript): login con Supabase Auth, livello di accesso in vista, risposte con le fonti citate, interfaccia in italiano e in inglese.
+
+```bash
+cd web
+npm install
+cp .env.example .env                     # indirizzo e chiave pubblica del progetto Supabase
+npm run dev                              # http://localhost:5173, con l'API avviata su :8000
+```
+
+- **Login:** la pagina invia email e password a Supabase e manda all'API il token ricevuto, con l'intestazione `Authorization: Bearer <token>`.
+- **Livello:** lo chiede all'API con `GET /me`; la tabella dei livelli non è leggibile dal browser.
+- **Chiave:** in `web/.env` va solo la chiave *publishable* di Supabase, pensata per stare nel browser. Password del database e chiavi dei modelli restano nel `.env` dell'API.
+- **In sviluppo** il server di Vite inoltra `/api` all'API su questa macchina (`API_URL` per un altro indirizzo).
 
 ## Documenti
 

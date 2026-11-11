@@ -891,3 +891,25 @@ a.syn-chat-chip:hover {
   max-width: 18rem;
   flex: 0 2 auto;
 }
+
+/* "new conversation", at the far end of the status line */
+.syn-chat-new {
+  margin-left: auto;
+  font-size: 0.82rem;
+}
+
+.syn-link-button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* phones: a chip never grows wider than the conversation */
+@media (max-width: 640px) {
+  .syn-chat-chip-entity {
+    max-width: 42vw;
+  }
+
+  .syn-chat-chip-instance {
+    max-width: 24vw;
+  }
+}

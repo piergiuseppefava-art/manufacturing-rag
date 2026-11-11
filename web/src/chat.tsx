@@ -328,6 +328,12 @@ export function Chat({
     inputRef.current?.focus();
   }
 
+  function startOver() {
+    setMessages([]);
+    threadId.current = crypto.randomUUID();
+    inputRef.current?.focus();
+  }
+
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     void send(value);
@@ -346,6 +352,16 @@ export function Chat({
       <div className="syn-chat-status">
         <span className="syn-eyebrow">{t.statusEyebrow}</span>
         <span className="syn-chat-status-meta">{t.levelScope[level]}</span>
+        {messages.length > 0 ? (
+          <button
+            type="button"
+            className="syn-link-button syn-chat-new"
+            onClick={startOver}
+            disabled={sendState === "sending"}
+          >
+            {t.newChat}
+          </button>
+        ) : null}
       </div>
       <div className="syn-chat-thread" ref={threadRef} aria-live="polite">
         {/* Not stored with the messages, so it follows the language switch. */}
