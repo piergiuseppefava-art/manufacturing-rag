@@ -1,0 +1,126 @@
+import json
+
+import pytest
+
+from manufacturing_rag.retrieval.evidence import (
+    Evidence,
+    Question,
+    evaluate,
+    format_report,
+    load_questions,
+    missing_from_index,
+    normalize,
+    report_json,
+    wilson_interval,
+)
+from manufacturing_rag.retrieval.search import Passage
+
+
+def passage(document: str, content: str, chunk_id: int = 1) -> Passage:
+    return Passage(
+        chunk_id=chunk_id,
+        document_id=1,
+        title=document,
+        doc_code=None,
+        revision=None,
+        source_id=f"/data/originali/{document}.docx",
+        source_url=None,
+        section=None,
+        page_start=None,
+        page_end=None,
+        content=content,
+        score=1.0,
+    )
+
+
+def question(*evidence: tuple[str, str], qid="q1") -> Question:
+    return Question(qid, "Domanda?", "sviluppo", "facile", tuple(Evidence(*e) for e in evidence))
+
+
+QUESTIONS = {
+    "versione": 1,
+    "domande": [
+        {
+            "id": "q01",
+            "domanda": "Quanto dura la garanzia?",
+            "split": "sviluppo",
+            "categoria": "facile",
+            "evidenze": [{"documento": "politica", "passaggio": "ventiquattro mesi"}],
+        },
+        {"id": "q19", "domanda": "Quanti clienti?", "split": "sviluppo", "categoria": "conta"},
+        {"id": "n01", "domanda": "Password?", "split": "verifica", "categoria": "fuori_portata"},
+    ],
+}
+
+
+def test_loads_course_questions_and_filters_split(tmp_path):
+    path = tmp_path / "domande.json"
+    path.write_text(json.dumps(QUESTIONS), encoding="utf-8")
+    questions = load_questions(path, "sviluppo")
+    assert [q.id for q in questions] == ["q01", "q19"]
+    assert questions[0].evidence == (Evidence("politica", "ventiquattro mesi"),)
+    assert not questions[1].is_retrieval_case
+    with pytest.raises(ValueError):
+        load_questions(path, "finale")
+
+
+def test_formatting_does_not_hide_evidence():
+    table_row = "| NH       | New Holland   |"
+    assert normalize("NH | New Holland") in normalize(table_row)
+    assert normalize("trasporto a **nostro** carico") == "trasporto a nostro carico"
+    assert normalize("L\u2019ordine") == normalize("L'ordine")
+
+
+def test_complete_only_when_every_evidence_is_found():
+    q = question(("politica", "12% del valore"), ("politica", "a carico del rivenditore"))
+    passages = [
+        passage("politica", "Si trattiene il 12% del valore.", 1),
+        *[passage("altro", f"riempitivo {i}", i + 10) for i in range(4)],
+        passage("politica", "Il trasporto è a carico del rivenditore.", 2),
+    ]
+    report = evaluate([q], lambda _: passages)
+    [result] = report.results
+    assert result.positions == (1, 6)
+    assert not result.complete_at(5)
+    assert result.complete_at(10)
+    assert result.recall_at(5) == 0.5
+    assert report.complete(5) == 0 and report.complete(10) == 1
+    assert report.mrr == 1.0
+
+
+def test_evidence_must_come_from_the_right_document():
+    q = question(("politica", "ventiquattro mesi"))
+    report = evaluate([q], lambda _: [passage("condizioni", "ventiquattro mesi")])
+    assert report.results[0].positions == (None,)
+    assert report.mrr == 0.0
+
+
+def test_questions_without_evidence_are_listed_apart():
+    count = Question("q19", "Quanti clienti?", "sviluppo", "conta", ())
+    report = evaluate([count, question(("politica", "x"))], lambda _: [])
+    assert [q.id for q in report.skipped] == ["q19"]
+    assert len(report.results) == 1
+    assert "q19 (conta)" in format_report({"hybrid": report})
+
+
+def test_missing_from_index_points_at_extraction():
+    questions = [question(("reclami", "2026/0067")), question(("reclami", "1042"), qid="q2")]
+    chunks = [("reclami", "fattura 2026/o067, cliente 1042")]
+    assert missing_from_index(questions, chunks) == ["q1: reclami / '2026/0067'"]
+
+
+def test_wilson_interval_matches_the_course_example():
+    low, high = wilson_interval(90, 100)
+    assert round(low, 3) == 0.826 and round(high, 3) == 0.945
+
+
+def test_json_report_keeps_configuration_and_texts():
+    q = question(("politica", "ventiquattro mesi"))
+    report = evaluate([q], lambda _: [passage("politica", "Garanzia: ventiquattro mesi.")])
+    data = report_json({"hybrid": report}, {"chunk_max_tokens": 512}, [], [])
+    assert data["configuration"] == {"chunk_max_tokens": 512}
+    summary = data["results"]["hybrid"]["summary"]
+    assert summary["complete_at_5"] == 1 and summary["questions"] == 1
+    retrieved = data["results"]["hybrid"]["questions"][0]["retrieved"]
+    assert retrieved[0]["content"] == "Garanzia: ventiquattro mesi."
+    assert retrieved[0]["document"] == "politica"

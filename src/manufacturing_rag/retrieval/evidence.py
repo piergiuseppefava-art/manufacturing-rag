@@ -1,0 +1,360 @@
+# Evidence Evaluation
+# Measures retrieval the way the course RAG Academy does (lessons 2.7, 3.1,
+# 8.1): a question is complete only when EVERY passage it needs is among the
+# first k results, not just one document. Each run writes a report with the
+# configuration, the corpus fingerprint and the full retrieved texts, so a
+# result can be traced and compared with a later change.
+#
+# Input: a JSON file like the course's domande-verifica.json:
+#   {"domande": [{"id": "q01", "domanda": "...", "split": "sviluppo",
+#                 "categoria": "facile", "risposta_attesa": "...",
+#                 "evidenze": [{"documento": "politica-resi-e-garanzie",
+#                               "passaggio": "ventiquattro mesi"}]}]}
+# "documento" is the file name without extension; "passaggio" is text that
+# the right chunk contains. Questions without evidence (counts, questions with
+# no answer in the documents) are not retrieval cases and are listed apart.
+
+import argparse
+import json
+import math
+import re
+import statistics
+import time
+import unicodedata
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+
+from manufacturing_rag.retrieval.search import Passage
+
+CUTOFFS = (5, 10)
+
+
+@dataclass(frozen=True)
+class Evidence:
+    document: str  # file name without extension
+    text: str  # text the right chunk contains
+
+
+@dataclass(frozen=True)
+class Question:
+    id: str
+    question: str
+    split: str
+    category: str
+    evidence: tuple[Evidence, ...]
+
+    @property
+    def is_retrieval_case(self) -> bool:
+        return bool(self.evidence)
+
+
+def load_questions(path: Path, split: str | None = None) -> list[Question]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    questions = []
+    for item in data["domande"]:
+        question = Question(
+            id=item["id"],
+            question=item["domanda"],
+            split=item.get("split", ""),
+            category=item.get("categoria", ""),
+            evidence=tuple(
+                Evidence(e["documento"], e["passaggio"]) for e in item.get("evidenze", [])
+            ),
+        )
+        if split is None or question.split == split:
+            questions.append(question)
+    if not questions:
+        raise ValueError(f"{path} has no questions" + (f" in split {split!r}" if split else ""))
+    return questions
+
+
+def normalize(text: str) -> str:
+    """Compare text, not formatting: case, accents written two ways, curly
+    quotes, Markdown emphasis and table padding do not matter."""
+    text = unicodedata.normalize("NFC", text).casefold()
+    text = text.replace("\u2019", "'").replace("\u2018", "'")
+    text = re.sub(r"[*`_]", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def document_name(passage: Passage) -> str:
+    return Path(passage.source_id).stem
+
+
+def contains(passage: Passage, evidence: Evidence) -> bool:
+    return document_name(passage) == evidence.document and normalize(evidence.text) in normalize(
+        passage.content
+    )
+
+
+@dataclass(frozen=True)
+class QuestionResult:
+    question: Question
+    retrieved: list[Passage]
+    # 1-based position of the first passage containing each evidence, or None.
+    positions: tuple[int | None, ...]
+    latency_ms: float
+
+    def complete_at(self, k: int) -> bool:
+        return all(p is not None and p <= k for p in self.positions)
+
+    def recall_at(self, k: int) -> float:
+        return sum(p is not None and p <= k for p in self.positions) / len(self.positions)
+
+    @property
+    def first_relevant(self) -> int | None:
+        found = [p for p in self.positions if p is not None]
+        return min(found) if found else None
+
+
+def wilson_interval(successes: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """95% interval for a proportion, as the course recommends (lesson 8.1)."""
+    if n == 0:
+        return (0.0, 1.0)
+    p = successes / n
+    denominator = 1 + z * z / n
+    centre = p + z * z / (2 * n)
+    margin = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return ((centre - margin) / denominator, (centre + margin) / denominator)
+
+
+@dataclass(frozen=True)
+class EvidenceReport:
+    results: list[QuestionResult]
+    skipped: list[Question]  # no evidence: counts, questions without an answer
+
+    def complete(self, k: int) -> int:
+        return sum(r.complete_at(k) for r in self.results)
+
+    def recall(self, k: int) -> float:
+        return statistics.fmean(r.recall_at(k) for r in self.results)
+
+    @property
+    def mrr(self) -> float:
+        return statistics.fmean(
+            1 / r.first_relevant if r.first_relevant else 0.0 for r in self.results
+        )
+
+    @property
+    def latencies_ms(self) -> list[float]:
+        return sorted(r.latency_ms for r in self.results)
+
+
+def evaluate(questions: list[Question], search: Callable[[str], list[Passage]]) -> EvidenceReport:
+    results, skipped = [], []
+    for question in questions:
+        if not question.is_retrieval_case:
+            skipped.append(question)
+            continue
+        start = time.perf_counter()
+        passages = search(question.question)
+        latency_ms = (time.perf_counter() - start) * 1000
+        positions = tuple(
+            next((i for i, p in enumerate(passages, start=1) if contains(p, e)), None)
+            for e in question.evidence
+        )
+        results.append(QuestionResult(question, passages, positions, latency_ms))
+    return EvidenceReport(results, skipped)
+
+
+def missing_from_index(questions: list[Question], chunks: list[tuple[str, str]]) -> list[str]:
+    """Evidence no indexed chunk contains: an extraction problem, not a search
+    one (lesson 3.1: "Estratta bene?"). `chunks` is (document name, content)."""
+    indexed = [(name, normalize(content)) for name, content in chunks]
+    missing = []
+    for question in questions:
+        for e in question.evidence:
+            target = normalize(e.text)
+            if not any(name == e.document and target in content for name, content in indexed):
+                missing.append(f"{question.id}: {e.document} / {e.text!r}")
+    return missing
+
+
+def _percentile(sorted_values: list[float], fraction: float) -> float:
+    index = max(0, math.ceil(fraction * len(sorted_values)) - 1)
+    return sorted_values[index]
+
+
+def format_report(reports: dict[str, EvidenceReport]) -> str:
+    any_report = next(iter(reports.values()))
+    n = len(any_report.results)
+    lines = [
+        f"{n} retrieval questions; complete = every required passage within the first k",
+        "",
+        f"{'':<14}"
+        + "".join(f"{f'complete@{k}':>13}" for k in CUTOFFS)
+        + f"{'95% CI @5':>13}{'recall@5':>10}{'MRR':>7}{'p50 ms':>9}{'p95 ms':>9}",
+    ]
+    for name, report in reports.items():
+        low, high = wilson_interval(report.complete(5), n)
+        latencies = report.latencies_ms
+        lines.append(
+            f"{name:<14}"
+            + "".join(f"{f'{report.complete(k)}/{n}':>13}" for k in CUTOFFS)
+            + f"{f'{low:.0%}-{high:.0%}':>13}{report.recall(5):>10.2f}{report.mrr:>7.2f}"
+            f"{_percentile(latencies, 0.5):>9.0f}{_percentile(latencies, 0.95):>9.0f}"
+        )
+
+    names = list(reports)
+    lines.append("\nBy question (position of each required passage; - = not in the first 10)")
+    lines.append(f"{'':<6}{'category':<13}" + "".join(f"{n:>16}" for n in names))
+    for i, result in enumerate(any_report.results):
+        row = f"{result.question.id:<6}{result.question.category:<13}"
+        for name in names:
+            positions = reports[name].results[i].positions
+            row += f"{' + '.join('-' if p is None else str(p) for p in positions):>16}"
+        lines.append(row)
+
+    if any_report.skipped:
+        skipped = ", ".join(f"{q.id} ({q.category})" for q in any_report.skipped)
+        lines.append(f"\nNot retrieval cases (no passage to find): {skipped}")
+    return "\n".join(lines)
+
+
+def report_json(
+    reports: dict[str, EvidenceReport],
+    configuration: dict,
+    corpus: list[dict],
+    missing: list[str],
+) -> dict:
+    """Everything needed to trace a result: settings, documents, full texts."""
+    n = len(next(iter(reports.values())).results)
+    return {
+        "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "configuration": configuration,
+        "corpus": corpus,
+        "evidence_missing_from_index": missing,
+        "results": {
+            name: {
+                "summary": {
+                    "questions": n,
+                    **{f"complete_at_{k}": report.complete(k) for k in CUTOFFS},
+                    "complete_at_5_ci95": wilson_interval(report.complete(5), n),
+                    "recall_at_5": report.recall(5),
+                    "mrr_at_10": report.mrr,
+                    "latency_ms_p50": _percentile(report.latencies_ms, 0.5),
+                    "latency_ms_p95": _percentile(report.latencies_ms, 0.95),
+                },
+                "questions": [
+                    {
+                        "id": r.question.id,
+                        "question": r.question.question,
+                        "category": r.question.category,
+                        "evidence": [
+                            {"document": e.document, "text": e.text, "position": p}
+                            for e, p in zip(r.question.evidence, r.positions, strict=True)
+                        ],
+                        "complete_at_5": r.complete_at(5),
+                        "complete_at_10": r.complete_at(10),
+                        "latency_ms": round(r.latency_ms, 1),
+                        "retrieved": [
+                            {
+                                "position": i,
+                                "document": document_name(p),
+                                "chunk_id": p.chunk_id,
+                                "section": p.section,
+                                "score": p.score,
+                                "content": p.content,
+                            }
+                            for i, p in enumerate(r.retrieved, start=1)
+                        ],
+                    }
+                    for r in report.results
+                ],
+            }
+            for name, report in reports.items()
+        },
+    }
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Entry point for the `manufacturing-rag-eval-evidence` script."""
+    from manufacturing_rag.config import get_settings
+    from manufacturing_rag.db.connection import connect
+    from manufacturing_rag.ingestion.embeddings import build_embedder
+    from manufacturing_rag.retrieval.reranker import CrossEncoderReranker
+    from manufacturing_rag.retrieval.search import Retriever
+
+    settings = get_settings()
+    parser = argparse.ArgumentParser(
+        prog="manufacturing-rag-eval-evidence",
+        description="Measure whether every required passage is retrieved (course method).",
+    )
+    parser.add_argument("questions", type=Path, help="JSON file like domande-verifica.json")
+    parser.add_argument("--split", help="only questions of this split, e.g. sviluppo")
+    parser.add_argument("--output", type=Path, required=True, help="JSON report to write")
+    parser.add_argument(
+        "--reranker",
+        default=settings.reranker_model,
+        help="cross-encoder to compare against no reranking (default: RERANKER_MODEL)",
+    )
+    parser.add_argument("--level", type=int, default=3, help="access level of the asking user")
+    args = parser.parse_args(argv)
+
+    questions = load_questions(args.questions, args.split)
+    if settings.supabase_db_url is None:
+        raise SystemExit("SUPABASE_DB_URL is not set")
+    if args.output.exists():
+        raise SystemExit(f"{args.output} exists: reports are never overwritten")
+
+    embedder = build_embedder(settings)
+    top = max(CUTOFFS)
+    with connect(settings.supabase_db_url.get_secret_value(), settings.db_schema) as conn:
+        corpus = [
+            {"document": Path(source_id).stem, "content_hash": content_hash, "chunks": chunks}
+            for source_id, content_hash, chunks in conn.execute(
+                "select d.source_id, d.content_hash, count(c.id) from documents d"
+                " left join chunks c on c.document_id = d.id"
+                " where d.status = 'active' group by 1, 2 order by 1"
+            )
+        ]
+        chunks = [
+            (Path(source_id).stem, content)
+            for source_id, content in conn.execute(
+                "select d.source_id, c.content from chunks c"
+                " join documents d on d.id = c.document_id where d.status = 'active'"
+            )
+        ]
+        missing = missing_from_index(questions, chunks)
+
+        configurations = {
+            "hybrid": Retriever(conn, embedder, None, settings.retrieval_candidates, top)
+        }
+        if args.reranker:
+            reranker = CrossEncoderReranker(args.reranker, settings.embedding_device)
+            configurations["hybrid+rerank"] = Retriever(
+                conn, embedder, reranker, settings.retrieval_candidates, top
+            )
+        reports = {}
+        for name, retriever in configurations.items():
+            retriever.search(questions[0].question, args.level)  # warm-up, not timed
+            reports[name] = evaluate(questions, lambda q, r=retriever: r.search(q, args.level))
+
+    configuration = {
+        "questions_file": str(args.questions),
+        "split": args.split,
+        "db_schema": settings.db_schema,
+        "embedding_model": settings.embedding_model,
+        "chunk_tokenizer": settings.chunk_tokenizer,
+        "chunk_max_tokens": settings.chunk_max_tokens,
+        "candidates_per_method": settings.retrieval_candidates,
+        "reranker_model": args.reranker or None,
+        "user_level": args.level,
+        "retrieved_per_question": top,
+    }
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(
+        json.dumps(
+            report_json(reports, configuration, corpus, missing), ensure_ascii=False, indent=1
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    print(format_report(reports))
+    if missing:
+        print("\nEvidence that no indexed chunk contains (extraction, not search):")
+        print("\n".join(f"- {m}" for m in missing))
+    print(f"\nReport: {args.output}")
