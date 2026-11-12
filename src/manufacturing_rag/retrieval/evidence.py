@@ -434,6 +434,31 @@ def report_json(
     }
 
 
+class ReconnectingSearch:
+    """A retriever whose connection is opened again once if the server closed
+    it: a dropped connection must not throw away an hour of measurements."""
+
+    def __init__(self, make_retriever, open_connection):
+        self._make = make_retriever
+        self._open = open_connection
+        self._conn = open_connection()
+        self._retriever = make_retriever(self._conn)
+
+    def __call__(self, question: str, user_level: int) -> list[Passage]:
+        import psycopg
+
+        try:
+            return self._retriever.search(question, user_level)
+        except psycopg.OperationalError:
+            self._conn.close()
+            self._conn = self._open()
+            self._retriever = self._make(self._conn)
+            return self._retriever.search(question, user_level)
+
+    def close(self) -> None:
+        self._conn.close()
+
+
 def _methods(value: str) -> list[str]:
     from manufacturing_rag.retrieval.search import METHODS
 
@@ -511,22 +536,26 @@ def main(argv: list[str] | None = None) -> None:
         missing = missing_from_index(questions, chunks)
         calculations = check_calculations(questions, lambda c: calculate(conn, c, args.level))
 
-        configurations = {
-            method: Retriever(
-                conn, embedder, None, settings.retrieval_candidates, top, method=method
-            )
-            for method in args.methods
-        }
-        if args.reranker:
-            reranker = CrossEncoderReranker(args.reranker, settings.embedding_device)
-            for method in args.rerank_methods:
-                configurations[f"{method}+rerank"] = Retriever(
-                    conn, embedder, reranker, settings.retrieval_candidates, top, method=method
-                )
-        reports = {}
-        for name, retriever in configurations.items():
-            retriever.search(questions[0].question, args.level)  # warm-up, not timed
-            reports[name] = evaluate(questions, retriever.search)
+    # (reranker, method) per configuration; each search opens its connection
+    # again if the server dropped it (runs with the reranker last over an hour).
+    configurations = {method: (None, method) for method in args.methods}
+    if args.reranker:
+        reranker = CrossEncoderReranker(args.reranker, settings.embedding_device)
+        for method in args.rerank_methods:
+            configurations[f"{method}+rerank"] = (reranker, method)
+    reports = {}
+    for name, (reranker_, method) in configurations.items():
+        search = ReconnectingSearch(
+            lambda c, r=reranker_, m=method: Retriever(
+                c, embedder, r, settings.retrieval_candidates, top, method=m
+            ),
+            lambda: connect(settings.supabase_db_url.get_secret_value(), settings.db_schema),
+        )
+        try:
+            search(questions[0].question, args.level)  # warm-up, not timed
+            reports[name] = evaluate(questions, search)
+        finally:
+            search.close()
 
     configuration = {
         "questions_file": str(args.questions),

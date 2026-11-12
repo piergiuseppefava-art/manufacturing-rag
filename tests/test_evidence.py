@@ -246,3 +246,32 @@ def test_denied_questions_report_leaks_and_use_the_asking_level():
     assert report.results == [] and len(report.access) == 1
     assert [p.content for p in report.leaks[0].leaked] == ["lead time 30"]
     assert "- LEAK level 1: Lead time PD-12030? -> ['ERP-001']" in format_report({"hybrid": report})
+
+
+def test_search_reconnects_once_when_the_server_drops_the_connection():
+    import psycopg
+
+    from manufacturing_rag.retrieval.evidence import ReconnectingSearch
+
+    opened = []
+
+    class Conn:
+        def __init__(self):
+            opened.append(self)
+            self.closed = False
+
+        def close(self):
+            self.closed = True
+
+    class Retriever:
+        def __init__(self, conn):
+            self.conn = conn
+
+        def search(self, question, level):
+            if len(opened) == 1:
+                raise psycopg.OperationalError("server closed the connection unexpectedly")
+            return [passage("doc", question)]
+
+    search = ReconnectingSearch(Retriever, Conn)
+    assert [p.content for p in search("q", 1)] == ["q"]
+    assert len(opened) == 2 and opened[0].closed
