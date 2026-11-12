@@ -61,7 +61,7 @@ class RagService:
         """Loads the embedding (and reranker) model: takes seconds, run once."""
         return cls(
             SecurePipeline.from_settings(settings),
-            create_pool(settings.supabase_db_url.get_secret_value()),
+            create_pool(settings.supabase_db_url.get_secret_value(), schema=settings.db_schema),
             build_embedder(settings),
             AnswerGenerator.from_settings(settings),
             build_reranker(settings),

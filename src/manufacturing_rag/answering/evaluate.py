@@ -282,7 +282,7 @@ def main(argv: list[str] | None = None) -> None:
         checks = asyncio.run(checked_inputs())
 
     embedder = build_embedder(settings)
-    with connect(settings.supabase_db_url.get_secret_value()) as conn:
+    with connect(settings.supabase_db_url.get_secret_value(), settings.db_schema) as conn:
         retriever = Retriever(
             conn,
             embedder,

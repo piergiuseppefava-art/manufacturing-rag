@@ -256,7 +256,7 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit("SUPABASE_DB_URL is not set")
 
     embedder = build_embedder(settings)
-    with connect(settings.supabase_db_url.get_secret_value()) as conn:
+    with connect(settings.supabase_db_url.get_secret_value(), settings.db_schema) as conn:
         configurations = {
             "no reranker": Retriever(
                 conn, embedder, None, settings.retrieval_candidates, args.top_k

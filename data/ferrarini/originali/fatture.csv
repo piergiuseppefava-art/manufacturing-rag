@@ -1,0 +1,551 @@
+numero_fattura,data,codice_cliente,cliente,codice_articolo,descrizione,quantita,prezzo_unitario,imponibile
+2025/0001,2025-12-01,1002,Trattori Lanzarin,FR-118941-NH,Filtro aria motore New Holland,3,44,132
+2025/0002,2025-12-01,1006,Officina Sartori,FR-233105-CS,Sensore posizione sollevatore Case IH,2,187,374
+2025/0003,2025-12-01,1009,Officina Rigoni,FR-233105-CS,Sensore posizione sollevatore Case IH,1,187,187
+2025/0004,2025-12-01,1018,Trattoristica Lonigo,FR-233105-CS,Sensore posizione sollevatore Case IH,3,187,561
+2025/0005,2025-12-01,1020,Agrimeccanica Sossano,FR-340012-SM,Kit guarnizioni distributore Same,4,74,296
+2025/0006,2025-12-02,1001,Meccanica Dal Ben,FR-104822-KB,Pompa idraulica Kubota,4,412,1648
+2025/0007,2025-12-02,1023,Meccanica Carollo,FR-233105-CS,Sensore posizione sollevatore Case IH,3,187,561
+2025/0008,2025-12-02,1031,Agri Ricambi Arzignano,FR-104822-JD,Pompa idraulica John Deere,4,428,1712
+2025/0009,2025-12-02,1047,Agri Point Cittadella,FR-118941-NH,Filtro aria motore New Holland,3,44,132
+2025/0010,2025-12-02,1053,Ricambi Asolo,FR-340012-SM,Kit guarnizioni distributore Same,3,74,222
+2025/0011,2025-12-03,1016,Agri Point Montecchio,FR-478223-GF,Giunto cardanico Goldoni,1,156,156
+2025/0012,2025-12-03,1021,Ricambi Berica,FR-478223-GF,Giunto cardanico Goldoni,1,156,156
+2025/0013,2025-12-04,1003,Officina Cusinato,FR-455610-LB,Pastiglie freno Landini,5,61.5,307.5
+2025/0014,2025-12-04,1014,Officina Panozzo,FR-340012-SM,Kit guarnizioni distributore Same,3,74,222
+2025/0015,2025-12-04,1019,Officina Zordan,FR-118941-NH,Filtro aria motore New Holland,4,44,176
+2025/0016,2025-12-04,1019,Officina Zordan,FR-201755-MF,Cinghia trasmissione Massey Ferguson,4,96,384
+2025/0017,2025-12-04,1020,Agrimeccanica Sossano,FR-233105-CS,Sensore posizione sollevatore Case IH,6,187,1122
+2025/0018,2025-12-04,1041,Ricambi Monselice,FR-104822-JD,Pompa idraulica John Deere,2,428,856
+2025/0019,2025-12-04,1049,Officina Gasparini,FR-201755-MF,Cinghia trasmissione Massey Ferguson,1,96,96
+2025/0020,2025-12-05,1010,Tecnica Agricola Noventa,FR-340012-SM,Kit guarnizioni distributore Same,2,74,148
+2025/0021,2025-12-05,1040,Officina Bortolaso,FR-455610-LB,Pastiglie freno Landini,3,61.5,184.5
+2025/0022,2025-12-05,1051,Agrimeccanica Rosa,FR-104822-KB,Pompa idraulica Kubota,6,412,2472
+2025/0023,2025-12-08,1077,F.lli Todesco Macchine,FR-455610-LB,Pastiglie freno Landini,2,61.5,123
+2025/0024,2025-12-08,1008,Agri Center Camisano,FR-104822-KB,Pompa idraulica Kubota,4,412,1648
+2025/0025,2025-12-08,1029,Meccanica Zanettin,FR-104822-JD,Pompa idraulica John Deere,5,428,2140
+2025/0026,2025-12-08,1046,Officina Zilio,FR-104822-JD,Pompa idraulica John Deere,2,428,856
+2025/0027,2025-12-09,1005,Ricambi Valbrenta,FR-340012-SM,Kit guarnizioni distributore Same,1,74,74
+2025/0028,2025-12-09,1011,Officina Marchioro,FR-340012-SM,Kit guarnizioni distributore Same,1,74,74
+2025/0029,2025-12-09,1016,Agri Point Montecchio,FR-478223-GF,Giunto cardanico Goldoni,6,156,936
+2025/0030,2025-12-09,1028,Agrimeccanica Orgiano,FR-118941-NH,Filtro aria motore New Holland,5,44,220
+2025/0031,2025-12-09,1037,Officina Munari,FR-340012-SM,Kit guarnizioni distributore Same,3,74,222
+2025/0032,2025-12-09,1041,Ricambi Monselice,FR-233105-CS,Sensore posizione sollevatore Case IH,5,187,935
+2025/0033,2025-12-10,1000,Agri Service Schio,FR-340012-SM,Kit guarnizioni distributore Same,5,74,370
+2025/0034,2025-12-10,1007,Meccanizzazione Piovene,FR-104822-JD,Pompa idraulica John Deere,6,428,2568
+2025/0035,2025-12-10,1047,Agri Point Cittadella,FR-455610-LB,Pastiglie freno Landini,1,61.5,61.5
+2025/0036,2025-12-10,1048,Ricambi Brenta,FR-118940-NH,Filtro aria cabina New Holland,4,38.5,154
+2025/0037,2025-12-10,1052,Officina Ferraro,FR-201755-MF,Cinghia trasmissione Massey Ferguson,6,96,576
+2025/0038,2025-12-11,1265,Officina Zanon,FR-118940-NH,Filtro aria cabina New Holland,3,38.5,115.5
+2025/0039,2025-12-11,1020,Agrimeccanica Sossano,FR-118940-NH,Filtro aria cabina New Holland,3,38.5,115.5
+2025/0040,2025-12-11,1045,Meccanica Baldan,FR-340012-SM,Kit guarnizioni distributore Same,1,74,74
+2025/0041,2025-12-11,1054,Officina Guidolin,FR-233105-CS,Sensore posizione sollevatore Case IH,6,187,1122
+2025/0042,2025-12-12,1012,Agrimeccanica Grisignano,FR-104822-JD,Pompa idraulica John Deere,5,428,2140
+2025/0043,2025-12-12,1031,Agri Ricambi Arzignano,FR-233104-CS,Centralina sollevatore Case IH,1,1240,1240
+2025/0044,2025-12-12,1038,Meccanica Trevisan,FR-104822-JD,Pompa idraulica John Deere,6,428,2568
+2025/0045,2025-12-15,1001,Meccanica Dal Ben,FR-478223-GF,Giunto cardanico Goldoni,1,156,156
+2025/0046,2025-12-15,1012,Agrimeccanica Grisignano,FR-478223-GF,Giunto cardanico Goldoni,6,156,936
+2025/0047,2025-12-15,1046,Officina Zilio,FR-104822-JD,Pompa idraulica John Deere,1,428,428
+2025/0048,2025-12-16,1011,Officina Marchioro,FR-118940-NH,Filtro aria cabina New Holland,5,38.5,192.5
+2025/0049,2025-12-16,1032,Officina Maule,FR-233104-CS,Centralina sollevatore Case IH,6,1240,7440
+2025/0050,2025-12-16,1046,Officina Zilio,FR-455610-LB,Pastiglie freno Landini,6,61.5,369
+2025/0051,2025-12-17,1011,Officina Marchioro,FR-118940-NH,Filtro aria cabina New Holland,3,38.5,115.5
+2025/0052,2025-12-17,1013,Ricambi Costa,FR-233105-CS,Sensore posizione sollevatore Case IH,3,187,561
+2025/0053,2025-12-17,1028,Agrimeccanica Orgiano,FR-104822-JD,Pompa idraulica John Deere,2,428,856
+2025/0054,2025-12-17,1033,Trattori Chiampo,FR-233104-CS,Centralina sollevatore Case IH,2,1240,2480
+2025/0055,2025-12-17,1045,Meccanica Baldan,FR-455610-LB,Pastiglie freno Landini,1,61.5,61.5
+2025/0056,2025-12-17,1048,Ricambi Brenta,FR-340012-SM,Kit guarnizioni distributore Same,5,74,370
+2025/0057,2025-12-18,1301,Ricambi Agricoli Marostica,FR-340012-SM,Kit guarnizioni distributore Same,1,74,74
+2025/0058,2025-12-18,1026,Ricambi Astico,FR-118940-NH,Filtro aria cabina New Holland,6,38.5,231
+2025/0059,2025-12-18,1036,Ricambi Adige,FR-104822-KB,Pompa idraulica Kubota,5,412,2060
+2025/0060,2025-12-18,1040,Officina Bortolaso,FR-233104-CS,Centralina sollevatore Case IH,2,1240,2480
+2025/0061,2025-12-18,1048,Ricambi Brenta,FR-104822-JD,Pompa idraulica John Deere,4,428,1712
+2025/0062,2025-12-19,1044,Agrimeccanica Conselve,FR-340012-SM,Kit guarnizioni distributore Same,3,74,222
+2025/0063,2025-12-22,1005,Ricambi Valbrenta,FR-455610-LB,Pastiglie freno Landini,1,61.5,61.5
+2025/0064,2025-12-22,1013,Ricambi Costa,FR-340012-SM,Kit guarnizioni distributore Same,1,74,74
+2025/0065,2025-12-22,1030,Officina Frigo,FR-104822-KB,Pompa idraulica Kubota,2,412,824
+2025/0066,2025-12-22,1041,Ricambi Monselice,FR-233105-CS,Sensore posizione sollevatore Case IH,1,187,187
+2025/0067,2025-12-22,1050,Meccanica Bassano,FR-478223-GF,Giunto cardanico Goldoni,3,156,468
+2025/0068,2025-12-23,1301,Ricambi Agricoli Marostica,FR-118940-NH,Filtro aria cabina New Holland,4,38.5,154
+2025/0069,2025-12-23,1018,Trattoristica Lonigo,FR-104822-KB,Pompa idraulica Kubota,2,412,824
+2025/0070,2025-12-23,1044,Agrimeccanica Conselve,FR-104822-JD,Pompa idraulica John Deere,6,428,2568
+2025/0071,2025-12-24,1027,Officina Ceccato,FR-478223-GF,Giunto cardanico Goldoni,5,156,780
+2025/0072,2025-12-24,1040,Officina Bortolaso,FR-201755-MF,Cinghia trasmissione Massey Ferguson,6,96,576
+2025/0073,2025-12-24,1044,Agrimeccanica Conselve,FR-340012-SM,Kit guarnizioni distributore Same,1,74,74
+2025/0074,2025-12-25,1020,Agrimeccanica Sossano,FR-118941-NH,Filtro aria motore New Holland,1,44,44
+2025/0075,2025-12-26,1034,Officina Peruzzo,FR-340012-SM,Kit guarnizioni distributore Same,2,74,148
+2025/0076,2025-12-26,1035,Agrimeccanica Cologna,FR-104822-JD,Pompa idraulica John Deere,2,428,856
+2025/0077,2025-12-26,1048,Ricambi Brenta,FR-104822-JD,Pompa idraulica John Deere,1,428,428
+2025/0078,2025-12-26,1055,Meccanica Castelfranco,FR-104822-JD,Pompa idraulica John Deere,3,428,1284
+2025/0079,2025-12-29,1015,Meccanica Fabris,FR-455610-LB,Pastiglie freno Landini,4,61.5,246
+2025/0080,2025-12-29,1017,Officina Bonato,FR-455610-LB,Pastiglie freno Landini,1,61.5,61.5
+2025/0081,2025-12-29,1022,Officina Pellizzari,FR-104822-KB,Pompa idraulica Kubota,3,412,1236
+2025/0082,2025-12-29,1022,Officina Pellizzari,FR-201755-MF,Cinghia trasmissione Massey Ferguson,4,96,384
+2025/0083,2025-12-29,1023,Meccanica Carollo,FR-340012-SM,Kit guarnizioni distributore Same,2,74,148
+2025/0084,2025-12-29,1036,Ricambi Adige,FR-118940-NH,Filtro aria cabina New Holland,1,38.5,38.5
+2025/0085,2025-12-29,1052,Officina Ferraro,FR-104822-KB,Pompa idraulica Kubota,1,412,412
+2025/0086,2025-12-30,1188,Agrimeccanica Pozzato,FR-201755-MF,Cinghia trasmissione Massey Ferguson,4,96,384
+2025/0087,2025-12-30,1007,Meccanizzazione Piovene,FR-201755-MF,Cinghia trasmissione Massey Ferguson,6,96,576
+2025/0088,2025-12-30,1009,Officina Rigoni,FR-118940-NH,Filtro aria cabina New Holland,3,38.5,115.5
+2025/0089,2025-12-30,1021,Ricambi Berica,FR-478223-GF,Giunto cardanico Goldoni,1,156,156
+2025/0090,2025-12-30,1050,Meccanica Bassano,FR-118940-NH,Filtro aria cabina New Holland,1,38.5,38.5
+2025/0091,2025-12-31,1051,Agrimeccanica Rosa,FR-233105-CS,Sensore posizione sollevatore Case IH,6,187,1122
+2026/0001,2026-01-01,1301,Ricambi Agricoli Marostica,FR-478223-GF,Giunto cardanico Goldoni,6,156,936
+2026/0002,2026-01-01,1020,Agrimeccanica Sossano,FR-340012-SM,Kit guarnizioni distributore Same,3,74,222
+2026/0003,2026-01-01,1038,Meccanica Trevisan,FR-118941-NH,Filtro aria motore New Holland,5,44,220
+2026/0004,2026-01-02,1265,Officina Zanon,FR-118941-NH,Filtro aria motore New Holland,3,44,132
+2026/0005,2026-01-02,1041,Ricambi Monselice,FR-340012-SM,Kit guarnizioni distributore Same,4,74,296
+2026/0006,2026-01-02,1045,Meccanica Baldan,FR-233105-CS,Sensore posizione sollevatore Case IH,1,187,187
+2026/0007,2026-01-05,1000,Agri Service Schio,FR-118941-NH,Filtro aria motore New Holland,6,44,264
+2026/0008,2026-01-05,1018,Trattoristica Lonigo,FR-104822-KB,Pompa idraulica Kubota,1,412,412
+2026/0009,2026-01-05,1019,Officina Zordan,FR-104822-KB,Pompa idraulica Kubota,4,412,1648
+2026/0010,2026-01-05,1022,Officina Pellizzari,FR-455610-LB,Pastiglie freno Landini,2,61.5,123
+2026/0011,2026-01-05,1041,Ricambi Monselice,FR-478223-GF,Giunto cardanico Goldoni,5,156,780
+2026/0012,2026-01-05,1050,Meccanica Bassano,FR-233105-CS,Sensore posizione sollevatore Case IH,3,187,561
+2026/0013,2026-01-05,1053,Ricambi Asolo,FR-118940-NH,Filtro aria cabina New Holland,3,38.5,115.5
+2026/0014,2026-01-06,1033,Trattori Chiampo,FR-340012-SM,Kit guarnizioni distributore Same,5,74,370
+2026/0015,2026-01-06,1041,Ricambi Monselice,FR-104822-JD,Pompa idraulica John Deere,1,428,428
+2026/0016,2026-01-07,1015,Meccanica Fabris,FR-118940-NH,Filtro aria cabina New Holland,6,38.5,231
+2026/0017,2026-01-07,1016,Agri Point Montecchio,FR-455610-LB,Pastiglie freno Landini,2,61.5,123
+2026/0018,2026-01-07,1021,Ricambi Berica,FR-478223-GF,Giunto cardanico Goldoni,1,156,156
+2026/0019,2026-01-07,1035,Agrimeccanica Cologna,FR-104822-KB,Pompa idraulica Kubota,3,412,1236
+2026/0020,2026-01-07,1039,Agri Service Este,FR-104822-JD,Pompa idraulica John Deere,4,428,1712
+2026/0021,2026-01-07,1039,Agri Service Este,FR-478223-GF,Giunto cardanico Goldoni,3,156,468
+2026/0022,2026-01-07,1043,Officina Girardi,FR-233105-CS,Sensore posizione sollevatore Case IH,6,187,1122
+2026/0023,2026-01-07,1049,Officina Gasparini,FR-233105-CS,Sensore posizione sollevatore Case IH,5,187,935
+2026/0024,2026-01-07,1049,Officina Gasparini,FR-340012-SM,Kit guarnizioni distributore Same,3,74,222
+2026/0025,2026-01-08,1000,Agri Service Schio,FR-118941-NH,Filtro aria motore New Holland,3,44,132
+2026/0026,2026-01-08,1000,Agri Service Schio,FR-455610-LB,Pastiglie freno Landini,6,61.5,369
+2026/0027,2026-01-08,1003,Officina Cusinato,FR-340012-SM,Kit guarnizioni distributore Same,5,74,370
+2026/0028,2026-01-08,1020,Agrimeccanica Sossano,FR-233104-CS,Centralina sollevatore Case IH,5,1240,6200
+2026/0029,2026-01-08,1033,Trattori Chiampo,FR-118940-NH,Filtro aria cabina New Holland,5,38.5,192.5
+2026/0030,2026-01-08,1034,Officina Peruzzo,FR-201755-MF,Cinghia trasmissione Massey Ferguson,5,96,480
+2026/0031,2026-01-08,1040,Officina Bortolaso,FR-478223-GF,Giunto cardanico Goldoni,2,156,312
+2026/0032,2026-01-09,1005,Ricambi Valbrenta,FR-478223-GF,Giunto cardanico Goldoni,6,156,936
+2026/0033,2026-01-09,1036,Ricambi Adige,FR-201755-MF,Cinghia trasmissione Massey Ferguson,4,96,384
+2026/0034,2026-01-09,1049,Officina Gasparini,FR-118941-NH,Filtro aria motore New Holland,4,44,176
+2026/0035,2026-01-09,1054,Officina Guidolin,FR-104822-KB,Pompa idraulica Kubota,5,412,2060
+2026/0036,2026-01-12,1011,Officina Marchioro,FR-340012-SM,Kit guarnizioni distributore Same,6,74,444
+2026/0037,2026-01-12,1031,Agri Ricambi Arzignano,FR-233105-CS,Sensore posizione sollevatore Case IH,5,187,935
+2026/0038,2026-01-12,1043,Officina Girardi,FR-118940-NH,Filtro aria cabina New Holland,6,38.5,231
+2026/0039,2026-01-12,1049,Officina Gasparini,FR-455610-LB,Pastiglie freno Landini,4,61.5,246
+2026/0040,2026-01-13,1009,Officina Rigoni,FR-104822-JD,Pompa idraulica John Deere,4,428,1712
+2026/0041,2026-01-13,1019,Officina Zordan,FR-118941-NH,Filtro aria motore New Holland,5,44,220
+2026/0042,2026-01-13,1023,Meccanica Carollo,FR-201755-MF,Cinghia trasmissione Massey Ferguson,1,96,96
+2026/0043,2026-01-13,1023,Meccanica Carollo,FR-201755-MF,Cinghia trasmissione Massey Ferguson,3,96,288
+2026/0044,2026-01-13,1029,Meccanica Zanettin,FR-478223-GF,Giunto cardanico Goldoni,5,156,780
+2026/0045,2026-01-14,1016,Agri Point Montecchio,FR-104822-KB,Pompa idraulica Kubota,2,412,824
+2026/0046,2026-01-14,1024,Agri Tecnica Malo,FR-104822-JD,Pompa idraulica John Deere,5,428,2140
+2026/0047,2026-01-14,1032,Officina Maule,FR-233104-CS,Centralina sollevatore Case IH,1,1240,1240
+2026/0048,2026-01-14,1050,Meccanica Bassano,FR-455610-LB,Pastiglie freno Landini,6,61.5,369
+2026/0049,2026-01-15,1021,Ricambi Berica,FR-104822-KB,Pompa idraulica Kubota,6,412,2472
+2026/0050,2026-01-15,1029,Meccanica Zanettin,FR-233104-CS,Centralina sollevatore Case IH,6,1240,7440
+2026/0051,2026-01-15,1030,Officina Frigo,FR-104822-JD,Pompa idraulica John Deere,2,428,856
+2026/0052,2026-01-15,1033,Trattori Chiampo,FR-455610-LB,Pastiglie freno Landini,2,61.5,123
+2026/0053,2026-01-15,1044,Agrimeccanica Conselve,FR-104822-JD,Pompa idraulica John Deere,3,428,1284
+2026/0054,2026-01-15,1044,Agrimeccanica Conselve,FR-104822-KB,Pompa idraulica Kubota,4,412,1648
+2026/0055,2026-01-15,1048,Ricambi Brenta,FR-104822-KB,Pompa idraulica Kubota,4,412,1648
+2026/0056,2026-01-15,1052,Officina Ferraro,FR-201755-MF,Cinghia trasmissione Massey Ferguson,1,96,96
+2026/0057,2026-01-16,1000,Agri Service Schio,FR-201755-MF,Cinghia trasmissione Massey Ferguson,3,96,288
+2026/0058,2026-01-16,1004,Agrimec Thiene,FR-104822-KB,Pompa idraulica Kubota,5,412,2060
+2026/0059,2026-01-16,1022,Officina Pellizzari,FR-118941-NH,Filtro aria motore New Holland,4,44,176
+2026/0060,2026-01-19,1010,Tecnica Agricola Noventa,FR-104822-JD,Pompa idraulica John Deere,3,428,1284
+2026/0061,2026-01-19,1015,Meccanica Fabris,FR-201755-MF,Cinghia trasmissione Massey Ferguson,1,96,96
+2026/0062,2026-01-19,1032,Officina Maule,FR-233105-CS,Sensore posizione sollevatore Case IH,2,187,374
+2026/0063,2026-01-19,1036,Ricambi Adige,FR-118941-NH,Filtro aria motore New Holland,3,44,132
+2026/0064,2026-01-19,1038,Meccanica Trevisan,FR-104822-JD,Pompa idraulica John Deere,3,428,1284
+2026/0065,2026-01-20,1006,Officina Sartori,FR-478223-GF,Giunto cardanico Goldoni,6,156,936
+2026/0066,2026-01-20,1055,Meccanica Castelfranco,FR-233105-CS,Sensore posizione sollevatore Case IH,1,187,187
+2026/0067,2026-01-21,1042,Officina Meccanica Bassan,FR-118940-NH,Filtro aria cabina New Holland,2,38.5,77
+2026/0068,2026-01-21,1188,Agrimeccanica Pozzato,FR-233104-CS,Centralina sollevatore Case IH,4,1240,4960
+2026/0069,2026-01-21,1301,Ricambi Agricoli Marostica,FR-104822-JD,Pompa idraulica John Deere,2,428,856
+2026/0070,2026-01-21,1016,Agri Point Montecchio,FR-233104-CS,Centralina sollevatore Case IH,4,1240,4960
+2026/0071,2026-01-21,1017,Officina Bonato,FR-118940-NH,Filtro aria cabina New Holland,6,38.5,231
+2026/0072,2026-01-21,1026,Ricambi Astico,FR-340012-SM,Kit guarnizioni distributore Same,5,74,370
+2026/0073,2026-01-21,1032,Officina Maule,FR-233104-CS,Centralina sollevatore Case IH,6,1240,7440
+2026/0074,2026-01-22,1001,Meccanica Dal Ben,FR-104822-KB,Pompa idraulica Kubota,4,412,1648
+2026/0075,2026-01-22,1002,Trattori Lanzarin,FR-104822-KB,Pompa idraulica Kubota,5,412,2060
+2026/0076,2026-01-22,1015,Meccanica Fabris,FR-233105-CS,Sensore posizione sollevatore Case IH,3,187,561
+2026/0077,2026-01-22,1016,Agri Point Montecchio,FR-104822-JD,Pompa idraulica John Deere,6,428,2568
+2026/0078,2026-01-22,1027,Officina Ceccato,FR-118941-NH,Filtro aria motore New Holland,3,44,132
+2026/0079,2026-01-23,1265,Officina Zanon,FR-233104-CS,Centralina sollevatore Case IH,1,1240,1240
+2026/0080,2026-01-23,1006,Officina Sartori,FR-104822-KB,Pompa idraulica Kubota,4,412,1648
+2026/0081,2026-01-23,1007,Meccanizzazione Piovene,FR-455610-LB,Pastiglie freno Landini,6,61.5,369
+2026/0082,2026-01-23,1052,Officina Ferraro,FR-340012-SM,Kit guarnizioni distributore Same,1,74,74
+2026/0083,2026-01-23,1055,Meccanica Castelfranco,FR-104822-JD,Pompa idraulica John Deere,5,428,2140
+2026/0084,2026-01-26,1035,Agrimeccanica Cologna,FR-201755-MF,Cinghia trasmissione Massey Ferguson,3,96,288
+2026/0085,2026-01-27,1007,Meccanizzazione Piovene,FR-104822-KB,Pompa idraulica Kubota,2,412,824
+2026/0086,2026-01-27,1031,Agri Ricambi Arzignano,FR-233105-CS,Sensore posizione sollevatore Case IH,4,187,748
+2026/0087,2026-01-27,1037,Officina Munari,FR-478223-GF,Giunto cardanico Goldoni,2,156,312
+2026/0088,2026-01-27,1047,Agri Point Cittadella,FR-233104-CS,Centralina sollevatore Case IH,6,1240,7440
+2026/0089,2026-01-28,1013,Ricambi Costa,FR-118940-NH,Filtro aria cabina New Holland,6,38.5,231
+2026/0090,2026-01-28,1028,Agrimeccanica Orgiano,FR-455610-LB,Pastiglie freno Landini,3,61.5,184.5
+2026/0091,2026-01-28,1030,Officina Frigo,FR-478223-GF,Giunto cardanico Goldoni,6,156,936
+2026/0092,2026-01-28,1032,Officina Maule,FR-233105-CS,Sensore posizione sollevatore Case IH,5,187,935
+2026/0093,2026-01-29,1077,F.lli Todesco Macchine,FR-104822-JD,Pompa idraulica John Deere,3,428,1284
+2026/0094,2026-01-29,1015,Meccanica Fabris,FR-455610-LB,Pastiglie freno Landini,6,61.5,369
+2026/0095,2026-01-29,1033,Trattori Chiampo,FR-118940-NH,Filtro aria cabina New Holland,4,38.5,154
+2026/0096,2026-01-29,1034,Officina Peruzzo,FR-455610-LB,Pastiglie freno Landini,1,61.5,61.5
+2026/0097,2026-01-29,1034,Officina Peruzzo,FR-118941-NH,Filtro aria motore New Holland,4,44,176
+2026/0098,2026-01-29,1046,Officina Zilio,FR-104822-JD,Pompa idraulica John Deere,2,428,856
+2026/0099,2026-01-30,1029,Meccanica Zanettin,FR-201755-MF,Cinghia trasmissione Massey Ferguson,4,96,384
+2026/0100,2026-01-30,1045,Meccanica Baldan,FR-104822-JD,Pompa idraulica John Deere,1,428,428
+2026/0101,2026-01-30,1046,Officina Zilio,FR-118941-NH,Filtro aria motore New Holland,6,44,264
+2026/0102,2026-02-02,1000,Agri Service Schio,FR-455610-LB,Pastiglie freno Landini,5,61.5,307.5
+2026/0103,2026-02-02,1003,Officina Cusinato,FR-118940-NH,Filtro aria cabina New Holland,4,38.5,154
+2026/0104,2026-02-02,1007,Meccanizzazione Piovene,FR-340012-SM,Kit guarnizioni distributore Same,1,74,74
+2026/0105,2026-02-02,1012,Agrimeccanica Grisignano,FR-340012-SM,Kit guarnizioni distributore Same,5,74,370
+2026/0106,2026-02-02,1016,Agri Point Montecchio,FR-118941-NH,Filtro aria motore New Holland,1,44,44
+2026/0107,2026-02-02,1038,Meccanica Trevisan,FR-455610-LB,Pastiglie freno Landini,4,61.5,246
+2026/0108,2026-02-02,1050,Meccanica Bassano,FR-104822-KB,Pompa idraulica Kubota,1,412,412
+2026/0109,2026-02-03,1048,Ricambi Brenta,FR-340012-SM,Kit guarnizioni distributore Same,1,74,74
+2026/0110,2026-02-03,1049,Officina Gasparini,FR-340012-SM,Kit guarnizioni distributore Same,6,74,444
+2026/0111,2026-02-03,1051,Agrimeccanica Rosa,FR-233105-CS,Sensore posizione sollevatore Case IH,5,187,935
+2026/0112,2026-02-03,1052,Officina Ferraro,FR-233105-CS,Sensore posizione sollevatore Case IH,2,187,374
+2026/0113,2026-02-03,1055,Meccanica Castelfranco,FR-233105-CS,Sensore posizione sollevatore Case IH,5,187,935
+2026/0114,2026-02-04,1001,Meccanica Dal Ben,FR-118941-NH,Filtro aria motore New Holland,4,44,176
+2026/0115,2026-02-04,1014,Officina Panozzo,FR-118941-NH,Filtro aria motore New Holland,6,44,264
+2026/0116,2026-02-04,1043,Officina Girardi,FR-233105-CS,Sensore posizione sollevatore Case IH,5,187,935
+2026/0117,2026-02-04,1049,Officina Gasparini,FR-201755-MF,Cinghia trasmissione Massey Ferguson,3,96,288
+2026/0118,2026-02-05,1015,Meccanica Fabris,FR-104822-KB,Pompa idraulica Kubota,4,412,1648
+2026/0119,2026-02-05,1026,Ricambi Astico,FR-233104-CS,Centralina sollevatore Case IH,3,1240,3720
+2026/0120,2026-02-05,1040,Officina Bortolaso,FR-455610-LB,Pastiglie freno Landini,3,61.5,184.5
+2026/0121,2026-02-05,1048,Ricambi Brenta,FR-201755-MF,Cinghia trasmissione Massey Ferguson,3,96,288
+2026/0122,2026-02-06,1012,Agrimeccanica Grisignano,FR-118940-NH,Filtro aria cabina New Holland,1,38.5,38.5
+2026/0123,2026-02-06,1047,Agri Point Cittadella,FR-233105-CS,Sensore posizione sollevatore Case IH,6,187,1122
+2026/0124,2026-02-06,1054,Officina Guidolin,FR-118940-NH,Filtro aria cabina New Holland,6,38.5,231
+2026/0125,2026-02-09,1045,Meccanica Baldan,FR-478223-GF,Giunto cardanico Goldoni,3,156,468
+2026/0126,2026-02-10,1041,Ricambi Monselice,FR-233104-CS,Centralina sollevatore Case IH,4,1240,4960
+2026/0127,2026-02-10,1052,Officina Ferraro,FR-478223-GF,Giunto cardanico Goldoni,3,156,468
+2026/0128,2026-02-11,1005,Ricambi Valbrenta,FR-201755-MF,Cinghia trasmissione Massey Ferguson,6,96,576
+2026/0129,2026-02-11,1026,Ricambi Astico,FR-104822-KB,Pompa idraulica Kubota,1,412,412
+2026/0130,2026-02-11,1044,Agrimeccanica Conselve,FR-104822-KB,Pompa idraulica Kubota,6,412,2472
+2026/0131,2026-02-12,1188,Agrimeccanica Pozzato,FR-118940-NH,Filtro aria cabina New Holland,3,38.5,115.5
+2026/0132,2026-02-12,1012,Agrimeccanica Grisignano,FR-104822-JD,Pompa idraulica John Deere,3,428,1284
+2026/0133,2026-02-12,1025,Officina Dalla Vecchia,FR-118941-NH,Filtro aria motore New Holland,3,44,132
+2026/0134,2026-02-12,1034,Officina Peruzzo,FR-233105-CS,Sensore posizione sollevatore Case IH,3,187,561
+2026/0135,2026-02-12,1035,Agrimeccanica Cologna,FR-233104-CS,Centralina sollevatore Case IH,1,1240,1240
+2026/0136,2026-02-12,1037,Officina Munari,FR-201755-MF,Cinghia trasmissione Massey Ferguson,6,96,576
+2026/0137,2026-02-12,1052,Officina Ferraro,FR-233105-CS,Sensore posizione sollevatore Case IH,5,187,935
+2026/0138,2026-02-13,1077,F.lli Todesco Macchine,FR-233105-CS,Sensore posizione sollevatore Case IH,2,187,374
+2026/0139,2026-02-13,1006,Officina Sartori,FR-233105-CS,Sensore posizione sollevatore Case IH,3,187,561
+2026/0140,2026-02-13,1032,Officina Maule,FR-233104-CS,Centralina sollevatore Case IH,5,1240,6200
+2026/0141,2026-02-13,1038,Meccanica Trevisan,FR-455610-LB,Pastiglie freno Landini,6,61.5,369
+2026/0142,2026-02-16,1004,Agrimec Thiene,FR-201755-MF,Cinghia trasmissione Massey Ferguson,6,96,576
+2026/0143,2026-02-16,1005,Ricambi Valbrenta,FR-478223-GF,Giunto cardanico Goldoni,4,156,624
+2026/0144,2026-02-16,1038,Meccanica Trevisan,FR-118940-NH,Filtro aria cabina New Holland,1,38.5,38.5
+2026/0145,2026-02-17,1013,Ricambi Costa,FR-201755-MF,Cinghia trasmissione Massey Ferguson,2,96,192
+2026/0146,2026-02-17,1021,Ricambi Berica,FR-233104-CS,Centralina sollevatore Case IH,1,1240,1240
+2026/0147,2026-02-17,1022,Officina Pellizzari,FR-233104-CS,Centralina sollevatore Case IH,2,1240,2480
+2026/0148,2026-02-17,1030,Officina Frigo,FR-118941-NH,Filtro aria motore New Holland,1,44,44
+2026/0149,2026-02-17,1030,Officina Frigo,FR-478223-GF,Giunto cardanico Goldoni,2,156,312
+2026/0150,2026-02-17,1040,Officina Bortolaso,FR-104822-KB,Pompa idraulica Kubota,2,412,824
+2026/0151,2026-02-18,1002,Trattori Lanzarin,FR-340012-SM,Kit guarnizioni distributore Same,2,74,148
+2026/0152,2026-02-18,1009,Officina Rigoni,FR-478223-GF,Giunto cardanico Goldoni,4,156,624
+2026/0153,2026-02-18,1018,Trattoristica Lonigo,FR-201755-MF,Cinghia trasmissione Massey Ferguson,4,96,384
+2026/0154,2026-02-18,1036,Ricambi Adige,FR-233104-CS,Centralina sollevatore Case IH,1,1240,1240
+2026/0155,2026-02-18,1039,Agri Service Este,FR-478223-GF,Giunto cardanico Goldoni,1,156,156
+2026/0156,2026-02-19,1006,Officina Sartori,FR-118940-NH,Filtro aria cabina New Holland,4,38.5,154
+2026/0157,2026-02-19,1012,Agrimeccanica Grisignano,FR-340012-SM,Kit guarnizioni distributore Same,6,74,444
+2026/0158,2026-02-19,1017,Officina Bonato,FR-455610-LB,Pastiglie freno Landini,1,61.5,61.5
+2026/0159,2026-02-20,1019,Officina Zordan,FR-233105-CS,Sensore posizione sollevatore Case IH,5,187,935
+2026/0160,2026-02-20,1021,Ricambi Berica,FR-104822-JD,Pompa idraulica John Deere,6,428,2568
+2026/0161,2026-02-20,1023,Meccanica Carollo,FR-118940-NH,Filtro aria cabina New Holland,5,38.5,192.5
+2026/0162,2026-02-20,1026,Ricambi Astico,FR-233105-CS,Sensore posizione sollevatore Case IH,3,187,561
+2026/0163,2026-02-20,1027,Officina Ceccato,FR-104822-KB,Pompa idraulica Kubota,2,412,824
+2026/0164,2026-02-23,1007,Meccanizzazione Piovene,FR-104822-JD,Pompa idraulica John Deere,2,428,856
+2026/0165,2026-02-23,1020,Agrimeccanica Sossano,FR-340012-SM,Kit guarnizioni distributore Same,2,74,148
+2026/0166,2026-02-23,1027,Officina Ceccato,FR-478223-GF,Giunto cardanico Goldoni,1,156,156
+2026/0167,2026-02-23,1046,Officina Zilio,FR-455610-LB,Pastiglie freno Landini,4,61.5,246
+2026/0168,2026-02-24,1001,Meccanica Dal Ben,FR-118940-NH,Filtro aria cabina New Holland,1,38.5,38.5
+2026/0169,2026-02-24,1034,Officina Peruzzo,FR-478223-GF,Giunto cardanico Goldoni,4,156,624
+2026/0170,2026-02-25,1024,Agri Tecnica Malo,FR-455610-LB,Pastiglie freno Landini,5,61.5,307.5
+2026/0171,2026-02-25,1028,Agrimeccanica Orgiano,FR-118941-NH,Filtro aria motore New Holland,2,44,88
+2026/0172,2026-02-25,1033,Trattori Chiampo,FR-104822-JD,Pompa idraulica John Deere,6,428,2568
+2026/0173,2026-02-25,1043,Officina Girardi,FR-118940-NH,Filtro aria cabina New Holland,4,38.5,154
+2026/0174,2026-02-26,1265,Officina Zanon,FR-233104-CS,Centralina sollevatore Case IH,5,1240,6200
+2026/0175,2026-02-26,1011,Officina Marchioro,FR-104822-KB,Pompa idraulica Kubota,6,412,2472
+2026/0176,2026-02-26,1020,Agrimeccanica Sossano,FR-233105-CS,Sensore posizione sollevatore Case IH,4,187,748
+2026/0177,2026-02-26,1029,Meccanica Zanettin,FR-233105-CS,Sensore posizione sollevatore Case IH,1,187,187
+2026/0178,2026-02-26,1040,Officina Bortolaso,FR-201755-MF,Cinghia trasmissione Massey Ferguson,3,96,288
+2026/0179,2026-02-27,1010,Tecnica Agricola Noventa,FR-340012-SM,Kit guarnizioni distributore Same,2,74,148
+2026/0180,2026-02-27,1011,Officina Marchioro,FR-233105-CS,Sensore posizione sollevatore Case IH,6,187,1122
+2026/0181,2026-02-27,1034,Officina Peruzzo,FR-104822-JD,Pompa idraulica John Deere,1,428,428
+2026/0182,2026-02-27,1055,Meccanica Castelfranco,FR-201755-MF,Cinghia trasmissione Massey Ferguson,4,96,384
+2026/0183,2026-03-02,1301,Ricambi Agricoli Marostica,FR-233104-CS,Centralina sollevatore Case IH,4,1240,4960
+2026/0184,2026-03-02,1005,Ricambi Valbrenta,FR-340012-SM,Kit guarnizioni distributore Same,4,74,296
+2026/0185,2026-03-02,1016,Agri Point Montecchio,FR-118940-NH,Filtro aria cabina New Holland,5,38.5,192.5
+2026/0186,2026-03-02,1030,Officina Frigo,FR-455610-LB,Pastiglie freno Landini,5,61.5,307.5
+2026/0187,2026-03-02,1033,Trattori Chiampo,FR-455610-LB,Pastiglie freno Landini,5,61.5,307.5
+2026/0188,2026-03-02,1035,Agrimeccanica Cologna,FR-104822-JD,Pompa idraulica John Deere,5,428,2140
+2026/0189,2026-03-03,1016,Agri Point Montecchio,FR-118941-NH,Filtro aria motore New Holland,2,44,88
+2026/0190,2026-03-03,1037,Officina Munari,FR-104822-KB,Pompa idraulica Kubota,6,412,2472
+2026/0191,2026-03-03,1039,Agri Service Este,FR-118940-NH,Filtro aria cabina New Holland,2,38.5,77
+2026/0192,2026-03-03,1048,Ricambi Brenta,FR-478223-GF,Giunto cardanico Goldoni,6,156,936
+2026/0193,2026-03-04,1265,Officina Zanon,FR-478223-GF,Giunto cardanico Goldoni,2,156,312
+2026/0194,2026-03-04,1000,Agri Service Schio,FR-455610-LB,Pastiglie freno Landini,1,61.5,61.5
+2026/0195,2026-03-04,1005,Ricambi Valbrenta,FR-118940-NH,Filtro aria cabina New Holland,2,38.5,77
+2026/0196,2026-03-04,1028,Agrimeccanica Orgiano,FR-478223-GF,Giunto cardanico Goldoni,5,156,780
+2026/0197,2026-03-04,1033,Trattori Chiampo,FR-233105-CS,Sensore posizione sollevatore Case IH,6,187,1122
+2026/0198,2026-03-05,1188,Agrimeccanica Pozzato,FR-104822-KB,Pompa idraulica Kubota,4,412,1648
+2026/0199,2026-03-05,1000,Agri Service Schio,FR-478223-GF,Giunto cardanico Goldoni,3,156,468
+2026/0200,2026-03-05,1003,Officina Cusinato,FR-478223-GF,Giunto cardanico Goldoni,4,156,624
+2026/0201,2026-03-05,1004,Agrimec Thiene,FR-233105-CS,Sensore posizione sollevatore Case IH,4,187,748
+2026/0202,2026-03-05,1007,Meccanizzazione Piovene,FR-118940-NH,Filtro aria cabina New Holland,4,38.5,154
+2026/0203,2026-03-05,1014,Officina Panozzo,FR-340012-SM,Kit guarnizioni distributore Same,5,74,370
+2026/0204,2026-03-05,1018,Trattoristica Lonigo,FR-478223-GF,Giunto cardanico Goldoni,1,156,156
+2026/0205,2026-03-05,1037,Officina Munari,FR-233104-CS,Centralina sollevatore Case IH,3,1240,3720
+2026/0206,2026-03-06,1042,Officina Meccanica Bassan,FR-104822-JD,Pompa idraulica John Deere,6,428,2568
+2026/0207,2026-03-06,1023,Meccanica Carollo,FR-118940-NH,Filtro aria cabina New Holland,1,38.5,38.5
+2026/0208,2026-03-06,1027,Officina Ceccato,FR-340012-SM,Kit guarnizioni distributore Same,3,74,222
+2026/0209,2026-03-06,1030,Officina Frigo,FR-233104-CS,Centralina sollevatore Case IH,3,1240,3720
+2026/0210,2026-03-06,1036,Ricambi Adige,FR-233104-CS,Centralina sollevatore Case IH,3,1240,3720
+2026/0211,2026-03-06,1037,Officina Munari,FR-118941-NH,Filtro aria motore New Holland,1,44,44
+2026/0212,2026-03-09,1188,Agrimeccanica Pozzato,FR-233105-CS,Sensore posizione sollevatore Case IH,3,187,561
+2026/0213,2026-03-09,1010,Tecnica Agricola Noventa,FR-118940-NH,Filtro aria cabina New Holland,5,38.5,192.5
+2026/0214,2026-03-09,1028,Agrimeccanica Orgiano,FR-104822-JD,Pompa idraulica John Deere,6,428,2568
+2026/0215,2026-03-09,1029,Meccanica Zanettin,FR-233105-CS,Sensore posizione sollevatore Case IH,1,187,187
+2026/0216,2026-03-10,1027,Officina Ceccato,FR-233104-CS,Centralina sollevatore Case IH,5,1240,6200
+2026/0217,2026-03-10,1036,Ricambi Adige,FR-455610-LB,Pastiglie freno Landini,2,61.5,123
+2026/0218,2026-03-10,1047,Agri Point Cittadella,FR-340012-SM,Kit guarnizioni distributore Same,2,74,148
+2026/0219,2026-03-11,1042,Officina Meccanica Bassan,FR-340012-SM,Kit guarnizioni distributore Same,2,74,148
+2026/0220,2026-03-11,1077,F.lli Todesco Macchine,FR-340012-SM,Kit guarnizioni distributore Same,3,74,222
+2026/0221,2026-03-11,1022,Officina Pellizzari,FR-233105-CS,Sensore posizione sollevatore Case IH,4,187,748
+2026/0222,2026-03-12,1005,Ricambi Valbrenta,FR-104822-KB,Pompa idraulica Kubota,2,412,824
+2026/0223,2026-03-12,1010,Tecnica Agricola Noventa,FR-340012-SM,Kit guarnizioni distributore Same,4,74,296
+2026/0224,2026-03-12,1012,Agrimeccanica Grisignano,FR-104822-JD,Pompa idraulica John Deere,5,428,2140
+2026/0225,2026-03-12,1014,Officina Panozzo,FR-340012-SM,Kit guarnizioni distributore Same,3,74,222
+2026/0226,2026-03-12,1038,Meccanica Trevisan,FR-478223-GF,Giunto cardanico Goldoni,5,156,780
+2026/0227,2026-03-13,1013,Ricambi Costa,FR-478223-GF,Giunto cardanico Goldoni,3,156,468
+2026/0228,2026-03-13,1024,Agri Tecnica Malo,FR-104822-JD,Pompa idraulica John Deere,2,428,856
+2026/0229,2026-03-13,1026,Ricambi Astico,FR-118940-NH,Filtro aria cabina New Holland,3,38.5,115.5
+2026/0230,2026-03-16,1004,Agrimec Thiene,FR-104822-KB,Pompa idraulica Kubota,5,412,2060
+2026/0231,2026-03-16,1008,Agri Center Camisano,FR-233105-CS,Sensore posizione sollevatore Case IH,2,187,374
+2026/0232,2026-03-16,1011,Officina Marchioro,FR-104822-KB,Pompa idraulica Kubota,5,412,2060
+2026/0233,2026-03-16,1016,Agri Point Montecchio,FR-118940-NH,Filtro aria cabina New Holland,2,38.5,77
+2026/0234,2026-03-17,1012,Agrimeccanica Grisignano,FR-104822-JD,Pompa idraulica John Deere,6,428,2568
+2026/0235,2026-03-17,1012,Agrimeccanica Grisignano,FR-104822-KB,Pompa idraulica Kubota,5,412,2060
+2026/0236,2026-03-17,1024,Agri Tecnica Malo,FR-478223-GF,Giunto cardanico Goldoni,4,156,624
+2026/0237,2026-03-17,1025,Officina Dalla Vecchia,FR-201755-MF,Cinghia trasmissione Massey Ferguson,2,96,192
+2026/0238,2026-03-17,1034,Officina Peruzzo,FR-201755-MF,Cinghia trasmissione Massey Ferguson,2,96,192
+2026/0239,2026-03-18,1017,Officina Bonato,FR-455610-LB,Pastiglie freno Landini,5,61.5,307.5
+2026/0240,2026-03-18,1027,Officina Ceccato,FR-104822-KB,Pompa idraulica Kubota,6,412,2472
+2026/0241,2026-03-18,1038,Meccanica Trevisan,FR-104822-JD,Pompa idraulica John Deere,6,428,2568
+2026/0242,2026-03-19,1014,Officina Panozzo,FR-455610-LB,Pastiglie freno Landini,3,61.5,184.5
+2026/0243,2026-03-19,1019,Officina Zordan,FR-478223-GF,Giunto cardanico Goldoni,2,156,312
+2026/0244,2026-03-19,1045,Meccanica Baldan,FR-233105-CS,Sensore posizione sollevatore Case IH,1,187,187
+2026/0245,2026-03-20,1008,Agri Center Camisano,FR-340012-SM,Kit guarnizioni distributore Same,1,74,74
+2026/0246,2026-03-20,1014,Officina Panozzo,FR-340012-SM,Kit guarnizioni distributore Same,1,74,74
+2026/0247,2026-03-20,1047,Agri Point Cittadella,FR-201755-MF,Cinghia trasmissione Massey Ferguson,6,96,576
+2026/0248,2026-03-23,1301,Ricambi Agricoli Marostica,FR-118940-NH,Filtro aria cabina New Holland,5,38.5,192.5
+2026/0249,2026-03-23,1003,Officina Cusinato,FR-118941-NH,Filtro aria motore New Holland,6,44,264
+2026/0250,2026-03-23,1015,Meccanica Fabris,FR-455610-LB,Pastiglie freno Landini,5,61.5,307.5
+2026/0251,2026-03-23,1017,Officina Bonato,FR-201755-MF,Cinghia trasmissione Massey Ferguson,2,96,192
+2026/0252,2026-03-23,1020,Agrimeccanica Sossano,FR-478223-GF,Giunto cardanico Goldoni,5,156,780
+2026/0253,2026-03-23,1023,Meccanica Carollo,FR-104822-JD,Pompa idraulica John Deere,2,428,856
+2026/0254,2026-03-23,1033,Trattori Chiampo,FR-478223-GF,Giunto cardanico Goldoni,5,156,780
+2026/0255,2026-03-23,1037,Officina Munari,FR-104822-KB,Pompa idraulica Kubota,6,412,2472
+2026/0256,2026-03-24,1006,Officina Sartori,FR-455610-LB,Pastiglie freno Landini,2,61.5,123
+2026/0257,2026-03-24,1013,Ricambi Costa,FR-118940-NH,Filtro aria cabina New Holland,6,38.5,231
+2026/0258,2026-03-24,1029,Meccanica Zanettin,FR-104822-KB,Pompa idraulica Kubota,3,412,1236
+2026/0259,2026-03-24,1045,Meccanica Baldan,FR-201755-MF,Cinghia trasmissione Massey Ferguson,3,96,288
+2026/0260,2026-03-25,1041,Ricambi Monselice,FR-104822-JD,Pompa idraulica John Deere,6,428,2568
+2026/0261,2026-03-25,1046,Officina Zilio,FR-455610-LB,Pastiglie freno Landini,1,61.5,61.5
+2026/0262,2026-03-26,1001,Meccanica Dal Ben,FR-118941-NH,Filtro aria motore New Holland,6,44,264
+2026/0263,2026-03-26,1008,Agri Center Camisano,FR-455610-LB,Pastiglie freno Landini,6,61.5,369
+2026/0264,2026-03-26,1009,Officina Rigoni,FR-455610-LB,Pastiglie freno Landini,5,61.5,307.5
+2026/0265,2026-03-26,1012,Agrimeccanica Grisignano,FR-340012-SM,Kit guarnizioni distributore Same,5,74,370
+2026/0266,2026-03-26,1027,Officina Ceccato,FR-201755-MF,Cinghia trasmissione Massey Ferguson,6,96,576
+2026/0267,2026-03-26,1031,Agri Ricambi Arzignano,FR-118940-NH,Filtro aria cabina New Holland,4,38.5,154
+2026/0268,2026-03-26,1032,Officina Maule,FR-340012-SM,Kit guarnizioni distributore Same,3,74,222
+2026/0269,2026-03-26,1034,Officina Peruzzo,FR-104822-JD,Pompa idraulica John Deere,2,428,856
+2026/0270,2026-03-26,1044,Agrimeccanica Conselve,FR-455610-LB,Pastiglie freno Landini,5,61.5,307.5
+2026/0271,2026-03-27,1301,Ricambi Agricoli Marostica,FR-104822-JD,Pompa idraulica John Deere,6,428,2568
+2026/0272,2026-03-27,1017,Officina Bonato,FR-104822-KB,Pompa idraulica Kubota,6,412,2472
+2026/0273,2026-03-27,1020,Agrimeccanica Sossano,FR-478223-GF,Giunto cardanico Goldoni,3,156,468
+2026/0274,2026-03-27,1028,Agrimeccanica Orgiano,FR-455610-LB,Pastiglie freno Landini,6,61.5,369
+2026/0275,2026-03-27,1029,Meccanica Zanettin,FR-233105-CS,Sensore posizione sollevatore Case IH,6,187,1122
+2026/0276,2026-03-30,1077,F.lli Todesco Macchine,FR-118940-NH,Filtro aria cabina New Holland,4,38.5,154
+2026/0277,2026-03-30,1008,Agri Center Camisano,FR-455610-LB,Pastiglie freno Landini,6,61.5,369
+2026/0278,2026-03-30,1025,Officina Dalla Vecchia,FR-478223-GF,Giunto cardanico Goldoni,3,156,468
+2026/0279,2026-03-31,1005,Ricambi Valbrenta,FR-201755-MF,Cinghia trasmissione Massey Ferguson,6,96,576
+2026/0280,2026-03-31,1021,Ricambi Berica,FR-478223-GF,Giunto cardanico Goldoni,2,156,312
+2026/0281,2026-04-01,1301,Ricambi Agricoli Marostica,FR-201755-MF,Cinghia trasmissione Massey Ferguson,1,96,96
+2026/0282,2026-04-01,1001,Meccanica Dal Ben,FR-340012-SM,Kit guarnizioni distributore Same,3,74,222
+2026/0283,2026-04-01,1004,Agrimec Thiene,FR-478223-GF,Giunto cardanico Goldoni,2,156,312
+2026/0284,2026-04-02,1024,Agri Tecnica Malo,FR-118940-NH,Filtro aria cabina New Holland,5,38.5,192.5
+2026/0285,2026-04-02,1044,Agrimeccanica Conselve,FR-118940-NH,Filtro aria cabina New Holland,6,38.5,231
+2026/0286,2026-04-03,1010,Tecnica Agricola Noventa,FR-478223-GF,Giunto cardanico Goldoni,1,156,156
+2026/0287,2026-04-03,1012,Agrimeccanica Grisignano,FR-340012-SM,Kit guarnizioni distributore Same,1,74,74
+2026/0288,2026-04-03,1013,Ricambi Costa,FR-201755-MF,Cinghia trasmissione Massey Ferguson,6,96,576
+2026/0289,2026-04-06,1077,F.lli Todesco Macchine,FR-233104-CS,Centralina sollevatore Case IH,2,1240,2480
+2026/0290,2026-04-06,1008,Agri Center Camisano,FR-233104-CS,Centralina sollevatore Case IH,1,1240,1240
+2026/0291,2026-04-06,1014,Officina Panozzo,FR-104822-JD,Pompa idraulica John Deere,5,428,2140
+2026/0292,2026-04-06,1020,Agrimeccanica Sossano,FR-201755-MF,Cinghia trasmissione Massey Ferguson,1,96,96
+2026/0293,2026-04-06,1023,Meccanica Carollo,FR-201755-MF,Cinghia trasmissione Massey Ferguson,3,96,288
+2026/0294,2026-04-07,1029,Meccanica Zanettin,FR-340012-SM,Kit guarnizioni distributore Same,3,74,222
+2026/0295,2026-04-07,1033,Trattori Chiampo,FR-201755-MF,Cinghia trasmissione Massey Ferguson,2,96,192
+2026/0296,2026-04-07,1045,Meccanica Baldan,FR-233105-CS,Sensore posizione sollevatore Case IH,4,187,748
+2026/0297,2026-04-08,1001,Meccanica Dal Ben,FR-118941-NH,Filtro aria motore New Holland,3,44,132
+2026/0298,2026-04-08,1008,Agri Center Camisano,FR-118941-NH,Filtro aria motore New Holland,3,44,132
+2026/0299,2026-04-08,1020,Agrimeccanica Sossano,FR-340012-SM,Kit guarnizioni distributore Same,1,74,74
+2026/0300,2026-04-08,1021,Ricambi Berica,FR-201755-MF,Cinghia trasmissione Massey Ferguson,2,96,192
+2026/0301,2026-04-08,1041,Ricambi Monselice,FR-478223-GF,Giunto cardanico Goldoni,3,156,468
+2026/0302,2026-04-08,1047,Agri Point Cittadella,FR-233105-CS,Sensore posizione sollevatore Case IH,6,187,1122
+2026/0303,2026-04-09,1002,Trattori Lanzarin,FR-233104-CS,Centralina sollevatore Case IH,3,1240,3720
+2026/0304,2026-04-09,1044,Agrimeccanica Conselve,FR-104822-JD,Pompa idraulica John Deere,5,428,2140
+2026/0305,2026-04-10,1018,Trattoristica Lonigo,FR-233105-CS,Sensore posizione sollevatore Case IH,1,187,187
+2026/0306,2026-04-10,1019,Officina Zordan,FR-118941-NH,Filtro aria motore New Holland,1,44,44
+2026/0307,2026-04-10,1034,Officina Peruzzo,FR-340012-SM,Kit guarnizioni distributore Same,6,74,444
+2026/0308,2026-04-10,1039,Agri Service Este,FR-118940-NH,Filtro aria cabina New Holland,2,38.5,77
+2026/0309,2026-04-10,1045,Meccanica Baldan,FR-340012-SM,Kit guarnizioni distributore Same,5,74,370
+2026/0310,2026-04-10,1048,Ricambi Brenta,FR-478223-GF,Giunto cardanico Goldoni,5,156,780
+2026/0311,2026-04-13,1013,Ricambi Costa,FR-104822-KB,Pompa idraulica Kubota,3,412,1236
+2026/0312,2026-04-13,1039,Agri Service Este,FR-104822-KB,Pompa idraulica Kubota,2,412,824
+2026/0313,2026-04-13,1039,Agri Service Este,FR-118940-NH,Filtro aria cabina New Holland,4,38.5,154
+2026/0314,2026-04-13,1040,Officina Bortolaso,FR-118941-NH,Filtro aria motore New Holland,3,44,132
+2026/0315,2026-04-14,1003,Officina Cusinato,FR-340012-SM,Kit guarnizioni distributore Same,1,74,74
+2026/0316,2026-04-14,1004,Agrimec Thiene,FR-104822-JD,Pompa idraulica John Deere,2,428,856
+2026/0317,2026-04-14,1006,Officina Sartori,FR-201755-MF,Cinghia trasmissione Massey Ferguson,6,96,576
+2026/0318,2026-04-14,1008,Agri Center Camisano,FR-340012-SM,Kit guarnizioni distributore Same,1,74,74
+2026/0319,2026-04-14,1017,Officina Bonato,FR-478223-GF,Giunto cardanico Goldoni,4,156,624
+2026/0320,2026-04-14,1026,Ricambi Astico,FR-455610-LB,Pastiglie freno Landini,4,61.5,246
+2026/0321,2026-04-14,1032,Officina Maule,FR-455610-LB,Pastiglie freno Landini,6,61.5,369
+2026/0322,2026-04-15,1015,Meccanica Fabris,FR-340012-SM,Kit guarnizioni distributore Same,4,74,296
+2026/0323,2026-04-15,1027,Officina Ceccato,FR-104822-JD,Pompa idraulica John Deere,1,428,428
+2026/0324,2026-04-15,1033,Trattori Chiampo,FR-104822-JD,Pompa idraulica John Deere,2,428,856
+2026/0325,2026-04-15,1037,Officina Munari,FR-455610-LB,Pastiglie freno Landini,3,61.5,184.5
+2026/0326,2026-04-15,1047,Agri Point Cittadella,FR-201755-MF,Cinghia trasmissione Massey Ferguson,1,96,96
+2026/0327,2026-04-16,1301,Ricambi Agricoli Marostica,FR-478223-GF,Giunto cardanico Goldoni,3,156,468
+2026/0328,2026-04-16,1016,Agri Point Montecchio,FR-118940-NH,Filtro aria cabina New Holland,3,38.5,115.5
+2026/0329,2026-04-16,1047,Agri Point Cittadella,FR-478223-GF,Giunto cardanico Goldoni,3,156,468
+2026/0330,2026-04-17,1002,Trattori Lanzarin,FR-118940-NH,Filtro aria cabina New Holland,1,38.5,38.5
+2026/0331,2026-04-17,1009,Officina Rigoni,FR-104822-KB,Pompa idraulica Kubota,1,412,412
+2026/0332,2026-04-17,1030,Officina Frigo,FR-478223-GF,Giunto cardanico Goldoni,2,156,312
+2026/0333,2026-04-20,1014,Officina Panozzo,FR-233105-CS,Sensore posizione sollevatore Case IH,3,187,561
+2026/0334,2026-04-20,1028,Agrimeccanica Orgiano,FR-455610-LB,Pastiglie freno Landini,1,61.5,61.5
+2026/0335,2026-04-20,1029,Meccanica Zanettin,FR-233105-CS,Sensore posizione sollevatore Case IH,6,187,1122
+2026/0336,2026-04-20,1037,Officina Munari,FR-104822-JD,Pompa idraulica John Deere,3,428,1284
+2026/0337,2026-04-20,1044,Agrimeccanica Conselve,FR-104822-KB,Pompa idraulica Kubota,3,412,1236
+2026/0338,2026-04-21,1005,Ricambi Valbrenta,FR-455610-LB,Pastiglie freno Landini,2,61.5,123
+2026/0339,2026-04-21,1027,Officina Ceccato,FR-201755-MF,Cinghia trasmissione Massey Ferguson,5,96,480
+2026/0340,2026-04-21,1038,Meccanica Trevisan,FR-201755-MF,Cinghia trasmissione Massey Ferguson,1,96,96
+2026/0341,2026-04-21,1040,Officina Bortolaso,FR-478223-GF,Giunto cardanico Goldoni,4,156,624
+2026/0342,2026-04-22,1265,Officina Zanon,FR-118941-NH,Filtro aria motore New Holland,6,44,264
+2026/0343,2026-04-22,1007,Meccanizzazione Piovene,FR-118941-NH,Filtro aria motore New Holland,2,44,88
+2026/0344,2026-04-22,1027,Officina Ceccato,FR-118941-NH,Filtro aria motore New Holland,4,44,176
+2026/0345,2026-04-22,1043,Officina Girardi,FR-118941-NH,Filtro aria motore New Holland,5,44,220
+2026/0346,2026-04-23,1188,Agrimeccanica Pozzato,FR-118940-NH,Filtro aria cabina New Holland,2,38.5,77
+2026/0347,2026-04-23,1010,Tecnica Agricola Noventa,FR-118940-NH,Filtro aria cabina New Holland,6,38.5,231
+2026/0348,2026-04-23,1037,Officina Munari,FR-201755-MF,Cinghia trasmissione Massey Ferguson,4,96,384
+2026/0349,2026-04-24,1014,Officina Panozzo,FR-104822-KB,Pompa idraulica Kubota,6,412,2472
+2026/0350,2026-04-24,1022,Officina Pellizzari,FR-104822-JD,Pompa idraulica John Deere,3,428,1284
+2026/0351,2026-04-24,1028,Agrimeccanica Orgiano,FR-455610-LB,Pastiglie freno Landini,5,61.5,307.5
+2026/0352,2026-04-24,1043,Officina Girardi,FR-478223-GF,Giunto cardanico Goldoni,6,156,936
+2026/0353,2026-04-27,1020,Agrimeccanica Sossano,FR-233104-CS,Centralina sollevatore Case IH,4,1240,4960
+2026/0354,2026-04-27,1020,Agrimeccanica Sossano,FR-104822-KB,Pompa idraulica Kubota,6,412,2472
+2026/0355,2026-04-28,1000,Agri Service Schio,FR-340012-SM,Kit guarnizioni distributore Same,5,74,370
+2026/0356,2026-04-28,1000,Agri Service Schio,FR-340012-SM,Kit guarnizioni distributore Same,4,74,296
+2026/0357,2026-04-28,1029,Meccanica Zanettin,FR-455610-LB,Pastiglie freno Landini,1,61.5,61.5
+2026/0358,2026-04-28,1046,Officina Zilio,FR-478223-GF,Giunto cardanico Goldoni,2,156,312
+2026/0359,2026-04-29,1042,Officina Meccanica Bassan,FR-118941-NH,Filtro aria motore New Holland,2,44,88
+2026/0360,2026-04-29,1031,Agri Ricambi Arzignano,FR-340012-SM,Kit guarnizioni distributore Same,3,74,222
+2026/0361,2026-04-29,1041,Ricambi Monselice,FR-104822-JD,Pompa idraulica John Deere,2,428,856
+2026/0362,2026-04-30,1003,Officina Cusinato,FR-104822-KB,Pompa idraulica Kubota,5,412,2060
+2026/0363,2026-04-30,1007,Meccanizzazione Piovene,FR-478223-GF,Giunto cardanico Goldoni,4,156,624
+2026/0364,2026-04-30,1009,Officina Rigoni,FR-455610-LB,Pastiglie freno Landini,4,61.5,246
+2026/0365,2026-04-30,1010,Tecnica Agricola Noventa,FR-233104-CS,Centralina sollevatore Case IH,4,1240,4960
+2026/0366,2026-04-30,1011,Officina Marchioro,FR-118940-NH,Filtro aria cabina New Holland,6,38.5,231
+2026/0367,2026-04-30,1026,Ricambi Astico,FR-118941-NH,Filtro aria motore New Holland,2,44,88
+2026/0368,2026-04-30,1046,Officina Zilio,FR-478223-GF,Giunto cardanico Goldoni,4,156,624
+2026/0369,2026-04-30,1047,Agri Point Cittadella,FR-118941-NH,Filtro aria motore New Holland,5,44,220
+2026/0370,2026-05-01,1006,Officina Sartori,FR-233104-CS,Centralina sollevatore Case IH,1,1240,1240
+2026/0371,2026-05-01,1015,Meccanica Fabris,FR-118940-NH,Filtro aria cabina New Holland,4,38.5,154
+2026/0372,2026-05-01,1029,Meccanica Zanettin,FR-118940-NH,Filtro aria cabina New Holland,1,38.5,38.5
+2026/0373,2026-05-01,1035,Agrimeccanica Cologna,FR-201755-MF,Cinghia trasmissione Massey Ferguson,3,96,288
+2026/0374,2026-05-01,1044,Agrimeccanica Conselve,FR-118940-NH,Filtro aria cabina New Holland,1,38.5,38.5
+2026/0375,2026-05-01,1045,Meccanica Baldan,FR-478223-GF,Giunto cardanico Goldoni,3,156,468
+2026/0376,2026-05-04,1005,Ricambi Valbrenta,FR-104822-KB,Pompa idraulica Kubota,5,412,2060
+2026/0377,2026-05-04,1039,Agri Service Este,FR-455610-LB,Pastiglie freno Landini,6,61.5,369
+2026/0378,2026-05-05,1004,Agrimec Thiene,FR-104822-JD,Pompa idraulica John Deere,4,428,1712
+2026/0379,2026-05-05,1013,Ricambi Costa,FR-201755-MF,Cinghia trasmissione Massey Ferguson,3,96,288
+2026/0380,2026-05-05,1028,Agrimeccanica Orgiano,FR-118940-NH,Filtro aria cabina New Holland,2,38.5,77
+2026/0381,2026-05-05,1048,Ricambi Brenta,FR-104822-KB,Pompa idraulica Kubota,1,412,412
+2026/0382,2026-05-06,1007,Meccanizzazione Piovene,FR-104822-KB,Pompa idraulica Kubota,6,412,2472
+2026/0383,2026-05-06,1034,Officina Peruzzo,FR-118941-NH,Filtro aria motore New Holland,4,44,176
+2026/0384,2026-05-06,1041,Ricambi Monselice,FR-104822-KB,Pompa idraulica Kubota,1,412,412
+2026/0385,2026-05-06,1043,Officina Girardi,FR-233105-CS,Sensore posizione sollevatore Case IH,6,187,1122
+2026/0386,2026-05-06,1043,Officina Girardi,FR-104822-KB,Pompa idraulica Kubota,2,412,824
+2026/0387,2026-05-06,1043,Officina Girardi,FR-201755-MF,Cinghia trasmissione Massey Ferguson,5,96,480
+2026/0388,2026-05-07,1034,Officina Peruzzo,FR-233104-CS,Centralina sollevatore Case IH,5,1240,6200
+2026/0389,2026-05-08,1017,Officina Bonato,FR-455610-LB,Pastiglie freno Landini,1,61.5,61.5
+2026/0390,2026-05-08,1039,Agri Service Este,FR-478223-GF,Giunto cardanico Goldoni,1,156,156
+2026/0391,2026-05-08,1045,Meccanica Baldan,FR-340012-SM,Kit guarnizioni distributore Same,5,74,370
+2026/0392,2026-05-08,1045,Meccanica Baldan,FR-201755-MF,Cinghia trasmissione Massey Ferguson,2,96,192
+2026/0393,2026-05-11,1014,Officina Panozzo,FR-118941-NH,Filtro aria motore New Holland,2,44,88
+2026/0394,2026-05-11,1033,Trattori Chiampo,FR-118940-NH,Filtro aria cabina New Holland,6,38.5,231
+2026/0395,2026-05-11,1046,Officina Zilio,FR-104822-JD,Pompa idraulica John Deere,5,428,2140
+2026/0396,2026-05-12,1042,Officina Meccanica Bassan,FR-233104-CS,Centralina sollevatore Case IH,3,1240,3720
+2026/0397,2026-05-12,1301,Ricambi Agricoli Marostica,FR-104822-JD,Pompa idraulica John Deere,5,428,2140
+2026/0398,2026-05-12,1000,Agri Service Schio,FR-455610-LB,Pastiglie freno Landini,3,61.5,184.5
+2026/0399,2026-05-12,1003,Officina Cusinato,FR-201755-MF,Cinghia trasmissione Massey Ferguson,4,96,384
+2026/0400,2026-05-12,1005,Ricambi Valbrenta,FR-104822-KB,Pompa idraulica Kubota,4,412,1648
+2026/0401,2026-05-12,1009,Officina Rigoni,FR-201755-MF,Cinghia trasmissione Massey Ferguson,2,96,192
+2026/0402,2026-05-12,1015,Meccanica Fabris,FR-104822-JD,Pompa idraulica John Deere,6,428,2568
+2026/0403,2026-05-12,1025,Officina Dalla Vecchia,FR-455610-LB,Pastiglie freno Landini,4,61.5,246
+2026/0404,2026-05-13,1009,Officina Rigoni,FR-118940-NH,Filtro aria cabina New Holland,3,38.5,115.5
+2026/0405,2026-05-13,1022,Officina Pellizzari,FR-455610-LB,Pastiglie freno Landini,6,61.5,369
+2026/0406,2026-05-13,1036,Ricambi Adige,FR-340012-SM,Kit guarnizioni distributore Same,5,74,370
+2026/0407,2026-05-14,1301,Ricambi Agricoli Marostica,FR-478223-GF,Giunto cardanico Goldoni,5,156,780
+2026/0408,2026-05-14,1011,Officina Marchioro,FR-201755-MF,Cinghia trasmissione Massey Ferguson,5,96,480
+2026/0409,2026-05-14,1025,Officina Dalla Vecchia,FR-118941-NH,Filtro aria motore New Holland,2,44,88
+2026/0410,2026-05-14,1027,Officina Ceccato,FR-118940-NH,Filtro aria cabina New Holland,3,38.5,115.5
+2026/0411,2026-05-14,1031,Agri Ricambi Arzignano,FR-104822-JD,Pompa idraulica John Deere,5,428,2140
+2026/0412,2026-05-14,1034,Officina Peruzzo,FR-201755-MF,Cinghia trasmissione Massey Ferguson,2,96,192
+2026/0413,2026-05-15,1188,Agrimeccanica Pozzato,FR-104822-KB,Pompa idraulica Kubota,3,412,1236
+2026/0414,2026-05-15,1004,Agrimec Thiene,FR-118941-NH,Filtro aria motore New Holland,3,44,132
+2026/0415,2026-05-15,1013,Ricambi Costa,FR-118941-NH,Filtro aria motore New Holland,6,44,264
+2026/0416,2026-05-15,1040,Officina Bortolaso,FR-233104-CS,Centralina sollevatore Case IH,1,1240,1240
+2026/0417,2026-05-18,1013,Ricambi Costa,FR-201755-MF,Cinghia trasmissione Massey Ferguson,3,96,288
+2026/0418,2026-05-19,1001,Meccanica Dal Ben,FR-104822-JD,Pompa idraulica John Deere,1,428,428
+2026/0419,2026-05-19,1020,Agrimeccanica Sossano,FR-233105-CS,Sensore posizione sollevatore Case IH,6,187,1122
+2026/0420,2026-05-19,1023,Meccanica Carollo,FR-104822-JD,Pompa idraulica John Deere,2,428,856
+2026/0421,2026-05-19,1040,Officina Bortolaso,FR-340012-SM,Kit guarnizioni distributore Same,5,74,370
+2026/0422,2026-05-19,1041,Ricambi Monselice,FR-233104-CS,Centralina sollevatore Case IH,5,1240,6200
+2026/0423,2026-05-20,1000,Agri Service Schio,FR-340012-SM,Kit guarnizioni distributore Same,3,74,222
+2026/0424,2026-05-20,1040,Officina Bortolaso,FR-118940-NH,Filtro aria cabina New Holland,1,38.5,38.5
+2026/0425,2026-05-21,1042,Officina Meccanica Bassan,FR-478223-GF,Giunto cardanico Goldoni,5,156,780
+2026/0426,2026-05-21,1002,Trattori Lanzarin,FR-104822-JD,Pompa idraulica John Deere,2,428,856
+2026/0427,2026-05-21,1008,Agri Center Camisano,FR-104822-KB,Pompa idraulica Kubota,4,412,1648
+2026/0428,2026-05-21,1028,Agrimeccanica Orgiano,FR-455610-LB,Pastiglie freno Landini,1,61.5,61.5
+2026/0429,2026-05-21,1039,Agri Service Este,FR-104822-KB,Pompa idraulica Kubota,3,412,1236
+2026/0430,2026-05-21,1047,Agri Point Cittadella,FR-455610-LB,Pastiglie freno Landini,6,61.5,369
+2026/0431,2026-05-21,1047,Agri Point Cittadella,FR-233105-CS,Sensore posizione sollevatore Case IH,5,187,935
+2026/0432,2026-05-21,1412,Officina Bertoldo,FR-233105-CS,Sensore posizione sollevatore Case IH,4,187,748
+2026/0433,2026-05-22,1022,Officina Pellizzari,FR-340012-SM,Kit guarnizioni distributore Same,5,74,370
+2026/0434,2026-05-25,1010,Tecnica Agricola Noventa,FR-118941-NH,Filtro aria motore New Holland,5,44,220
+2026/0435,2026-05-25,1017,Officina Bonato,FR-118940-NH,Filtro aria cabina New Holland,2,38.5,77
+2026/0436,2026-05-26,1009,Officina Rigoni,FR-340012-SM,Kit guarnizioni distributore Same,5,74,370
+2026/0437,2026-05-26,1024,Agri Tecnica Malo,FR-118940-NH,Filtro aria cabina New Holland,4,38.5,154
+2026/0438,2026-05-26,1032,Officina Maule,FR-104822-KB,Pompa idraulica Kubota,1,412,412
+2026/0439,2026-05-26,1033,Trattori Chiampo,FR-118940-NH,Filtro aria cabina New Holland,2,38.5,77
+2026/0440,2026-05-26,1034,Officina Peruzzo,FR-340012-SM,Kit guarnizioni distributore Same,2,74,148
+2026/0441,2026-05-26,1041,Ricambi Monselice,FR-340012-SM,Kit guarnizioni distributore Same,4,74,296
+2026/0442,2026-05-27,1010,Tecnica Agricola Noventa,FR-104822-JD,Pompa idraulica John Deere,6,428,2568
+2026/0443,2026-05-27,1012,Agrimeccanica Grisignano,FR-478223-GF,Giunto cardanico Goldoni,3,156,468
+2026/0444,2026-05-27,1016,Agri Point Montecchio,FR-104822-JD,Pompa idraulica John Deere,1,428,428
+2026/0445,2026-05-27,1037,Officina Munari,FR-118941-NH,Filtro aria motore New Holland,6,44,264
+2026/0446,2026-05-28,1013,Ricambi Costa,FR-455610-LB,Pastiglie freno Landini,6,61.5,369
+2026/0447,2026-05-28,1025,Officina Dalla Vecchia,FR-118940-NH,Filtro aria cabina New Holland,2,38.5,77
+2026/0448,2026-05-28,1026,Ricambi Astico,FR-478223-GF,Giunto cardanico Goldoni,6,156,936
+2026/0449,2026-05-28,1029,Meccanica Zanettin,FR-201755-MF,Cinghia trasmissione Massey Ferguson,6,96,576
+2026/0450,2026-05-28,1035,Agrimeccanica Cologna,FR-118941-NH,Filtro aria motore New Holland,5,44,220
+2026/0451,2026-05-29,1301,Ricambi Agricoli Marostica,FR-118940-NH,Filtro aria cabina New Holland,2,38.5,77
+2026/0452,2026-05-29,1019,Officina Zordan,FR-233105-CS,Sensore posizione sollevatore Case IH,6,187,1122
+2026/0453,2026-05-29,1021,Ricambi Berica,FR-201755-MF,Cinghia trasmissione Massey Ferguson,2,96,192
+2026/0454,2026-05-29,1022,Officina Pellizzari,FR-104822-JD,Pompa idraulica John Deere,4,428,1712
+2026/0455,2026-05-29,1026,Ricambi Astico,FR-340012-SM,Kit guarnizioni distributore Same,1,74,74
+2026/0456,2026-05-29,1026,Ricambi Astico,FR-104822-JD,Pompa idraulica John Deere,6,428,2568
+2026/0457,2026-05-29,1035,Agrimeccanica Cologna,FR-478223-GF,Giunto cardanico Goldoni,6,156,936
+2026/0458,2026-05-29,1036,Ricambi Adige,FR-455610-LB,Pastiglie freno Landini,5,61.5,307.5
+2026/0459,2026-05-29,1044,Agrimeccanica Conselve,FR-233104-CS,Centralina sollevatore Case IH,2,1240,2480

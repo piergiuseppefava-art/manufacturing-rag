@@ -198,7 +198,7 @@ def main(argv: list[str] | None = None) -> None:
     if settings.supabase_db_url is None:
         raise SystemExit("SUPABASE_DB_URL is not set")
 
-    with connect(settings.supabase_db_url.get_secret_value()) as conn:
+    with connect(settings.supabase_db_url.get_secret_value(), settings.db_schema) as conn:
         ingestor = Ingestor(
             conn,
             DocumentParser.from_settings(settings),

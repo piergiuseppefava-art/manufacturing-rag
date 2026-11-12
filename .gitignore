@@ -16,6 +16,9 @@ wheels/
 # fictitious company.
 data/*
 !data/company-prot/
+!data/ferrarini/
+# The course's frozen final questions stay unread until the final test.
+data/ferrarini/verifica-finale-v2.json
 
 # macOS
 .DS_Store

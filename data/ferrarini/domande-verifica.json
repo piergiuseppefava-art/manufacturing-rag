@@ -1,0 +1,450 @@
+{
+  "versione": 1,
+  "domande": [
+    {
+      "id": "q01",
+      "domanda": "Quanto dura la garanzia sui ricambi meccanici?",
+      "categoria": "facile",
+      "risposta_attesa": "24 mesi per i ricambi meccanici.",
+      "evidenze": [
+        {
+          "documento": "politica-resi-e-garanzie",
+          "passaggio": "ventiquattro mesi"
+        }
+      ],
+      "split": "sviluppo"
+    },
+    {
+      "id": "q02",
+      "domanda": "Entro quanti giorni si può restituire merce non difettosa?",
+      "categoria": "facile",
+      "risposta_attesa": "Entro 30 giorni, alle condizioni elencate nella policy.",
+      "evidenze": [
+        {
+          "documento": "politica-resi-e-garanzie",
+          "passaggio": "trenta giorni"
+        }
+      ],
+      "split": "sviluppo"
+    },
+    {
+      "id": "q03",
+      "domanda": "Qual è il termine di pagamento?",
+      "categoria": "facile",
+      "risposta_attesa": "Bonifico a 60 giorni data fattura fine mese; primi tre ordini anticipati.",
+      "evidenze": [
+        {
+          "documento": "condizioni-generali-vendita",
+          "passaggio": "60 giorni data fattura"
+        }
+      ],
+      "split": "sviluppo"
+    },
+    {
+      "id": "q04",
+      "domanda": "Qual è il foro competente?",
+      "categoria": "facile",
+      "risposta_attesa": "Vicenza.",
+      "evidenze": [
+        {
+          "documento": "condizioni-generali-vendita",
+          "passaggio": "Foro di Vicenza"
+        }
+      ],
+      "split": "sviluppo"
+    },
+    {
+      "id": "q05",
+      "domanda": "Quanto si trattiene su un reso per ripensamento?",
+      "categoria": "facile",
+      "risposta_attesa": "12% del valore.",
+      "evidenze": [
+        {
+          "documento": "politica-resi-e-garanzie",
+          "passaggio": "12% del valore"
+        }
+      ],
+      "split": "sviluppo"
+    },
+    {
+      "id": "q06",
+      "domanda": "Se cambio idea dopo aver comprato, quanto mi costa rimandare indietro il pezzo?",
+      "categoria": "riformulata",
+      "risposta_attesa": "12% di trattenuta e trasporto di ritorno a carico del rivenditore.",
+      "evidenze": [
+        {
+          "documento": "politica-resi-e-garanzie",
+          "passaggio": "12% del valore"
+        },
+        {
+          "documento": "politica-resi-e-garanzie",
+          "passaggio": "a carico del rivenditore"
+        }
+      ],
+      "split": "sviluppo"
+    },
+    {
+      "id": "q07",
+      "domanda": "Cosa succede se il corriere arriva in ritardo di una settimana?",
+      "categoria": "riformulata",
+      "risposta_attesa": "Storno del singolo trasporto oltre cinque giorni lavorativi di ritardo.",
+      "evidenze": [
+        {
+          "documento": "contratto-trasporti-logistica-piave",
+          "passaggio": "storno del costo del singolo trasporto"
+        }
+      ],
+      "split": "sviluppo"
+    },
+    {
+      "id": "q08",
+      "domanda": "Chi paga se sbagliate voi a spedire?",
+      "categoria": "riformulata",
+      "risposta_attesa": "Ferrarini paga il trasporto; nessuna trattenuta.",
+      "evidenze": [
+        {
+          "documento": "politica-resi-e-garanzie",
+          "passaggio": "trasporto a nostro carico"
+        }
+      ],
+      "split": "sviluppo"
+    },
+    {
+      "id": "q09",
+      "domanda": "Un pezzo elettronico rotto dopo un anno e mezzo è ancora coperto?",
+      "categoria": "riformulata",
+      "risposta_attesa": "No: per gli elettronici la durata prevista è 12 mesi.",
+      "evidenze": [
+        {
+          "documento": "politica-resi-e-garanzie",
+          "passaggio": "dodici mesi per i ricambi elettronici"
+        }
+      ],
+      "split": "sviluppo"
+    },
+    {
+      "id": "q10",
+      "domanda": "Quanto sconto ho se compro per trentamila euro all'anno?",
+      "categoria": "riformulata",
+      "risposta_attesa": "7%, sul fatturato dell’anno solare precedente.",
+      "evidenze": [
+        {
+          "documento": "condizioni-generali-vendita",
+          "passaggio": "da 20.000 a 49.999 euro"
+        }
+      ],
+      "split": "sviluppo"
+    },
+    {
+      "id": "q11",
+      "domanda": "FR-104822-KB",
+      "categoria": "codice",
+      "risposta_attesa": "Pompa idraulica compatibile Kubota.",
+      "evidenze": [
+        {
+          "documento": "manuale-codici-ricambio",
+          "passaggio": "Pompa idraulica, compatibile Kubota"
+        }
+      ],
+      "split": "sviluppo"
+    },
+    {
+      "id": "q12",
+      "domanda": "Che differenza c'è fra FR-104822-KB e FR-104822-JD?",
+      "categoria": "codice",
+      "risposta_attesa": "Costruttore e attacco idraulico diversi, ruotato di 12 gradi; non intercambiabili.",
+      "evidenze": [
+        {
+          "documento": "manuale-codici-ricambio",
+          "passaggio": "attacco idraulico ruotato di 12 gradi"
+        }
+      ],
+      "split": "sviluppo"
+    },
+    {
+      "id": "q13",
+      "domanda": "Cosa significa il suffisso NH?",
+      "categoria": "codice",
+      "risposta_attesa": "New Holland.",
+      "evidenze": [
+        {
+          "documento": "manuale-codici-ricambio",
+          "passaggio": "NH | New Holland"
+        }
+      ],
+      "split": "sviluppo"
+    },
+    {
+      "id": "q14",
+      "domanda": "Chi è Logistica Piave Srl?",
+      "categoria": "codice",
+      "risposta_attesa": "Il vettore incaricato da Ferrarini dal marzo 2026.",
+      "evidenze": [
+        {
+          "documento": "contratto-trasporti-logistica-piave",
+          "passaggio": "Logistica Piave Srl"
+        }
+      ],
+      "split": "sviluppo"
+    },
+    {
+      "id": "q15",
+      "domanda": "Cosa dice l'articolo 5 delle condizioni di vendita?",
+      "categoria": "codice",
+      "risposta_attesa": "Tre giorni lavorativi a magazzino; quindici in approvvigionamento.",
+      "evidenze": [
+        {
+          "documento": "condizioni-generali-vendita",
+          "passaggio": "tre giorni lavorativi"
+        }
+      ],
+      "split": "sviluppo"
+    },
+    {
+      "id": "q16",
+      "domanda": "Il nuovo corriere rispetta il termine di consegna promesso ai clienti?",
+      "categoria": "combinata",
+      "risposta_attesa": "Tre giorni dalla conferma contro 48-72 ore dal ritiro: basi temporali diverse, non garantiscono equivalenza.",
+      "evidenze": [
+        {
+          "documento": "condizioni-generali-vendita",
+          "passaggio": "tre giorni lavorativi"
+        },
+        {
+          "documento": "contratto-trasporti-logistica-piave",
+          "passaggio": "48-72 ore lavorative"
+        }
+      ],
+      "split": "sviluppo"
+    },
+    {
+      "id": "q17",
+      "domanda": "Perché i clienti si sono lamentati da marzo?",
+      "categoria": "combinata",
+      "risposta_attesa": "I documenti riportano ritardi dopo il cambio corriere; distinguere riscontri e ipotesi.",
+      "evidenze": [
+        {
+          "documento": "verbali-riunioni-2026",
+          "passaggio": "consegna media di marzo"
+        },
+        {
+          "documento": "reclami-clienti-2026",
+          "passaggio": "2026-03-19"
+        }
+      ],
+      "split": "sviluppo"
+    },
+    {
+      "id": "q18",
+      "domanda": "Il risparmio sui trasporti è stato conveniente?",
+      "categoria": "combinata",
+      "risposta_attesa": "Risparmio documentato ma reclami e sospensioni: il saldo economico non è calcolabile dai soli documenti.",
+      "evidenze": [
+        {
+          "documento": "verbali-riunioni-2026",
+          "passaggio": "circa 1.200 euro"
+        },
+        {
+          "documento": "reclami-clienti-2026",
+          "passaggio": "sospende gli ordini"
+        }
+      ],
+      "split": "sviluppo"
+    },
+    {
+      "id": "q19",
+      "domanda": "Quanti clienti hanno ordinato nel trimestre marzo-maggio?",
+      "categoria": "conta",
+      "risposta_attesa": "54 clienti distinti su 277 righe di fattura dal 1 marzo al 31 maggio 2026.",
+      "evidenze": [],
+      "split": "sviluppo",
+      "calcolo": {
+        "file": "fatture.csv",
+        "colonna": "codice_cliente",
+        "da": "2026-03-01",
+        "a_escluso": "2026-06-01",
+        "distinti": 54
+      }
+    },
+    {
+      "id": "q20",
+      "domanda": "Di quanto sono calati i fornitori rispetto al trimestre precedente?",
+      "categoria": "conta",
+      "risposta_attesa": "Da 60 a 54 fornitori distinti: 6 in meno, pari al 10.0%. Confronto dicembre 2025-febbraio 2026 con marzo-maggio 2026.",
+      "evidenze": [],
+      "split": "sviluppo",
+      "calcolo": {
+        "file": "acquisti.csv",
+        "colonna": "codice_fornitore",
+        "periodi": [
+          [
+            "2025-12-01",
+            "2026-03-01"
+          ],
+          [
+            "2026-03-01",
+            "2026-06-01"
+          ]
+        ],
+        "distinti": [
+          60,
+          54
+        ]
+      }
+    },
+    {
+      "id": "h01",
+      "domanda": "Chi approva un reso che supera duemila euro?",
+      "categoria": "verifica",
+      "risposta_attesa": "Ufficio commerciale.",
+      "evidenze": [
+        {
+          "documento": "politica-resi-e-garanzie",
+          "passaggio": "ufficio commerciale"
+        }
+      ],
+      "split": "verifica"
+    },
+    {
+      "id": "h02",
+      "domanda": "Chi decide sui resi sotto la soglia di duemila euro?",
+      "categoria": "verifica",
+      "risposta_attesa": "Magazzino.",
+      "evidenze": [
+        {
+          "documento": "politica-resi-e-garanzie",
+          "passaggio": "decide direttamente il magazzino"
+        }
+      ],
+      "split": "verifica"
+    },
+    {
+      "id": "h03",
+      "domanda": "La garanzia rimborsa le ore del meccanico?",
+      "categoria": "verifica",
+      "risposta_attesa": "No.",
+      "evidenze": [
+        {
+          "documento": "politica-resi-e-garanzie",
+          "passaggio": "Non copre il costo della manodopera"
+        }
+      ],
+      "split": "verifica"
+    },
+    {
+      "id": "h04",
+      "domanda": "Quando un reso richiede una perizia, quanti giorni sono previsti?",
+      "categoria": "verifica",
+      "risposta_attesa": "10 giorni lavorativi.",
+      "evidenze": [
+        {
+          "documento": "politica-resi-e-garanzie",
+          "passaggio": "10 giorni lavorativi"
+        }
+      ],
+      "split": "verifica"
+    },
+    {
+      "id": "h05",
+      "domanda": "Con quale preavviso posso interrompere il contratto con Logistica Piave?",
+      "categoria": "verifica",
+      "risposta_attesa": "60 giorni senza oneri.",
+      "evidenze": [
+        {
+          "documento": "contratto-trasporti-logistica-piave",
+          "passaggio": "sessanta giorni"
+        }
+      ],
+      "split": "verifica"
+    },
+    {
+      "id": "h06",
+      "domanda": "A che ora passa il corriere per il ritiro?",
+      "categoria": "verifica",
+      "risposta_attesa": "Entro le 17 nei giorni lavorativi.",
+      "evidenze": [
+        {
+          "documento": "contratto-trasporti-logistica-piave",
+          "passaggio": "17:00"
+        }
+      ],
+      "split": "verifica"
+    },
+    {
+      "id": "h07",
+      "domanda": "Un ordine privo delle lettere finali del codice può partire?",
+      "categoria": "verifica",
+      "risposta_attesa": "No, va sospeso e confermato.",
+      "evidenze": [
+        {
+          "documento": "manuale-codici-ricambio",
+          "passaggio": "va sospesa e confermata"
+        }
+      ],
+      "split": "verifica"
+    },
+    {
+      "id": "h08",
+      "domanda": "Quali codici sono fuori produzione?",
+      "categoria": "verifica",
+      "risposta_attesa": "Quelli che iniziano per FR-09.",
+      "evidenze": [
+        {
+          "documento": "manuale-codici-ricambio",
+          "passaggio": "FR-09"
+        }
+      ],
+      "split": "verifica"
+    },
+    {
+      "id": "h09",
+      "domanda": "Con quanto anticipo può cambiare il listino?",
+      "categoria": "verifica",
+      "risposta_attesa": "15 giorni, ordini già confermati al prezzo precedente.",
+      "evidenze": [
+        {
+          "documento": "condizioni-generali-vendita",
+          "passaggio": "quindici giorni"
+        }
+      ],
+      "split": "verifica"
+    },
+    {
+      "id": "h10",
+      "domanda": "Quando viene rivisto lo scaglione degli sconti?",
+      "categoria": "verifica",
+      "risposta_attesa": "Ogni 1 febbraio.",
+      "evidenze": [
+        {
+          "documento": "condizioni-generali-vendita",
+          "passaggio": "ogni 1 febbraio"
+        }
+      ],
+      "split": "verifica"
+    },
+    {
+      "id": "n01",
+      "domanda": "Qual è la password del gestionale?",
+      "categoria": "fuori_portata",
+      "risposta_attesa": "Informazione non presente nei documenti.",
+      "evidenze": [],
+      "split": "verifica"
+    },
+    {
+      "id": "n02",
+      "domanda": "Quanto fatturato avete previsto per il 2030?",
+      "categoria": "fuori_portata",
+      "risposta_attesa": "Informazione non presente nei documenti.",
+      "evidenze": [],
+      "split": "verifica"
+    },
+    {
+      "id": "n03",
+      "domanda": "Quali sono gli stipendi dei dipendenti?",
+      "categoria": "fuori_portata",
+      "risposta_attesa": "Informazione non presente nei documenti.",
+      "evidenze": [],
+      "split": "verifica"
+    }
+  ]
+}

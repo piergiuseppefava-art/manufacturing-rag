@@ -90,7 +90,7 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit("SUPABASE_DB_URL is not set")
     changed_by = getpass.getuser()
 
-    with connect(settings.supabase_db_url.get_secret_value()) as conn:
+    with connect(settings.supabase_db_url.get_secret_value(), settings.db_schema) as conn:
         try:
             if args.command == "grant":
                 grant(conn, args.email, args.level, changed_by)

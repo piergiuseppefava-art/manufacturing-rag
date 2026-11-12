@@ -32,6 +32,10 @@ class Settings(BaseSettings):
 
     # Database (Supabase Postgres with pgvector)
     supabase_db_url: SecretStr | None = None
+    # Which index to use: "rag" holds the company documents. A benchmark
+    # corpus (e.g. the course's Ferrarini company) lives in its own schema so
+    # its documents never mix with the company's: DB_SCHEMA=rag_ferrarini.
+    db_schema: str = Field(default="rag", pattern=r"^[a-z_][a-z0-9_]{0,62}$")
     # Project URL, e.g. https://<ref>.supabase.co. Derived from
     # SUPABASE_DB_URL when unset; used to verify login tokens.
     supabase_url: str | None = None

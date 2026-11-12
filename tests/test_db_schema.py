@@ -1,7 +1,8 @@
 import psycopg
 import pytest
 
-from manufacturing_rag.db.migrate import apply_migrations
+from manufacturing_rag.db.connection import connect
+from manufacturing_rag.db.migrate import apply_migrations, for_schema
 
 DIMENSIONS = 1024
 
@@ -48,6 +49,43 @@ def test_migrations_are_applied_once(db_uri):
         "0005_query_log.sql",
     ]
     assert apply_migrations(db_uri) == []
+
+
+def test_second_schema_is_a_separate_index(db_uri):
+    """A benchmark corpus in its own schema never mixes with the company's."""
+    first = apply_migrations(db_uri)
+    assert apply_migrations(db_uri, schema="rag_bench") == first
+    assert apply_migrations(db_uri, schema="rag_bench") == []
+
+    with connect(db_uri, schema="rag_bench") as bench:
+        insert_document(bench)
+        assert bench.execute("select can_read('{1}'::smallint[], 1::smallint)").fetchone() == (
+            True,
+        )
+        rls = bench.execute(
+            "select relname, relrowsecurity from pg_class"
+            " where relnamespace = 'rag_bench'::regnamespace"
+            " and relname in ('documents', 'chunks') order by relname"
+        ).fetchall()
+        assert rls == [("chunks", True), ("documents", True)]
+    with connect(db_uri) as company:
+        assert company.execute("select count(*) from documents").fetchone() == (0,)
+    with connect(db_uri, schema="rag_bench") as bench:
+        assert bench.execute("select count(*) from documents").fetchone() == (1,)
+
+
+def test_schema_rename_keeps_longer_words():
+    migration = "-- run `manufacturing-rag-audit purge`\ncreate schema if not exists rag;\n"
+    assert for_schema(migration, "rag_bench") == (
+        "-- run `manufacturing-rag-audit purge`\ncreate schema if not exists rag_bench;\n"
+    )
+    assert for_schema(migration, "rag") == migration
+
+
+@pytest.mark.parametrize("schema", ["Rag", "rag; drop table x", "1rag", ""])
+def test_invalid_schema_name_is_refused(db_uri, schema):
+    with pytest.raises(ValueError):
+        apply_migrations(db_uri, schema=schema)
 
 
 def test_rls_is_enabled_on_all_tables(conn):
