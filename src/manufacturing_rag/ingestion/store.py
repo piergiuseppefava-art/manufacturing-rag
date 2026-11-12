@@ -3,12 +3,14 @@
 # written in one transaction: a failure leaves the previous version active.
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from enum import Enum
 
 import psycopg
+from psycopg.types.json import Jsonb
 
 from manufacturing_rag.ingestion.parsing import Chunk
+from manufacturing_rag.ingestion.tabular import Table
 
 
 @dataclass(frozen=True)
@@ -74,8 +76,10 @@ def save_version(
     chunks: Sequence[Chunk],
     embeddings: Sequence[Sequence[float]],
     embedding_model: str,
+    table: Table | None = None,
 ) -> int:
-    """Store a new active version with its chunks; supersede the previous one.
+    """Store a new active version with its chunks (and its data rows, for a
+    table); supersede the previous one.
 
     Raises psycopg.errors.UniqueViolation if another file already holds the
     same document code and language as an active version.
@@ -140,7 +144,25 @@ def save_version(
                     for index, (chunk, embedding) in enumerate(zip(chunks, embeddings, strict=True))
                 ],
             )
+        if table is not None:
+            _save_table(conn, document_id, table)
     return document_id
+
+
+def _save_table(conn: psycopg.Connection, document_id: int, table: Table) -> None:
+    columns = [
+        {k: v for k, v in asdict(column).items() if v is not None} for column in table.columns
+    ]
+    table_id = conn.execute(
+        "insert into data_tables (document_id, name, column_types, row_count)"
+        " values (%s, %s, %s, %s) returning id",
+        (document_id, table.name, Jsonb(columns), len(table.rows)),
+    ).fetchone()[0]
+    with conn.cursor() as cursor:
+        cursor.executemany(
+            "insert into data_rows (table_id, line, cells) values (%s, %s, %s)",
+            [(table_id, line, Jsonb(cells)) for line, cells in table.rows],
+        )
 
 
 def active_holder_of_code(

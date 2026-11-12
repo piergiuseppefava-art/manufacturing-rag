@@ -20,6 +20,7 @@ from docling_core.types.doc import DocItemLabel, DoclingDocument
 
 from manufacturing_rag.config import Settings
 from manufacturing_rag.ingestion.spreadsheet import read_workbook
+from manufacturing_rag.ingestion.tabular import Table, read_csv
 
 SUPPORTED_SUFFIXES = frozenset(
     {
@@ -54,6 +55,7 @@ class ParsedDocument:
     title: str
     chunks: list[Chunk]
     warnings: tuple[str, ...] = ()  # e.g. hidden columns that were not indexed
+    table: Table | None = None  # CSV exports: rows to compute on, not to search
 
 
 class _MarkdownTables(ChunkingSerializerProvider):
@@ -84,6 +86,8 @@ class DocumentParser:
     def parse(self, path: Path) -> ParsedDocument:
         if path.suffix.lower() == ".xlsx":
             return self._parse_spreadsheet(path)
+        if path.suffix.lower() == ".csv":
+            return self._parse_table(path)
         document = self._converter.convert(path).document
         title = _document_title(document)
         # Every chunk names its document. Without this, the same section of two
@@ -106,6 +110,19 @@ class DocumentParser:
                 )
             )
         return ParsedDocument(title=title or path.stem, chunks=chunks)
+
+    def _parse_table(self, path: Path) -> ParsedDocument:
+        """One descriptive chunk for search; the rows go to the data tables."""
+        table = read_csv(path)
+        content = f"{path.stem}\n{table.describe()}"
+        chunk = Chunk(
+            content=content,
+            section=None,
+            page_start=None,
+            page_end=None,
+            token_count=self._tokenizer.count_tokens(content),
+        )
+        return ParsedDocument(title=path.stem, chunks=[chunk], table=table)
 
     def _parse_spreadsheet(self, path: Path) -> ParsedDocument:
         blocks, warnings = read_workbook(path)

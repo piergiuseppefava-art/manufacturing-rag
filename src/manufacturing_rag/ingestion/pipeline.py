@@ -125,7 +125,12 @@ class Ingestor:
         )
         try:
             store.save_version(
-                self.conn, version, parsed.chunks, embeddings, self.embedder.model_name
+                self.conn,
+                version,
+                parsed.chunks,
+                embeddings,
+                self.embedder.model_name,
+                parsed.table,
             )
         except psycopg.errors.UniqueViolation:
             holder = store.active_holder_of_code(self.conn, version.doc_code, language)
@@ -143,9 +148,12 @@ class Ingestor:
                 f"possible credentials ({', '.join(locations)}): anyone allowed to read "
                 "this document can get them as an answer; remove them from the source"
             )
-        return FileResult(
-            source_id, status, f"{len(parsed.chunks)} chunks", "; ".join(warnings) or None
-        )
+        if parsed.table is not None:
+            columns = ", ".join(f"{c.name}:{c.type}" for c in parsed.table.columns)
+            detail = f"table, {len(parsed.table.rows)} rows ({columns})"
+        else:
+            detail = f"{len(parsed.chunks)} chunks"
+        return FileResult(source_id, status, detail, "; ".join(warnings) or None)
 
 
 def _sha256(path: Path) -> str:
