@@ -36,6 +36,8 @@ class TableInfo:
     columns: dict[str, str]  # name -> type
     date_ranges: dict[str, tuple[str, str]]  # date column -> (first, last)
     row_count: int
+    document_id: int = 0  # the CSV file it comes from, for citations
+    source_id: str = ""
 
     def describe(self) -> str:
         columns = []
@@ -104,7 +106,7 @@ def readable_tables(conn: psycopg.Connection, user_level: int | None) -> list[Ta
         return []
     rows = conn.execute(
         """
-        select t.name, t.column_types, t.row_count
+        select t.name, t.column_types, t.row_count, d.id, d.source_id
         from data_tables t join documents d on d.id = t.document_id
         where d.status = 'active' and can_read(d.allowed_levels, %s::smallint)
         order by t.name
@@ -117,8 +119,10 @@ def readable_tables(conn: psycopg.Connection, user_level: int | None) -> list[Ta
             {c["name"]: c["type"] for c in columns},
             {c["name"]: (c["date_min"], c["date_max"]) for c in columns if c.get("date_min")},
             row_count,
+            document_id,
+            source_id,
         )
-        for name, columns, row_count in rows
+        for name, columns, row_count, document_id, source_id in rows
     ]
 
 

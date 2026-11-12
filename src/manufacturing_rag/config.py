@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     # and keeps latency and cost down (the model default is "high").
     llm_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
     max_retries: int = 2
+    # Chooses the parameters of counts and sums on data tables (CSV exports)
+    # before answering. Only called when the user can read at least one table.
+    calculation_model: str = "claude-haiku-5-5"
+    calculation_effort: Literal["low", "medium", "high", "xhigh", "max"] = "low"
 
     # Database (Supabase Postgres with pgvector)
     supabase_db_url: SecretStr | None = None

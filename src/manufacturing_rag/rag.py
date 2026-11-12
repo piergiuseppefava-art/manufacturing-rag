@@ -3,17 +3,22 @@
 # level -> grounded answer -> output checks.
 
 import asyncio
+import logging
 from dataclasses import dataclass, field, replace
 
 from psycopg_pool import ConnectionPool
 
+from manufacturing_rag.answering.calculations import CalculationPlanner, run_calculations
 from manufacturing_rag.answering.generator import AnswerGenerator, GeneratedAnswer
 from manufacturing_rag.config import Settings
 from manufacturing_rag.db.connection import create_pool
 from manufacturing_rag.ingestion.embeddings import Embedder, build_embedder
 from manufacturing_rag.retrieval.reranker import Reranker, build_reranker
-from manufacturing_rag.retrieval.search import Retriever, supports_iterative_scan
+from manufacturing_rag.retrieval.search import Passage, Retriever, supports_iterative_scan
+from manufacturing_rag.retrieval.tables import TableInfo, readable_tables
 from manufacturing_rag.security import SecurePipeline
+
+logger = logging.getLogger(__name__)
 
 
 async def _cancel(task: asyncio.Task) -> None:
@@ -45,6 +50,7 @@ class RagService:
         reranker: Reranker | None = None,
         candidates: int = 30,
         top_k: int = 5,
+        planner: CalculationPlanner | None = None,
     ):
         self.security = security
         self.pool = pool
@@ -53,6 +59,7 @@ class RagService:
         self.reranker = reranker
         self.candidates = candidates
         self.top_k = top_k
+        self.planner = planner  # None: no counts or sums on data tables
         with pool.connection() as conn:
             self._iterative_scan = supports_iterative_scan(conn)
 
@@ -67,6 +74,7 @@ class RagService:
             build_reranker(settings),
             settings.retrieval_candidates,
             settings.retrieval_top_k,
+            CalculationPlanner.from_settings(settings),
         )
 
     def close(self) -> None:
@@ -100,8 +108,23 @@ class RagService:
         # Embedding and database calls are blocking: keep them off the event loop.
         # Search is local, so it uses the question as asked; the model gets
         # the version prepared for external services.
-        passages = await asyncio.to_thread(self._search, search_text, user_level)
-        return await self.generator.answer(llm_text, passages)
+        searching = asyncio.to_thread(self._search, search_text, user_level)
+        tables = await asyncio.to_thread(self._tables, user_level) if self.planner else []
+        if not tables:
+            return await self.generator.answer(llm_text, await searching)
+
+        # A model picks the counts and sums the question needs while the search
+        # runs; the results come first among the sources.
+        passages, requests = await asyncio.gather(searching, self._plan(llm_text, tables))
+        computed = await asyncio.to_thread(self._calculate, requests, user_level, tables)
+        return await self.generator.answer(llm_text, computed + passages)
+
+    async def _plan(self, question: str, tables: list[TableInfo]) -> list[dict]:
+        try:
+            return await self.planner.plan(question, tables)
+        except Exception:  # answer from the documents, without calculations
+            logger.exception("calculation planner failed")
+            return []
 
     async def index_version(self) -> str:
         """Changes whenever a document is added, changed, reclassified or removed."""
@@ -121,6 +144,21 @@ class RagService:
                 iterative_scan=self._iterative_scan,
             )
             return retriever.search(question, user_level)
+
+    def _tables(self, user_level: int) -> list[TableInfo]:
+        with self.pool.connection() as conn:
+            return readable_tables(conn, user_level)
+
+    def _calculate(
+        self, requests: list[dict], user_level: int, tables: list[TableInfo]
+    ) -> list[Passage]:
+        if not requests:
+            return []
+        with self.pool.connection() as conn:
+            passages, notes = run_calculations(conn, requests, user_level, tables)
+        for note in notes:
+            logger.warning(note)
+        return passages
 
     def _index_version(self) -> str:
         with self.pool.connection() as conn:

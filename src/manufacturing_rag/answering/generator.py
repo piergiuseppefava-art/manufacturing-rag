@@ -26,6 +26,10 @@ Rules:
 Cite only numbers that exist in <passages>.
 - Copy numeric values (torques, pressures, temperatures, intervals, codes, \
 quantities) exactly as written in the passages, with their units.
+- A passage in the section "Calcolo sui dati" is a count or sum the system \
+computed on a complete company table. For numbers about those data use it, \
+copy its value exactly and say what was counted and over which period. Never \
+count, add up or estimate numbers yourself from other passages.
 - Do not write page numbers or document names in the answer: citations are enough.
 - If the passages do not contain the answer, set found to false and say so in \
 one sentence. Never answer partially from general knowledge.
