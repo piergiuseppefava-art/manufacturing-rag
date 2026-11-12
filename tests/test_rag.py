@@ -211,3 +211,25 @@ async def test_ping_and_close(make_service, documents):
     service = make_service()
     await service.ping()
     service.close()
+
+
+@pytest.mark.anyio
+async def test_search_method_reaches_the_retriever(make_service, documents, monkeypatch):
+    import manufacturing_rag.rag as rag
+    from manufacturing_rag.config import Settings
+
+    used = []
+    real = rag.Retriever
+
+    def recording(*args, **kwargs):
+        used.append(kwargs.get("method"))
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(rag, "Retriever", recording)
+    service = make_service()
+    await service.ask("Allarme pressa", 3)
+    service.method = "hybrid"
+    await service.ask("Allarme pressa", 3)
+
+    assert used == ["vector", "hybrid"]
+    assert Settings.model_fields["retrieval_method"].default == "vector"

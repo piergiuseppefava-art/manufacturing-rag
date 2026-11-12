@@ -504,16 +504,20 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--methods",
         type=_methods,
-        default=["hybrid"],
-        help="search methods to compare without reranker, e.g. keyword,vector,hybrid",
+        default=None,
+        help="search methods to compare without reranker, e.g. keyword,vector,hybrid"
+        " (default: RETRIEVAL_METHOD)",
     )
     parser.add_argument(
         "--rerank-methods",
         type=_methods,
-        default=["hybrid"],
-        help="search methods whose candidates the reranker reorders (with --reranker)",
+        default=None,
+        help="search methods whose candidates the reranker reorders (with --reranker;"
+        " default: RETRIEVAL_METHOD)",
     )
     args = parser.parse_args(argv)
+    args.methods = args.methods or [settings.retrieval_method]
+    args.rerank_methods = args.rerank_methods or [settings.retrieval_method]
 
     questions = load_questions(args.questions, args.split)
     if settings.supabase_db_url is None:

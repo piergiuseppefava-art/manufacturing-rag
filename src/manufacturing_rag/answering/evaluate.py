@@ -289,6 +289,7 @@ def main(argv: list[str] | None = None) -> None:
             build_reranker(settings),
             settings.retrieval_candidates,
             settings.retrieval_top_k,
+            method=settings.retrieval_method,
         )
         passages = [
             None if blocked else retriever.search(text, case.user_level)

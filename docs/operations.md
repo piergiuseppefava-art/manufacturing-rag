@@ -6,7 +6,7 @@ How to configure, run and operate manufacturing-rag. For what the project is and
 
 1. The API checks the user's login (Supabase Auth) and reads their level (1, 2 or 3).
 2. It applies the security filters: rules against manipulation, masking of personal data sent to external models, and an LLM guard that runs in parallel with the answer.
-3. It searches the relevant passages among the documents **in force** and **visible at that level**: semantic and keyword search, so codes such as `E-4521` are matched exactly.
+3. It searches the relevant passages among the documents **in force** and **visible at that level**: semantic search (bge-m3), then a reranker keeps the 5 best passages. Hybrid search (semantic + keyword) is available with `RETRIEVAL_METHOD=hybrid`.
 4. An LLM generates the answer. It can use only those passages and must cite them.
 5. The answer is verified: every number (torques, pressures, intervals) must appear in the cited passages, otherwise the answer is withheld.
 6. Question, outcome and sources are written to the audit log.
@@ -50,6 +50,7 @@ Main optional settings:
 | `LLM_EFFORT` | `medium` | How much Claude reasons before answering |
 | `EMBEDDING_MODEL` | `BAAI/bge-m3` | Local model. `text-embedding-*` names use OpenAI, but then documents leave the company. |
 | `RERANKER_MODEL` | `BAAI/bge-reranker-v2-m3` | Local model that reorders the passages found. In the evaluation it brings the right documents into the top 5 from 75% to 96% of the questions. Empty (`RERANKER_MODEL=`) turns it off. |
+| `RETRIEVAL_METHOD` | `vector` | How candidates are found before the reranker: `vector` (semantic), `hybrid` (semantic + keyword, merged with Reciprocal Rank Fusion) or `keyword`. With the reranker, vector and hybrid found every required passage in 59 and 58 of 66 questions; see `eval/rapporti/`. |
 | `DEV_USER_LEVEL` | — | Only with `APP_ENV=development`: level for requests without a login |
 | `MASK_PII_FOR_LLM` | `true` | Mask personal data in questions sent to external models (`false` with an in-house model) |
 | `MASK_PII_IN_ANSWERS` | `true` | Mask Italian tax codes, IBANs and card numbers in answers |

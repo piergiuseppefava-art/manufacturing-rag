@@ -51,6 +51,7 @@ class RagService:
         candidates: int = 30,
         top_k: int = 5,
         planner: CalculationPlanner | None = None,
+        method: str = "vector",
     ):
         self.security = security
         self.pool = pool
@@ -60,6 +61,7 @@ class RagService:
         self.candidates = candidates
         self.top_k = top_k
         self.planner = planner  # None: no counts or sums on data tables
+        self.method = method  # vector, hybrid or keyword (retrieval.search.METHODS)
         with pool.connection() as conn:
             self._iterative_scan = supports_iterative_scan(conn)
 
@@ -75,6 +77,7 @@ class RagService:
             settings.retrieval_candidates,
             settings.retrieval_top_k,
             CalculationPlanner.from_settings(settings),
+            settings.retrieval_method,
         )
 
     def close(self) -> None:
@@ -142,6 +145,7 @@ class RagService:
                 self.candidates,
                 self.top_k,
                 iterative_scan=self._iterative_scan,
+                method=self.method,
             )
             return retriever.search(question, user_level)
 

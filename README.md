@@ -21,7 +21,7 @@ flowchart TD
     Q[Question from the web app] --> A[Login check and access level<br/>Supabase Auth]
     A --> S[Input checks<br/>injection rules, personal data masking]
     S --> G[Guard model<br/>Claude Haiku 5.5]
-    S --> R[Hybrid search in Postgres<br/>vectors + keywords, filtered by access level]
+    S --> R[Vector search in Postgres<br/>filtered by access level]
     R --> K[Reranker<br/>30 candidates to 5 passages]
     K --> L[Answer from those passages only<br/>Claude Sonnet 5.5]
     L --> V[Verification<br/>every number must be in the cited passages]
@@ -82,7 +82,7 @@ Questions, raw results and every answer are in [`eval/`](eval). The documents ar
 | Decision | Why |
 |---|---|
 | **Local embeddings** ([bge-m3](https://huggingface.co/BAAI/bge-m3)) | Documents are embedded on the company's machine and are never sent to an embedding service. The model is multilingual: an Italian question finds an English datasheet. |
-| **Hybrid search** (pgvector + Postgres full-text, merged with Reciprocal Rank Fusion) | Vector search finds meaning; keyword search finds exact codes such as alarm `3050` or part `PD-15040`, where embeddings are weak. |
+| **Vector search, keyword search measured and kept as an option** | Hybrid search (pgvector + Postgres full-text, merged with Reciprocal Rank Fusion) was expected to help with exact codes such as part `PD-15040`. Measured with the reranker on 66 questions, it did not: vector 59, hybrid 58, and in the only difference keyword candidates pushed a safety rule out. One setting (`RETRIEVAL_METHOD=hybrid`) switches it back on. |
 | **Access filter inside the SQL query** | Level and document status are conditions of the search itself, never a filter applied afterwards. A passage the user cannot read is never loaded. |
 | **Local reranker** ([bge-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3)), on by default | It moved the right document into the top 5 from 75% to 96% of the questions. The price is memory and time. |
 | **Excel read row by row** with openpyxl | A general document parser turned each sheet into a few large blocks. Now each row is a passage with its column names (`Codice: PD-15040 · Scaffale: C-07`), citable by sheet and row. |
@@ -142,7 +142,7 @@ Users, configuration, document rules, audit, Docker and the evaluation commands 
 | Path | Content |
 |---|---|
 | [`src/manufacturing_rag/ingestion/`](src/manufacturing_rag/ingestion) | Parsing, Excel reader, embeddings, document versions |
-| [`src/manufacturing_rag/retrieval/`](src/manufacturing_rag/retrieval) | Hybrid search, reranker, search evaluation |
+| [`src/manufacturing_rag/retrieval/`](src/manufacturing_rag/retrieval) | Vector, keyword and hybrid search, reranker, search evaluation |
 | [`src/manufacturing_rag/answering/`](src/manufacturing_rag/answering) | Answer generation, number verification, answer evaluation |
 | [`src/manufacturing_rag/security.py`](src/manufacturing_rag/security.py) | Input rules, personal data masking, guard |
 | [`src/manufacturing_rag/db/migrations/`](src/manufacturing_rag/db/migrations) | Database schema |

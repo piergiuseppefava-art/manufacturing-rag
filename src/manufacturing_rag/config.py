@@ -57,6 +57,11 @@ class Settings(BaseSettings):
     # Retrieval
     retrieval_candidates: int = 30  # per search method, and passed to the reranker
     retrieval_top_k: int = 5  # passages given to the LLM
+    # vector by default: with the reranker it found every required passage in
+    # 59/66 questions against 58/66 for hybrid, which in its only difference
+    # lost a safety rule to keyword candidates (eval/rapporti/reranker-
+    # companybrain-storico-2026-11-12.json). hybrid and keyword stay available.
+    retrieval_method: Literal["vector", "hybrid", "keyword"] = "vector"
     # On by default: on the evaluation set it takes hit@5 from 75% to 96%, and
     # Excel rows are rarely found without it. Empty (RERANKER_MODEL=): off.
     reranker_model: str | None = "BAAI/bge-reranker-v2-m3"

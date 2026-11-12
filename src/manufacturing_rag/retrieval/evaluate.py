@@ -259,13 +259,23 @@ def main(argv: list[str] | None = None) -> None:
     with connect(settings.supabase_db_url.get_secret_value(), settings.db_schema) as conn:
         configurations = {
             "no reranker": Retriever(
-                conn, embedder, None, settings.retrieval_candidates, args.top_k
+                conn,
+                embedder,
+                None,
+                settings.retrieval_candidates,
+                args.top_k,
+                method=settings.retrieval_method,
             )
         }
         if args.reranker:
             reranker = CrossEncoderReranker(args.reranker, settings.embedding_device)
             configurations["reranker"] = Retriever(
-                conn, embedder, reranker, settings.retrieval_candidates, args.top_k
+                conn,
+                embedder,
+                reranker,
+                settings.retrieval_candidates,
+                args.top_k,
+                method=settings.retrieval_method,
             )
         reports = {}
         for name, retriever in configurations.items():
