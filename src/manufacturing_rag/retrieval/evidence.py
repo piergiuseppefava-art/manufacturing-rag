@@ -269,6 +269,15 @@ def report_json(
     }
 
 
+def _methods(value: str) -> list[str]:
+    from manufacturing_rag.retrieval.search import METHODS
+
+    methods = [m.strip() for m in value.split(",") if m.strip()]
+    if not methods or any(m not in METHODS for m in methods):
+        raise argparse.ArgumentTypeError(f"use one or more of {', '.join(METHODS)}")
+    return methods
+
+
 def main(argv: list[str] | None = None) -> None:
     """Entry point for the `manufacturing-rag-eval-evidence` script."""
     from manufacturing_rag.config import get_settings
@@ -291,6 +300,13 @@ def main(argv: list[str] | None = None) -> None:
         help="cross-encoder to compare against no reranking (default: RERANKER_MODEL)",
     )
     parser.add_argument("--level", type=int, default=3, help="access level of the asking user")
+    parser.add_argument(
+        "--methods",
+        type=_methods,
+        default=["hybrid"],
+        help="search methods to compare without reranker, e.g. keyword,vector,hybrid; "
+        "the reranker always runs on hybrid search",
+    )
     args = parser.parse_args(argv)
 
     questions = load_questions(args.questions, args.split)
@@ -320,7 +336,10 @@ def main(argv: list[str] | None = None) -> None:
         missing = missing_from_index(questions, chunks)
 
         configurations = {
-            "hybrid": Retriever(conn, embedder, None, settings.retrieval_candidates, top)
+            method: Retriever(
+                conn, embedder, None, settings.retrieval_candidates, top, method=method
+            )
+            for method in args.methods
         }
         if args.reranker:
             reranker = CrossEncoderReranker(args.reranker, settings.embedding_device)
@@ -340,6 +359,7 @@ def main(argv: list[str] | None = None) -> None:
         "chunk_tokenizer": settings.chunk_tokenizer,
         "chunk_max_tokens": settings.chunk_max_tokens,
         "candidates_per_method": settings.retrieval_candidates,
+        "methods": args.methods,
         "reranker_model": args.reranker or None,
         "user_level": args.level,
         "retrieved_per_question": top,

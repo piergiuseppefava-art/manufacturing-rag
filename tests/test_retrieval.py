@@ -199,3 +199,38 @@ def test_reranker_is_on_by_default_and_an_empty_setting_turns_it_off(monkeypatch
 
     monkeypatch.setenv("RERANKER_MODEL", "")
     assert build_reranker(Settings(_env_file=None)) is None
+
+
+# === Single method (course lesson 2.7: compare methods) ===
+
+
+def test_keyword_only_returns_just_passages_with_the_words(conn, library):
+    embedder = library(BagOfWordsEmbedder())
+    passages = Retriever(conn, embedder, method="keyword", top_k=10).search("E-4521", 1)
+
+    assert [p.content for p in passages] == ["Allarme E-4521: pressione olio insufficiente"]
+
+
+def test_vector_only_ignores_exact_words(conn, library):
+    # Constant vectors: every chunk is equally near, so the keyword match
+    # cannot be singled out without keyword search.
+    embedder = library(ConstantEmbedder())
+    hybrid = Retriever(conn, embedder, top_k=10).search("E-4521", 1)
+    vector = Retriever(conn, embedder, method="vector", top_k=10).search("E-4521", 1)
+
+    assert hybrid[0].content == "Allarme E-4521: pressione olio insufficiente"
+    assert len(vector) == len(hybrid)  # all readable chunks, none favoured by the code
+
+
+def test_single_method_keeps_access_rules(conn, library):
+    embedder = library(BagOfWordsEmbedder())
+    for method in ("vector", "keyword"):
+        passages = Retriever(conn, embedder, method=method, top_k=10).search(
+            "contratto integrativo premi", 1
+        )
+        assert "contratto" not in titles(passages)
+
+
+def test_unknown_method_is_refused(conn):
+    with pytest.raises(ValueError):
+        Retriever(conn, BagOfWordsEmbedder(), method="bm25", iterative_scan=False)

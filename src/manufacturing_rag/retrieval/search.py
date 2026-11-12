@@ -63,9 +63,9 @@ fused as (
     select id,
            sum(1.0 / (%(rrf_k)s + rank)) as score,
            min(rank) filter (where method = 'keyword') as keyword_rank
-    from (select id, rank, 'vector' as method from vector_hits
+    from (select id, rank, 'vector' as method from vector_hits where %(use_vector)s
           union all
-          select id, rank, 'keyword' from keyword_hits) hits
+          select id, rank, 'keyword' from keyword_hits where %(use_keyword)s) hits
     group by id
 )
 select c.id, d.id, d.title, d.doc_code, d.revision, d.source_id, d.source_url,
@@ -104,6 +104,11 @@ def supports_iterative_scan(conn: psycopg.Connection) -> bool:
     return tuple(int(part) for part in version.split(".")[:2]) >= (0, 8)
 
 
+# hybrid: both lists fused (the default). vector / keyword: one list only,
+# to measure what each method contributes (course lesson 2.7).
+METHODS = ("hybrid", "vector", "keyword")
+
+
 class Retriever:
     def __init__(
         self,
@@ -113,12 +118,16 @@ class Retriever:
         candidates: int = 30,
         top_k: int = 5,
         iterative_scan: bool | None = None,
+        method: str = "hybrid",
     ):
+        if method not in METHODS:
+            raise ValueError(f"method must be one of {', '.join(METHODS)}")
         self.conn = conn
         self.embedder = embedder
         self.reranker = reranker
         self.candidates = candidates
         self.top_k = top_k
+        self.method = method
         # None: detect now. Pass it when creating many retrievers.
         self._iterative_scan = (
             supports_iterative_scan(conn) if iterative_scan is None else iterative_scan
@@ -136,6 +145,8 @@ class Retriever:
             "model": self.embedder.model_name,
             "candidates": self.candidates,
             "rrf_k": RRF_K,
+            "use_vector": self.method in ("hybrid", "vector"),
+            "use_keyword": self.method in ("hybrid", "keyword"),
         }
         with self.conn.transaction():
             if self._iterative_scan:
