@@ -438,15 +438,21 @@ class ReconnectingSearch:
     """A retriever whose connection is opened again once if the server closed
     it: a dropped connection must not throw away an hour of measurements."""
 
-    def __init__(self, make_retriever, open_connection):
+    def __init__(self, make_retriever, open_connection, label: str = "", total: int = 0):
         self._make = make_retriever
         self._open = open_connection
         self._conn = open_connection()
         self._retriever = make_retriever(self._conn)
+        self._label, self._total, self._done = label, total, 0
 
     def __call__(self, question: str, user_level: int) -> list[Passage]:
+        import sys
+
         import psycopg
 
+        self._done += 1
+        if self._total and self._done % 10 == 0:  # a long run shows it is moving
+            print(f"{self._label}: {self._done}/{self._total}", file=sys.stderr, flush=True)
         try:
             return self._retriever.search(question, user_level)
         except psycopg.OperationalError:
@@ -550,6 +556,8 @@ def main(argv: list[str] | None = None) -> None:
                 c, embedder, r, settings.retrieval_candidates, top, method=m
             ),
             lambda: connect(settings.supabase_db_url.get_secret_value(), settings.db_schema),
+            label=name,
+            total=len(questions) + 1,
         )
         try:
             search(questions[0].question, args.level)  # warm-up, not timed
