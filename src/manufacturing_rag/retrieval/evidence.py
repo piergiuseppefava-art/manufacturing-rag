@@ -29,6 +29,7 @@ from pathlib import Path
 from manufacturing_rag.retrieval.search import Passage
 from manufacturing_rag.retrieval.tables import (
     Calculation,
+    CalculationError,
     CalculationResult,
     calculate,
     comparison,
@@ -197,15 +198,18 @@ def check_calculations(
         expected = spec["distinti"] if isinstance(spec["distinti"], list) else [spec["distinti"]]
         results = []
         for (start, end), wanted in zip(periods, expected, strict=True):
-            result = run(
-                Calculation(
-                    Path(spec["file"]).stem,
-                    "count_distinct",
-                    spec["colonna"],
-                    date.fromisoformat(start) if start else None,
-                    date.fromisoformat(end) if end else None,
-                )
+            calculation = Calculation(
+                Path(spec["file"]).stem,
+                "count_distinct",
+                spec["colonna"],
+                date.fromisoformat(start) if start else None,
+                date.fromisoformat(end) if end else None,
             )
+            try:
+                result = run(calculation)
+            except CalculationError as exc:  # e.g. a corpus loaded without its tables
+                checks.append(CalculationCheck(q.id, f"not run: {exc}", None, wanted))
+                continue
             results.append(result)
             checks.append(CalculationCheck(q.id, result.describe(), result.value, wanted))
         if len(results) == 2:

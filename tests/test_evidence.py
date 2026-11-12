@@ -176,3 +176,31 @@ def test_course_counts_are_checked_on_the_data():
     assert asked[0].table == "fatture" and asked[0].operation == "count_distinct"
     assert asked[0].date_to == date(2026, 6, 1)
     assert comparisons == ["q20: da 60 a 54: differenza -6, variazione -10%"]
+
+
+def test_counts_that_cannot_run_are_reported_not_fatal():
+    from manufacturing_rag.retrieval.evidence import check_calculations
+    from manufacturing_rag.retrieval.tables import CalculationError
+
+    q = Question(
+        "q19",
+        "Quanti clienti?",
+        "sviluppo",
+        "conta",
+        (),
+        {
+            "file": "fatture.csv",
+            "colonna": "codice_cliente",
+            "da": None,
+            "a_escluso": None,
+            "distinti": 54,
+        },
+    )
+
+    def run(_calculation):
+        raise CalculationError("no table named 'fatture' is available")
+
+    checks, comparisons = check_calculations([q], run)
+    assert [(c.question_id, c.passed) for c in checks] == [("q19", False)]
+    assert checks[0].description.startswith("not run: no table named")
+    assert comparisons == []
