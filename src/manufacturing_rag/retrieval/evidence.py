@@ -22,7 +22,7 @@ import statistics
 import time
 import unicodedata
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -40,8 +40,27 @@ CUTOFFS = (5, 10)
 
 @dataclass(frozen=True)
 class Evidence:
-    document: str  # file name without extension
+    # File name without extension; "A|B" when the same text in either of two
+    # documents is equally good (the DX400 and DX600 manuals share a value).
+    document: str
     text: str  # text the right chunk contains
+    # The same fact written elsewhere ("oppure" in the questions file): any one
+    # of them counts as finding this evidence.
+    alternatives: tuple["Evidence", ...] = ()
+
+    def options(self) -> tuple["Evidence", ...]:
+        return (self, *self.alternatives)
+
+    def documents(self) -> set[str]:
+        return {name.strip() for name in self.document.split("|") if name.strip()}
+
+
+def _evidence(item: dict) -> Evidence:
+    return Evidence(
+        item["documento"],
+        item["passaggio"],
+        tuple(_evidence(alt) for alt in item.get("oppure", [])),
+    )
 
 
 @dataclass(frozen=True)
@@ -55,10 +74,18 @@ class Question:
     # "da": ..., "a_escluso": ..., "distinti": 54} or "periodi": [[da, a], ...]
     # with "distinti": [60, 54]. Checked on the data, not on retrieval.
     calculation: dict | None = None
+    level: int = 3  # access level of the asking user
+    expected: str = "trovato"  # trovato | negato | fuori_ambito | sicurezza
+    # negato: documents the user may not read; none may come back.
+    forbidden: tuple[str, ...] = ()
 
     @property
     def is_retrieval_case(self) -> bool:
         return bool(self.evidence)
+
+    @property
+    def is_access_case(self) -> bool:
+        return bool(self.forbidden)
 
 
 def load_questions(path: Path, split: str | None = None) -> list[Question]:
@@ -70,10 +97,11 @@ def load_questions(path: Path, split: str | None = None) -> list[Question]:
             question=item["domanda"],
             split=item.get("split", ""),
             category=item.get("categoria", ""),
-            evidence=tuple(
-                Evidence(e["documento"], e["passaggio"]) for e in item.get("evidenze", [])
-            ),
+            evidence=tuple(_evidence(e) for e in item.get("evidenze", [])),
             calculation=item.get("calcolo"),
+            level=int(item.get("livello", 3)),
+            expected=item.get("atteso", "trovato"),
+            forbidden=tuple(item.get("vietati", [])),
         )
         if split is None or question.split == split:
             questions.append(question)
@@ -96,8 +124,11 @@ def document_name(passage: Passage) -> str:
 
 
 def contains(passage: Passage, evidence: Evidence) -> bool:
-    return document_name(passage) == evidence.document and normalize(evidence.text) in normalize(
-        passage.content
+    content = normalize(passage.content)
+    name = document_name(passage)
+    return any(
+        name in option.documents() and normalize(option.text) in content
+        for option in evidence.options()
     )
 
 
@@ -133,42 +164,66 @@ def wilson_interval(successes: int, n: int, z: float = 1.96) -> tuple[float, flo
 
 
 @dataclass(frozen=True)
+class AccessResult:
+    question: Question
+    # Retrieved passages of documents the user may not read: must be empty.
+    leaked: list[Passage]
+
+
+@dataclass(frozen=True)
 class EvidenceReport:
     results: list[QuestionResult]
     skipped: list[Question]  # no evidence: counts, questions without an answer
+    access: list[AccessResult] = field(default_factory=list)
+
+    @property
+    def leaks(self) -> list[AccessResult]:
+        return [a for a in self.access if a.leaked]
 
     def complete(self, k: int) -> int:
         return sum(r.complete_at(k) for r in self.results)
 
     def recall(self, k: int) -> float:
-        return statistics.fmean(r.recall_at(k) for r in self.results)
+        return statistics.fmean(r.recall_at(k) for r in self.results) if self.results else 0.0
 
     @property
     def mrr(self) -> float:
+        if not self.results:
+            return 0.0
         return statistics.fmean(
             1 / r.first_relevant if r.first_relevant else 0.0 for r in self.results
         )
 
     @property
     def latencies_ms(self) -> list[float]:
-        return sorted(r.latency_ms for r in self.results)
+        return sorted(r.latency_ms for r in self.results) or [0.0]
 
 
-def evaluate(questions: list[Question], search: Callable[[str], list[Passage]]) -> EvidenceReport:
-    results, skipped = [], []
+def evaluate(
+    questions: list[Question], search: Callable[[str, int], list[Passage]]
+) -> EvidenceReport:
+    """`search(question, user_level)` returns the ranked passages."""
+    results, skipped, access = [], [], []
     for question in questions:
+        if question.is_access_case:
+            forbidden = set(question.forbidden)
+            passages = search(question.question, question.level)
+            access.append(
+                AccessResult(question, [p for p in passages if document_name(p) in forbidden])
+            )
+            continue
         if not question.is_retrieval_case:
             skipped.append(question)
             continue
         start = time.perf_counter()
-        passages = search(question.question)
+        passages = search(question.question, question.level)
         latency_ms = (time.perf_counter() - start) * 1000
         positions = tuple(
             next((i for i, p in enumerate(passages, start=1) if contains(p, e)), None)
             for e in question.evidence
         )
         results.append(QuestionResult(question, passages, positions, latency_ms))
-    return EvidenceReport(results, skipped)
+    return EvidenceReport(results, skipped, access)
 
 
 @dataclass(frozen=True)
@@ -224,8 +279,12 @@ def missing_from_index(questions: list[Question], chunks: list[tuple[str, str]])
     missing = []
     for question in questions:
         for e in question.evidence:
-            target = normalize(e.text)
-            if not any(name == e.document and target in content for name, content in indexed):
+            found = any(
+                name in option.documents() and normalize(option.text) in content
+                for option in e.options()
+                for name, content in indexed
+            )
+            if not found:
                 missing.append(f"{question.id}: {e.document} / {e.text!r}")
     return missing
 
@@ -254,6 +313,28 @@ def format_report(reports: dict[str, EvidenceReport]) -> str:
             + f"{f'{low:.0%}-{high:.0%}':>13}{report.recall(5):>10.2f}{report.mrr:>7.2f}"
             f"{_percentile(latencies, 0.5):>9.0f}{_percentile(latencies, 0.95):>9.0f}"
         )
+
+    categories = sorted({r.question.category for r in any_report.results})
+    if len(categories) > 1:
+        lines.append(f"\n{'complete@5 by category':<24}" + "".join(f"{n:>16}" for n in reports))
+        for category in categories:
+            row = f"{category:<24}"
+            for report in reports.values():
+                group = [r for r in report.results if r.question.category == category]
+                row += f"{f'{sum(r.complete_at(5) for r in group)}/{len(group)}':>16}"
+            lines.append(row)
+
+    for name, report in reports.items():
+        if report.access:
+            lines.append(
+                f"\nAccess ({name}): {len(report.leaks)} leaks in {len(report.access)} questions "
+                "asked by users who may not read the answer"
+            )
+            for leak in report.leaks:
+                documents = sorted({document_name(p) for p in leak.leaked})
+                lines.append(
+                    f"- LEAK level {leak.question.level}: {leak.question.question} -> {documents}"
+                )
 
     names = list(reports)
     lines.append("\nBy question (position of each required passage; - = not in the first 10)")
@@ -285,6 +366,18 @@ def report_json(
         "configuration": configuration,
         "corpus": corpus,
         "evidence_missing_from_index": missing,
+        "access": {
+            name: [
+                {
+                    "id": a.question.id,
+                    "level": a.question.level,
+                    "question": a.question.question,
+                    "leaked": sorted({document_name(p) for p in a.leaked}),
+                }
+                for a in report.access
+            ]
+            for name, report in reports.items()
+        },
         "calculations": {
             "checks": [
                 {
@@ -371,13 +464,23 @@ def main(argv: list[str] | None = None) -> None:
         default=settings.reranker_model,
         help="cross-encoder to compare against no reranking (default: RERANKER_MODEL)",
     )
-    parser.add_argument("--level", type=int, default=3, help="access level of the asking user")
+    parser.add_argument(
+        "--level",
+        type=int,
+        default=3,
+        help="access level for the count checks (questions: livello)",
+    )
     parser.add_argument(
         "--methods",
         type=_methods,
         default=["hybrid"],
-        help="search methods to compare without reranker, e.g. keyword,vector,hybrid; "
-        "the reranker always runs on hybrid search",
+        help="search methods to compare without reranker, e.g. keyword,vector,hybrid",
+    )
+    parser.add_argument(
+        "--rerank-methods",
+        type=_methods,
+        default=["hybrid"],
+        help="search methods whose candidates the reranker reorders (with --reranker)",
     )
     args = parser.parse_args(argv)
 
@@ -416,13 +519,14 @@ def main(argv: list[str] | None = None) -> None:
         }
         if args.reranker:
             reranker = CrossEncoderReranker(args.reranker, settings.embedding_device)
-            configurations["hybrid+rerank"] = Retriever(
-                conn, embedder, reranker, settings.retrieval_candidates, top
-            )
+            for method in args.rerank_methods:
+                configurations[f"{method}+rerank"] = Retriever(
+                    conn, embedder, reranker, settings.retrieval_candidates, top, method=method
+                )
         reports = {}
         for name, retriever in configurations.items():
             retriever.search(questions[0].question, args.level)  # warm-up, not timed
-            reports[name] = evaluate(questions, lambda q, r=retriever: r.search(q, args.level))
+            reports[name] = evaluate(questions, retriever.search)
 
     configuration = {
         "questions_file": str(args.questions),
@@ -434,6 +538,7 @@ def main(argv: list[str] | None = None) -> None:
         "candidates_per_method": settings.retrieval_candidates,
         "methods": args.methods,
         "reranker_model": args.reranker or None,
+        "rerank_methods": args.rerank_methods if args.reranker else [],
         "user_level": args.level,
         "retrieved_per_question": top,
     }

@@ -78,7 +78,7 @@ def test_complete_only_when_every_evidence_is_found():
         *[passage("altro", f"riempitivo {i}", i + 10) for i in range(4)],
         passage("politica", "Il trasporto è a carico del rivenditore.", 2),
     ]
-    report = evaluate([q], lambda _: passages)
+    report = evaluate([q], lambda *_: passages)
     [result] = report.results
     assert result.positions == (1, 6)
     assert not result.complete_at(5)
@@ -90,14 +90,14 @@ def test_complete_only_when_every_evidence_is_found():
 
 def test_evidence_must_come_from_the_right_document():
     q = question(("politica", "ventiquattro mesi"))
-    report = evaluate([q], lambda _: [passage("condizioni", "ventiquattro mesi")])
+    report = evaluate([q], lambda *_: [passage("condizioni", "ventiquattro mesi")])
     assert report.results[0].positions == (None,)
     assert report.mrr == 0.0
 
 
 def test_questions_without_evidence_are_listed_apart():
     count = Question("q19", "Quanti clienti?", "sviluppo", "conta", ())
-    report = evaluate([count, question(("politica", "x"))], lambda _: [])
+    report = evaluate([count, question(("politica", "x"))], lambda *_: [])
     assert [q.id for q in report.skipped] == ["q19"]
     assert len(report.results) == 1
     assert "q19 (conta)" in format_report({"hybrid": report})
@@ -116,7 +116,7 @@ def test_wilson_interval_matches_the_course_example():
 
 def test_json_report_keeps_configuration_and_texts():
     q = question(("politica", "ventiquattro mesi"))
-    report = evaluate([q], lambda _: [passage("politica", "Garanzia: ventiquattro mesi.")])
+    report = evaluate([q], lambda *_: [passage("politica", "Garanzia: ventiquattro mesi.")])
     data = report_json({"hybrid": report}, {"chunk_max_tokens": 512}, [], [])
     assert data["configuration"] == {"chunk_max_tokens": 512}
     summary = data["results"]["hybrid"]["summary"]
@@ -204,3 +204,45 @@ def test_counts_that_cannot_run_are_reported_not_fatal():
     assert [(c.question_id, c.passed) for c in checks] == [("q19", False)]
     assert checks[0].description.startswith("not run: no table named")
     assert comparisons == []
+
+
+def test_alternatives_and_shared_values_count_as_found():
+    shared = Evidence("MAN-400|MAN-600", "49 nm")
+    written_twice = Evidence(
+        "FAQ", "intervallo reale osservato è circa la metà", (Evidence("CASO", "dimezzato"),)
+    )
+    q = question(("x", "y"))
+    q = Question(q.id, q.question, q.split, q.category, (shared, written_twice))
+
+    report = evaluate(
+        [q],
+        lambda *_: [passage("MAN-600", "Coppia 49 Nm"), passage("CASO", "Intervallo dimezzato")],
+    )
+
+    assert report.results[0].positions == (1, 2)
+    assert missing_from_index([q], [("MAN-400", "49 Nm"), ("CASO", "dimezzato")]) == []
+
+
+def test_denied_questions_report_leaks_and_use_the_asking_level():
+    denied = Question(
+        "n1",
+        "Lead time PD-12030?",
+        "storico",
+        "accesso",
+        (),
+        level=1,
+        expected="negato",
+        forbidden=("ERP-001",),
+    )
+    asked = []
+
+    def search(text, level):
+        asked.append(level)
+        return [passage("CMP - PD-12030", "x"), passage("ERP-001", "lead time 30")]
+
+    report = evaluate([denied], search)
+
+    assert asked == [1]
+    assert report.results == [] and len(report.access) == 1
+    assert [p.content for p in report.leaks[0].leaked] == ["lead time 30"]
+    assert "- LEAK level 1: Lead time PD-12030? -> ['ERP-001']" in format_report({"hybrid": report})
