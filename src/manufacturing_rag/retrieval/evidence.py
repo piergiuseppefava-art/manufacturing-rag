@@ -23,10 +23,16 @@ import time
 import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from manufacturing_rag.retrieval.search import Passage
+from manufacturing_rag.retrieval.tables import (
+    Calculation,
+    CalculationResult,
+    calculate,
+    comparison,
+)
 
 CUTOFFS = (5, 10)
 
@@ -44,6 +50,10 @@ class Question:
     split: str
     category: str
     evidence: tuple[Evidence, ...]
+    # Course format for counts: {"file": "fatture.csv", "colonna": "codice_cliente",
+    # "da": ..., "a_escluso": ..., "distinti": 54} or "periodi": [[da, a], ...]
+    # with "distinti": [60, 54]. Checked on the data, not on retrieval.
+    calculation: dict | None = None
 
     @property
     def is_retrieval_case(self) -> bool:
@@ -62,6 +72,7 @@ def load_questions(path: Path, split: str | None = None) -> list[Question]:
             evidence=tuple(
                 Evidence(e["documento"], e["passaggio"]) for e in item.get("evidenze", [])
             ),
+            calculation=item.get("calcolo"),
         )
         if split is None or question.split == split:
             questions.append(question)
@@ -159,6 +170,49 @@ def evaluate(questions: list[Question], search: Callable[[str], list[Passage]]) 
     return EvidenceReport(results, skipped)
 
 
+@dataclass(frozen=True)
+class CalculationCheck:
+    question_id: str
+    description: str  # what was computed, as CalculationResult.describe()
+    value: object
+    expected: object
+
+    @property
+    def passed(self) -> bool:
+        return self.value == self.expected
+
+
+def check_calculations(
+    questions: list[Question], run: Callable[[Calculation], CalculationResult]
+) -> tuple[list[CalculationCheck], list[str]]:
+    """Run each question's expected count on the complete table (lesson 4.4:
+    verify counts on the data, not on the RAG's answer). Returns the checks
+    and the comparisons between periods."""
+    checks, comparisons = [], []
+    for q in questions:
+        spec = q.calculation
+        if not spec:
+            continue
+        periods = spec.get("periodi") or [[spec.get("da"), spec.get("a_escluso")]]
+        expected = spec["distinti"] if isinstance(spec["distinti"], list) else [spec["distinti"]]
+        results = []
+        for (start, end), wanted in zip(periods, expected, strict=True):
+            result = run(
+                Calculation(
+                    Path(spec["file"]).stem,
+                    "count_distinct",
+                    spec["colonna"],
+                    date.fromisoformat(start) if start else None,
+                    date.fromisoformat(end) if end else None,
+                )
+            )
+            results.append(result)
+            checks.append(CalculationCheck(q.id, result.describe(), result.value, wanted))
+        if len(results) == 2:
+            comparisons.append(f"{q.id}: {comparison(*results)}")
+    return checks, comparisons
+
+
 def missing_from_index(questions: list[Question], chunks: list[tuple[str, str]]) -> list[str]:
     """Evidence no indexed chunk contains: an extraction problem, not a search
     one (lesson 3.1: "Estratta bene?"). `chunks` is (document name, content)."""
@@ -218,6 +272,7 @@ def report_json(
     configuration: dict,
     corpus: list[dict],
     missing: list[str],
+    calculations: tuple[list[CalculationCheck], list[str]] = ([], []),
 ) -> dict:
     """Everything needed to trace a result: settings, documents, full texts."""
     n = len(next(iter(reports.values())).results)
@@ -226,6 +281,19 @@ def report_json(
         "configuration": configuration,
         "corpus": corpus,
         "evidence_missing_from_index": missing,
+        "calculations": {
+            "checks": [
+                {
+                    "question": c.question_id,
+                    "computed": c.description,
+                    "value": str(c.value),
+                    "expected": str(c.expected),
+                    "passed": c.passed,
+                }
+                for c in calculations[0]
+            ],
+            "comparisons": calculations[1],
+        },
         "results": {
             name: {
                 "summary": {
@@ -334,6 +402,7 @@ def main(argv: list[str] | None = None) -> None:
             )
         ]
         missing = missing_from_index(questions, chunks)
+        calculations = check_calculations(questions, lambda c: calculate(conn, c, args.level))
 
         configurations = {
             method: Retriever(
@@ -367,7 +436,9 @@ def main(argv: list[str] | None = None) -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
         json.dumps(
-            report_json(reports, configuration, corpus, missing), ensure_ascii=False, indent=1
+            report_json(reports, configuration, corpus, missing, calculations),
+            ensure_ascii=False,
+            indent=1,
         )
         + "\n",
         encoding="utf-8",
@@ -377,4 +448,12 @@ def main(argv: list[str] | None = None) -> None:
     if missing:
         print("\nEvidence that no indexed chunk contains (extraction, not search):")
         print("\n".join(f"- {m}" for m in missing))
+    checks, comparisons = calculations
+    if checks:
+        print("\nCounts on the complete tables (lesson 4.4):")
+        for check in checks:
+            outcome = "OK" if check.passed else f"WRONG, expected {check.expected}"
+            print(f"- {check.question_id}: {check.description}  {outcome}")
+        for line in comparisons:
+            print(f"- {line}")
     print(f"\nReport: {args.output}")

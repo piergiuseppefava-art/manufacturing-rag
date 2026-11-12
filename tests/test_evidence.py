@@ -124,3 +124,55 @@ def test_json_report_keeps_configuration_and_texts():
     retrieved = data["results"]["hybrid"]["questions"][0]["retrieved"]
     assert retrieved[0]["content"] == "Garanzia: ventiquattro mesi."
     assert retrieved[0]["document"] == "politica"
+
+
+def test_course_counts_are_checked_on_the_data():
+    from datetime import date
+
+    from manufacturing_rag.retrieval.evidence import check_calculations
+    from manufacturing_rag.retrieval.tables import CalculationResult
+
+    single = Question(
+        "q19",
+        "Quanti clienti?",
+        "sviluppo",
+        "conta",
+        (),
+        {
+            "file": "fatture.csv",
+            "colonna": "codice_cliente",
+            "da": "2026-03-01",
+            "a_escluso": "2026-06-01",
+            "distinti": 54,
+        },
+    )
+    two = Question(
+        "q20",
+        "Di quanto sono calati i fornitori?",
+        "sviluppo",
+        "conta",
+        (),
+        {
+            "file": "acquisti.csv",
+            "colonna": "codice_fornitore",
+            "periodi": [["2025-12-01", "2026-03-01"], ["2026-03-01", "2026-06-01"]],
+            "distinti": [60, 54],
+        },
+    )
+    asked = []
+
+    def run(calculation):
+        asked.append(calculation)
+        value = {"fatture": 54, "acquisti": 60 if calculation.date_from.month == 12 else 54}
+        return CalculationResult(calculation, value[calculation.table], 100, "data")
+
+    checks, comparisons = check_calculations([single, two], run)
+
+    assert [(c.question_id, c.value, c.passed) for c in checks] == [
+        ("q19", 54, True),
+        ("q20", 60, True),
+        ("q20", 54, True),
+    ]
+    assert asked[0].table == "fatture" and asked[0].operation == "count_distinct"
+    assert asked[0].date_to == date(2026, 6, 1)
+    assert comparisons == ["q20: da 60 a 54: differenza -6, variazione -10%"]
