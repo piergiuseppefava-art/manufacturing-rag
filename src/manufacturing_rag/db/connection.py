@@ -1,3 +1,6 @@
+from collections.abc import Iterator
+from contextlib import contextmanager
+
 import psycopg
 from psycopg import sql
 from psycopg_pool import ConnectionPool
@@ -41,3 +44,32 @@ def create_pool(conninfo: str, max_size: int = 5, schema: str = DEFAULT_SCHEMA) 
         configure=lambda conn: conn.execute(_search_path(schema)),
         open=True,
     )
+
+
+LEVELS = (1, 2, 3)
+
+
+@contextmanager
+def as_level(
+    conn: psycopg.Connection, level: int, settings: dict[str, str] | None = None
+) -> Iterator[psycopg.Connection]:
+    """A transaction run as the database role of an access level
+    (0008_level_roles.sql): row level security then returns only rows that
+    level may read, whatever the queries inside ask for, and nothing can be
+    written. Queries still filter by level themselves: two defences.
+
+    `settings` are set for the transaction in the same round trip, e.g.
+    {"hnsw.iterative_scan": "relaxed_order"}.
+    """
+    if level not in LEVELS:
+        raise ValueError(f"level must be one of {LEVELS}, not {level!r}")
+    statements = [sql.SQL("set local role {}").format(sql.Identifier(f"rag_level_{level}"))]
+    statements += [
+        sql.SQL("set local {} = {}").format(
+            sql.SQL(".").join(map(sql.Identifier, name.split("."))), sql.Literal(value)
+        )
+        for name, value in (settings or {}).items()
+    ]
+    with conn.transaction():
+        conn.execute(sql.SQL("; ").join(statements))
+        yield conn

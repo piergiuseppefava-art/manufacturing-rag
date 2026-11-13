@@ -10,6 +10,7 @@ from datetime import date
 
 import psycopg
 
+from manufacturing_rag.db.connection import LEVELS, as_level
 from manufacturing_rag.ingestion.embeddings import Embedder
 from manufacturing_rag.ingestion.store import vector_literal
 from manufacturing_rag.retrieval.reranker import Reranker
@@ -143,7 +144,7 @@ class Retriever:
     def search(self, query: str, user_level: int | None, on: date | None = None) -> list[Passage]:
         """Best passages for `query` that a user of `user_level` may read,
         from the documents used on day `on` (default: today)."""
-        if user_level is None:
+        if user_level not in LEVELS:  # None or unknown: reads nothing
             return []
         params = {
             "on": on or date.today(),
@@ -157,9 +158,8 @@ class Retriever:
             "use_vector": self.method in ("hybrid", "vector"),
             "use_keyword": self.method in ("hybrid", "keyword"),
         }
-        with self.conn.transaction():
-            if self._iterative_scan:
-                self.conn.execute("set local hnsw.iterative_scan = relaxed_order")
+        settings = {"hnsw.iterative_scan": "relaxed_order"} if self._iterative_scan else None
+        with as_level(self.conn, user_level, settings):
             rows = self.conn.execute(_SEARCH_SQL, params).fetchall()
         passages = [Passage(*row) for row in rows]
 

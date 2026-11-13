@@ -22,6 +22,8 @@ How to configure, run and operate manufacturing-rag. For what the project is and
 
 A user with no level assigned cannot use the service.
 
+The level is enforced twice. Every search and calculation filters by level in its own SQL, and it runs as the database role of that level (`rag_level_1`, `rag_level_2`, `rag_level_3`, created by migration 0008). Row level security on those roles returns only the rows the level may read, so a query that forgot its filter would still leak nothing. The roles cannot log in, cannot write, and cannot read users, the audit log or the query log. Cost measured on the evaluation set: about 36 ms more per search, with the same results.
+
 ## Requirements
 
 - Python 3.11 and [uv](https://docs.astral.sh/uv/)

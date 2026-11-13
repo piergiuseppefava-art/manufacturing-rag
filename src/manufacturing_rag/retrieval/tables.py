@@ -16,6 +16,7 @@ from typing import Literal
 import psycopg
 from psycopg import sql
 
+from manufacturing_rag.db.connection import LEVELS, as_level
 from manufacturing_rag.ingestion.tabular import DATE, DECIMAL, INTEGER
 
 Operation = Literal["count_rows", "count_distinct", "sum"]
@@ -102,17 +103,18 @@ def comparison(first: CalculationResult, second: CalculationResult) -> str | Non
 
 def readable_tables(conn: psycopg.Connection, user_level: int | None) -> list[TableInfo]:
     """Active tables that a user of `user_level` may read."""
-    if user_level is None:
+    if user_level not in LEVELS:  # None or unknown: reads nothing
         return []
-    rows = conn.execute(
-        """
-        select t.name, t.column_types, t.row_count, d.id, d.source_id
-        from data_tables t join documents d on d.id = t.document_id
-        where d.status = 'active' and can_read(d.allowed_levels, %s::smallint)
-        order by t.name
-        """,
-        (user_level,),
-    ).fetchall()
+    with as_level(conn, user_level):
+        rows = conn.execute(
+            """
+            select t.name, t.column_types, t.row_count, d.id, d.source_id
+            from data_tables t join documents d on d.id = t.document_id
+            where d.status = 'active' and can_read(d.allowed_levels, %s::smallint)
+            order by t.name
+            """,
+            (user_level,),
+        ).fetchall()
     return [
         TableInfo(
             name,
@@ -189,7 +191,8 @@ def calculate(
         " join data_tables t on t.id = r.table_id"
         " join documents d on d.id = t.document_id where {}"
     ).format(measure, sql.SQL(" and ").join(conditions))
-    value, rows = conn.execute(query).fetchone()
+    with as_level(conn, user_level):
+        value, rows = conn.execute(query).fetchone()
     return CalculationResult(c, value, rows, date_column)
 
 
