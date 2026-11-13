@@ -360,6 +360,125 @@ def test_source_lifecycle_as_search_sees_it(conn, make_ingestor, docs):
     assert len(active_files()) == 1
 
 
+# === Validity periods (course lesson 4.1) ===
+
+VALIDITY_HEADER = "file;valido_dal;valido_fino_al_escluso\n"
+
+
+def periods(conn):
+    rows = conn.execute(
+        "select source_id, status, valid_from::text, valid_to::text from documents order by id"
+    ).fetchall()
+    return [(s.rsplit("/", 1)[-1], status, start, end) for s, status, start, end in rows]
+
+
+def test_periods_are_stored_and_the_validity_file_is_not_a_document(conn, make_ingestor, docs):
+    (docs / "_validita.csv").write_text(VALIDITY_HEADER + "SOP-012_rev C.md;2026-01-01;\n")
+
+    results = make_ingestor().ingest(docs, [1])
+
+    assert statuses(results) == {"SOP-012_rev C.md": "added"}
+    assert results[0].detail.endswith("valid 2026-01-01 to ... (excluded)")
+    assert periods(conn) == [("SOP-012_rev C.md", "active", "2026-01-01", None)]
+
+
+def test_new_dates_apply_without_reading_the_file(conn, make_ingestor, docs, parser, monkeypatch):
+    make_ingestor().ingest(docs, [1])
+    (docs / "_validita.csv").write_text(VALIDITY_HEADER + "SOP-012_rev C.md;;2027-01-01\n")
+    no_reading(monkeypatch, parser)
+
+    results = make_ingestor().ingest(docs, [1])
+
+    assert [(r.status, r.detail) for r in results] == [
+        ("reclassified", "valid ... to 2027-01-01 (excluded)")
+    ]
+    assert periods(conn) == [("SOP-012_rev C.md", "active", None, "2027-01-01")]
+
+
+def test_revisions_of_one_code_coexist_in_separate_periods(conn, make_ingestor, docs):
+    (docs / "SOP-012_rev D.md").write_text(LUBRIFICAZIONE.replace("500", "400"))
+    (docs / "_validita.csv").write_text(
+        VALIDITY_HEADER + "SOP-012_rev C.md;;2026-03-01\nSOP-012_rev D.md;2026-03-01;\n"
+    )
+
+    results = make_ingestor().ingest(docs, [1])
+
+    assert statuses(results) == {"SOP-012_rev C.md": "added", "SOP-012_rev D.md": "added"}
+    assert [row[1] for row in periods(conn)] == ["active", "active"]
+
+
+def test_overlapping_periods_are_a_conflict_not_a_choice(conn, make_ingestor, docs):
+    (docs / "SOP-012_rev D.md").write_text(LUBRIFICAZIONE.replace("500", "400"))
+    (docs / "_validita.csv").write_text(
+        VALIDITY_HEADER + "SOP-012_rev C.md;;2026-06-01\nSOP-012_rev D.md;2026-03-01;\n"
+    )
+
+    results = make_ingestor().ingest(docs, [1])
+
+    assert statuses(results) == {"SOP-012_rev C.md": "added", "SOP-012_rev D.md": "conflict"}
+    conflict = next(r for r in results if r.status == "conflict")
+    assert "already active from" in conflict.detail and "SOP-012_rev C.md" in conflict.detail
+    assert "fix the dates in _validita.csv" in conflict.detail
+    assert len(periods(conn)) == 1
+
+
+def test_dates_changed_into_an_overlap_keep_the_previous_period(conn, make_ingestor, docs):
+    (docs / "SOP-012_rev D.md").write_text(LUBRIFICAZIONE.replace("500", "400"))
+    (docs / "_validita.csv").write_text(
+        VALIDITY_HEADER + "SOP-012_rev C.md;;2026-03-01\nSOP-012_rev D.md;2026-03-01;\n"
+    )
+    make_ingestor().ingest(docs, [1])
+    (docs / "_validita.csv").write_text(
+        VALIDITY_HEADER + "SOP-012_rev C.md;;2026-03-01\nSOP-012_rev D.md;2026-01-01;\n"
+    )
+
+    results = make_ingestor().ingest(docs, [1])
+
+    assert statuses(results)["SOP-012_rev D.md"] == "conflict"
+    assert periods(conn)[1] == ("SOP-012_rev D.md", "active", "2026-03-01", None)
+
+
+def test_a_wrong_validity_file_stops_before_anything_is_written(conn, make_ingestor, docs):
+    from manufacturing_rag.ingestion.validity import ValidityError
+
+    (docs / "_validita.csv").write_text(VALIDITY_HEADER + "SOP-012_rev C.md;31/02/2026;\n")
+
+    with pytest.raises(ValidityError, match="is not a date"):
+        make_ingestor().ingest(docs, [1])
+    assert documents(conn) == []
+
+
+def test_listed_file_that_does_not_exist_is_reported(conn, make_ingestor, docs):
+    (docs / "_validita.csv").write_text(VALIDITY_HEADER + "SOP-099.md;2026-01-01;\n")
+
+    results = make_ingestor().ingest(docs, [1])
+
+    assert statuses(results) == {"SOP-012_rev C.md": "added", "SOP-099.md": "skipped"}
+    assert results[-1].detail == "listed in _validita.csv, file not found"
+
+
+def test_search_uses_the_revision_valid_on_the_day(conn, make_ingestor, docs):
+    from datetime import date
+
+    from manufacturing_rag.retrieval.search import Retriever
+    from tests.fakes import BagOfWordsEmbedder
+
+    embedder = BagOfWordsEmbedder()
+    (docs / "SOP-012_rev D.md").write_text(LUBRIFICAZIONE.replace("500", "400"))
+    (docs / "_validita.csv").write_text(
+        VALIDITY_HEADER + "SOP-012_rev C.md;;2026-03-01\nSOP-012_rev D.md;2026-03-01;\n"
+    )
+    make_ingestor(embedder).ingest(docs, [1])
+    retriever = Retriever(conn, embedder, top_k=10)
+
+    def revisions(day):
+        passages = retriever.search("ogni quante ore lubrificare le guide", 1, on=day)
+        return [(p.revision, p.valid_from, p.valid_to) for p in passages]
+
+    assert revisions(date(2026, 2, 28)) == [("C", None, date(2026, 3, 1))]
+    assert revisions(date(2026, 3, 1)) == [("D", date(2026, 3, 1), None)]
+
+
 # === Skipped files and failures ===
 
 

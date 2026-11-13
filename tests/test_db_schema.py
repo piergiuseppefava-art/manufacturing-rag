@@ -48,6 +48,7 @@ def test_migrations_are_applied_once(db_uri):
         "0004_user_access.sql",
         "0005_query_log.sql",
         "0006_data_tables.sql",
+        "0007_validity_periods.sql",
     ]
     assert apply_migrations(db_uri) == []
 
@@ -119,14 +120,71 @@ def test_new_version_allowed_once_old_one_is_superseded(conn):
 def test_same_document_code_active_once_per_language(conn):
     insert_document(conn, source_id="sop-012-it.pdf", doc_code="SOP-012", language="it")
     insert_document(conn, source_id="sop-012-en.pdf", doc_code="SOP-012", language="en")
-    with pytest.raises(psycopg.errors.UniqueViolation):
+    with pytest.raises(psycopg.errors.ExclusionViolation):
         insert_document(conn, source_id="copia/sop-012-it.pdf", doc_code="SOP-012", language="it")
 
 
 def test_same_document_code_conflicts_when_language_is_unknown(conn):
     insert_document(conn, source_id="a.pdf", doc_code="SOP-012", language=None)
-    with pytest.raises(psycopg.errors.UniqueViolation):
+    with pytest.raises(psycopg.errors.ExclusionViolation):
         insert_document(conn, source_id="b.pdf", doc_code="SOP-012", language=None)
+
+
+# === Validity periods (course lesson 4.1) ===
+
+
+def test_same_code_in_periods_that_do_not_overlap(conn):
+    """Start included, end excluded: a version ending on 1 March and one
+    starting on 1 March do not overlap."""
+    insert_document(
+        conn,
+        source_id="cgv-2024.pdf",
+        doc_code="CGV",
+        valid_from="2024-03-01",
+        valid_to="2026-01-01",
+    )
+    insert_document(conn, source_id="cgv-2026.pdf", doc_code="CGV", valid_from="2026-01-01")
+    with pytest.raises(psycopg.errors.ExclusionViolation):
+        insert_document(conn, source_id="cgv-bozza.pdf", doc_code="CGV", valid_from="2025-12-31")
+
+
+def test_open_period_overlaps_every_other(conn):
+    insert_document(conn, source_id="cgv-2026.pdf", doc_code="CGV", valid_from="2026-01-01")
+    with pytest.raises(psycopg.errors.ExclusionViolation):
+        insert_document(conn, source_id="cgv.pdf", doc_code="CGV")
+
+
+def test_period_must_end_after_it_starts(conn):
+    with pytest.raises(psycopg.errors.CheckViolation):
+        insert_document(conn, valid_from="2026-03-01", valid_to="2026-03-01")
+
+
+def test_dates_cannot_be_changed_into_an_overlap(conn):
+    insert_document(conn, source_id="old.pdf", doc_code="CGV", valid_to="2026-01-01")
+    new = insert_document(conn, source_id="new.pdf", doc_code="CGV", valid_from="2026-01-01")
+    with pytest.raises(psycopg.errors.ExclusionViolation):
+        conn.execute("update documents set valid_from = '2025-06-01' where id = %s", (new,))
+
+
+@pytest.mark.parametrize(
+    "day, used",
+    [
+        ("2025-06-01", {"old.pdf", "senza-codice.pdf", "scaduto.pdf"}),
+        ("2026-01-01", {"new.pdf", "senza-codice.pdf", "scaduto.pdf"}),
+        ("2027-06-01", {"new.pdf", "senza-codice.pdf", "scaduto.pdf"}),
+    ],
+)
+def test_search_uses_the_version_valid_that_day(conn, day, used):
+    """Out of its period, a document is left out only if another version of
+    its code is valid that day; otherwise it is used and labelled."""
+    insert_document(conn, source_id="old.pdf", doc_code="CGV", valid_to="2026-01-01")
+    insert_document(conn, source_id="new.pdf", doc_code="CGV", valid_from="2026-01-01")
+    insert_document(conn, source_id="senza-codice.pdf", valid_to="2020-01-01")
+    insert_document(conn, source_id="scaduto.pdf", doc_code="TRA", valid_to="2026-03-01")
+    rows = conn.execute(
+        "select d.source_id from documents d where used_on(d, %s::date)", (day,)
+    ).fetchall()
+    assert {row[0] for row in rows} == used
 
 
 def test_same_file_content_is_not_ingested_twice(conn):

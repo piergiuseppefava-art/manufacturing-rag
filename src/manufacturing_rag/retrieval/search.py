@@ -1,10 +1,12 @@
 # Hybrid Search
 # Vector search (meaning, across languages) and keyword search (exact codes
 # such as E-4521 or 4500123456) run in one query and are merged with
-# Reciprocal Rank Fusion. Access level, document status and embedding model
-# are filtered inside each search, never after.
+# Reciprocal Rank Fusion. Access level, document status, validity on the
+# day of the question and embedding model are filtered inside each search,
+# never after.
 
 from dataclasses import dataclass, replace
+from datetime import date
 
 import psycopg
 
@@ -42,6 +44,7 @@ vector_hits as (
         join documents d on d.id = c.document_id
         where d.status = 'active'
           and can_read(d.allowed_levels, %(user_level)s::smallint)
+          and used_on(d, %(on)s::date)
           and c.embedding_model = %(model)s
         order by distance
         limit %(candidates)s
@@ -55,6 +58,7 @@ keyword_hits as (
     where c.fts @@ t.q
       and d.status = 'active'
       and can_read(d.allowed_levels, %(user_level)s::smallint)
+      and used_on(d, %(on)s::date)
       and c.embedding_model = %(model)s
     order by ts_rank_cd(c.fts, t.q) desc, c.id
     limit %(candidates)s
@@ -69,7 +73,8 @@ fused as (
     group by id
 )
 select c.id, d.id, d.title, d.doc_code, d.revision, d.source_id, d.source_url,
-       c.section, c.page_start, c.page_end, c.content, f.score::float
+       c.section, c.page_start, c.page_end, c.content, f.score::float,
+       d.valid_from, d.valid_to
 from fused f
 join chunks c on c.id = f.id
 join documents d on d.id = c.document_id
@@ -93,6 +98,8 @@ class Passage:
     page_end: int | None
     content: str
     score: float  # fusion score, or reranker score when a reranker ran
+    valid_from: date | None = None
+    valid_to: date | None = None  # excluded
 
 
 def supports_iterative_scan(conn: psycopg.Connection) -> bool:
@@ -133,11 +140,13 @@ class Retriever:
             supports_iterative_scan(conn) if iterative_scan is None else iterative_scan
         )
 
-    def search(self, query: str, user_level: int | None) -> list[Passage]:
-        """Best passages for `query` that a user of `user_level` may read."""
+    def search(self, query: str, user_level: int | None, on: date | None = None) -> list[Passage]:
+        """Best passages for `query` that a user of `user_level` may read,
+        from the documents used on day `on` (default: today)."""
         if user_level is None:
             return []
         params = {
+            "on": on or date.today(),
             "query": query,
             "stopwords": STOPWORDS,
             "vector": vector_literal(self.embedder.embed_query(query)),

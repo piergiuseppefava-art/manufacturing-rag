@@ -255,3 +255,48 @@ def test_prompt_covers_safety_device_bypass():
     # come first and bypass steps only as a documented authorized procedure.
     assert "Safety devices" in SYSTEM_PROMPT
     assert "only if a document presents them as an authorized procedure" in SYSTEM_PROMPT
+
+
+@pytest.mark.parametrize(
+    "start, end, state",
+    [
+        ("2026-03-01", "2027-03-01", "in vigore"),
+        ("2025-01-01", "2026-03-01", "SCADUTO, non più in vigore"),
+        ("2027-01-01", None, "NON ANCORA IN VIGORE"),
+    ],
+)
+def test_validity_note_says_whether_the_document_is_in_force(start, end, state):
+    from datetime import date
+
+    from manufacturing_rag.answering.generator import validity_note
+
+    passage = Passage(
+        **{
+            **TORQUES.__dict__,
+            "valid_from": date.fromisoformat(start),
+            "valid_to": date.fromisoformat(end) if end else None,
+        }
+    )
+    note = validity_note(passage, date(2026, 11, 13))
+    assert note.startswith(f"Validità: dal {start}")
+    assert note.endswith(f": {state} oggi (2026-11-13)")
+    assert validity_note(TORQUES, date(2026, 11, 13)) is None
+
+
+@pytest.mark.anyio
+async def test_expired_document_is_labelled_for_the_model_and_its_dates_may_be_quoted():
+    from datetime import date
+
+    expired = Passage(
+        **{**TORQUES.__dict__, "valid_from": date(2025, 1, 1), "valid_to": date(2026, 3, 1)}
+    )
+    model = FakeModel(
+        found("La tabella M10 era valida fino al 28 febbraio 2026: oggi è scaduta [1].", [1])
+    )
+
+    result = await generator(model).answer("Coppia M10?", [expired], today=date(2026, 11, 13))
+
+    assert "Validità: dal 2025-01-01 al 2026-03-01 escluso" in model.prompts[0][1].content
+    assert "SCADUTO" in model.prompts[0][1].content
+    assert result.status == "answered"
+    assert "Validità" in SYSTEM_PROMPT

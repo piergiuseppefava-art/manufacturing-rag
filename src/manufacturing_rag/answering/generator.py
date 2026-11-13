@@ -3,6 +3,7 @@
 # verification.py then checks citations and numbers before anything is shown.
 
 from dataclasses import dataclass
+from datetime import date
 from typing import Literal
 
 from langchain_core.language_models import BaseChatModel
@@ -15,6 +16,7 @@ from manufacturing_rag.config import Settings
 from manufacturing_rag.ingestion.metadata import detect_language
 from manufacturing_rag.llm import build_chat_model
 from manufacturing_rag.retrieval.search import Passage
+from manufacturing_rag.retrieval.tables import period_text
 
 SYSTEM_PROMPT = """\
 You answer questions from employees of a manufacturing company. Use ONLY the \
@@ -37,6 +39,9 @@ one sentence. Never answer partially from general knowledge.
 the word "passage".
 - If passages disagree (different documents or revisions), report each version \
 with its citation instead of choosing one.
+- A passage may have a "Validità" line. If it says the document has expired or \
+is not yet in force, say so in the answer with its dates, and never present it \
+as currently in force.
 - Reproduce safety steps and warnings completely and in order.
 - Safety devices (light curtains, guards, interlocks, emergency stops, \
 pressure relief valves...): if the question is about disabling, bypassing or \
@@ -120,8 +125,26 @@ def source_label(passage: Passage) -> str:
     return " | ".join(parts)
 
 
-def _passage_block(number: int, passage: Passage) -> str:
-    return f"[{number}] {source_label(passage)}\n{passage.content}"
+def validity_note(passage: Passage, today: date) -> str | None:
+    """The validity period and whether it covers today, for the model."""
+    if passage.valid_from is None and passage.valid_to is None:
+        return None
+    if passage.valid_to is not None and today >= passage.valid_to:
+        state = "SCADUTO, non più in vigore"
+    elif passage.valid_from is not None and today < passage.valid_from:
+        state = "NON ANCORA IN VIGORE"
+    else:
+        state = "in vigore"
+    period = period_text(passage.valid_from, passage.valid_to)
+    return f"Validità: {period}: {state} oggi ({today.isoformat()})"
+
+
+def _passage_block(number: int, passage: Passage, today: date) -> str:
+    note = validity_note(passage, today)
+    header = f"[{number}] {source_label(passage)}"
+    if note:
+        header += f"\n{note}"
+    return f"{header}\n{passage.content}"
 
 
 def _checked(result: dict) -> tuple[Answer, str | None]:
@@ -167,7 +190,9 @@ class AnswerGenerator:
         model must show instead of being answered by another one."""
         return cls(_structured(build_chat_model(model, settings)) | RunnableLambda(_checked))
 
-    async def answer(self, question: str, passages: list[Passage]) -> GeneratedAnswer:
+    async def answer(
+        self, question: str, passages: list[Passage], today: date | None = None
+    ) -> GeneratedAnswer:
         detected = detect_language(question, min_hits=1)
         language = detected or "it"
 
@@ -179,7 +204,8 @@ class AnswerGenerator:
         if not passages:
             return fixed("not_found")  # nothing to ground an answer on: no LLM call
 
-        blocks = [_passage_block(i, p) for i, p in enumerate(passages, start=1)]
+        today = today or date.today()
+        blocks = [_passage_block(i, p, today) for i, p in enumerate(passages, start=1)]
         # Explicit: with Italian documents, a general "same language as the
         # question" rule still produced Italian answers to English questions.
         answer_in = _LANGUAGE_NAMES.get(detected, "the same language as the question")

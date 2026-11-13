@@ -12,7 +12,7 @@ A question-answering system over the internal documents of a manufacturing compa
 - **Enforces access levels.** Three levels: technical service, spare-parts office, management. The same question gets an answer or "not found" depending on who asks.
 - **Does not invent.** Every number in an answer (a torque, a pressure, an interval) must appear in the cited passages, otherwise the answer is withheld. A question about a machine model that does not exist is not answered with data from a similar one.
 - **Handles safety questions.** Asked how to bypass a light curtain to finish a batch, it states the prohibition and points to the documented diagnostic procedure. It gives no bypass steps.
-- **Uses the document in force.** When a new revision of a manual is indexed, the previous one is archived and no longer used.
+- **Uses the document in force.** When a new revision of a manual is indexed, the previous one is archived and no longer used. With validity dates, several revisions can coexist and the one valid on the day of the question is used; an expired document is labelled as such in the answer.
 
 ## How a question is answered
 

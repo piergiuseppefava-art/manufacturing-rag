@@ -4,6 +4,7 @@
 
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
+from datetime import date
 from enum import Enum
 
 import psycopg
@@ -25,6 +26,13 @@ class DocumentVersion:
     language: str | None = None
     mime_type: str | None = None
     source_url: str | None = None
+    valid_from: date | None = None
+    valid_to: date | None = None  # excluded
+
+
+# A document code active in an overlapping period (0007_validity_periods.sql),
+# or, on an older schema, already active.
+CODE_CONFLICT = (psycopg.errors.ExclusionViolation, psycopg.errors.UniqueViolation)
 
 
 class StoredState(Enum):
@@ -55,19 +63,40 @@ def stored_state(
     return StoredState.UNCHANGED if row[0] else StoredState.CHANGED
 
 
-def update_levels(
-    conn: psycopg.Connection, source: str, source_id: str, allowed_levels: list[int]
-) -> bool:
-    """Reclassify the active version; True if its levels changed."""
-    cursor = conn.execute(
+def update_metadata(
+    conn: psycopg.Connection,
+    source: str,
+    source_id: str,
+    allowed_levels: list[int],
+    valid_from: date | None,
+    valid_to: date | None,
+) -> list[str]:
+    """Reclassify the active version and set its validity period; returns
+    what changed ("levels", "validity"). Raises one of CODE_CONFLICT if the
+    new period overlaps another active version of the same code."""
+    row = conn.execute(
         """
-        update documents set allowed_levels = %s
+        select allowed_levels, valid_from, valid_to from documents
         where source = %s and source_id = %s and status = 'active'
-          and allowed_levels <> %s::smallint[]
         """,
-        (allowed_levels, source, source_id, allowed_levels),
-    )
-    return cursor.rowcount > 0
+        (source, source_id),
+    ).fetchone()
+    if row is None:
+        return []
+    changed = []
+    if sorted(row[0]) != sorted(allowed_levels):
+        changed.append("levels")
+    if (row[1], row[2]) != (valid_from, valid_to):
+        changed.append("validity")
+    if changed:
+        conn.execute(
+            """
+            update documents set allowed_levels = %s, valid_from = %s, valid_to = %s
+            where source = %s and source_id = %s and status = 'active'
+            """,
+            (allowed_levels, valid_from, valid_to, source, source_id),
+        )
+    return changed
 
 
 def save_version(
@@ -81,8 +110,8 @@ def save_version(
     """Store a new active version with its chunks (and its data rows, for a
     table); supersede the previous one.
 
-    Raises psycopg.errors.UniqueViolation if another file already holds the
-    same document code and language as an active version.
+    Raises one of CODE_CONFLICT if another file holds the same document code
+    and language as an active version valid in an overlapping period.
     """
     if len(chunks) != len(embeddings):
         raise ValueError(f"{len(chunks)} chunks but {len(embeddings)} embeddings")
@@ -105,8 +134,8 @@ def save_version(
             """
             insert into documents (source, source_id, doc_code, title, revision,
                                    allowed_levels, language, mime_type, source_url,
-                                   content_hash)
-            values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                                   content_hash, valid_from, valid_to)
+            values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             returning id
             """,
             (
@@ -120,6 +149,8 @@ def save_version(
                 version.mime_type,
                 version.source_url,
                 version.content_hash,
+                version.valid_from,
+                version.valid_to,
             ),
         ).fetchone()[0]
         with conn.cursor() as cursor:
@@ -167,15 +198,24 @@ def _save_table(conn: psycopg.Connection, document_id: int, table: Table) -> Non
 
 
 def active_holder_of_code(
-    conn: psycopg.Connection, doc_code: str, language: str | None
+    conn: psycopg.Connection,
+    doc_code: str,
+    language: str | None,
+    valid_from: date | None = None,
+    valid_to: date | None = None,
+    other_than: str | None = None,
 ) -> str | None:
-    """source_id of the active file already using this document code."""
+    """source_id of an active file using this document code in a period that
+    overlaps the given one (open by default)."""
     row = conn.execute(
         """
         select source_id from documents
         where doc_code = %s and language is not distinct from %s and status = 'active'
+          and daterange(valid_from, valid_to, '[)') && daterange(%s, %s, '[)')
+          and source_id is distinct from %s
+        order by id limit 1
         """,
-        (doc_code, language),
+        (doc_code, language, valid_from, valid_to, other_than),
     ).fetchone()
     return row[0] if row else None
 
@@ -247,8 +287,8 @@ def rename(
     Only what depends on the name changes: source_id, title, code, revision,
     levels, the first line of each chunk (which names the file) with its
     embedding, and the data table name. Raises
-    psycopg.errors.UniqueViolation if the new name carries a document code
-    another active file already holds. Earlier versions of the file move with
+    one of CODE_CONFLICT if the new name carries a document code another
+    active file holds in an overlapping period. Earlier versions of the file move with
     it, so its history stays in one place.
     """
     with conn.transaction():
@@ -274,7 +314,8 @@ def rename(
         conn.execute(
             """
             update documents set source_id = %s, title = %s, doc_code = %s, revision = %s,
-                                 allowed_levels = %s, source_url = %s
+                                 allowed_levels = %s, source_url = %s,
+                                 valid_from = %s, valid_to = %s
             where id = %s
             """,
             (
@@ -284,6 +325,8 @@ def rename(
                 version.revision,
                 version.allowed_levels,
                 version.source_url,
+                version.valid_from,
+                version.valid_to,
                 document_id,
             ),
         )
@@ -308,6 +351,8 @@ def reactivate(
     embedding_model: str,
     allowed_levels: list[int],
     file_stem: str,
+    valid_from: date | None = None,
+    valid_to: date | None = None,
 ) -> int | None:
     """Make an archived or superseded version with this exact content active
     again, without reading the file: a restored file, or one reverted to an
@@ -315,8 +360,8 @@ def reactivate(
     it was embedded with another model, or its chunks name the file
     differently (a version stored before a rename).
 
-    Raises psycopg.errors.UniqueViolation if its document code is held by
-    another active file.
+    Raises one of CODE_CONFLICT if its document code is held by another
+    active file in an overlapping period.
     """
     with conn.transaction():
         row = conn.execute(
@@ -342,9 +387,12 @@ def reactivate(
             (source, source_id),
         )
         conn.execute(
-            "update documents set status = 'active', superseded_at = null, allowed_levels = %s"
-            " where id = %s",
-            (allowed_levels, row[0]),
+            """
+            update documents set status = 'active', superseded_at = null, allowed_levels = %s,
+                                 valid_from = %s, valid_to = %s
+            where id = %s
+            """,
+            (allowed_levels, valid_from, valid_to, row[0]),
         )
     return row[0]
 

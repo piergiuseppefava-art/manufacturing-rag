@@ -15,6 +15,11 @@ The files are copied unchanged from the course kits (downloaded 2026-11-12):
 | `markdown/` | `/corpus/rag-kit.zip`, `documenti/` | The same 6 documents as Markdown, used in the course's first lessons |
 | `domande-verifica.json` | `/corpus/rag-kit.zip` | 33 questions with expected answers and the passage that proves each one: 20 `sviluppo` (to tune the system), 10 `verifica` (regression), 3 `fuori_portata` (no answer in the documents) |
 
+`originali/_validita.csv` is ours, not the course's: the validity periods
+written in the documents themselves (the sales conditions in force from
+1 January 2026, the transport contract from 1 March 2026). The contract
+renews tacitly, so it has no certain end.
+
 The course's frozen final set `verifica-finale-v2.json` is kept out of the
 repository and is not opened until the final test, as the course requires.
 

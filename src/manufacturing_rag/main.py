@@ -3,6 +3,7 @@ import hmac
 import time
 import uuid
 from contextlib import asynccontextmanager
+from datetime import date
 from pathlib import Path
 
 import jwt
@@ -238,9 +239,10 @@ async def chat(
             reference, user.id, user.level, body.message, status, latency_ms=elapsed_ms, **fields
         )
 
-    # Per access level and index version: an answer built from documents one
-    # level may read is never served to another, nor after documents change.
-    key = f"{user.level}|{await rag.index_version()}|{body.message}"
+    # Per access level, index version and day: an answer built from documents
+    # one level may read is never served to another, nor after documents
+    # change, nor after midnight, when another version may come into force.
+    key = f"{user.level}|{await rag.index_version()}|{date.today()}|{body.message}"
     cached = cache.get(key)
     if cached is not None:
         elapsed_ms = (time.perf_counter() - start) * 1000

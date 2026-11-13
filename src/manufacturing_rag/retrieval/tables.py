@@ -78,7 +78,7 @@ class CalculationResult:
         }[c.operation]
         parts = [f"tabella {c.table}: {what}"]
         if self.date_column and (c.date_from or c.date_to):
-            parts.append(f"{self.date_column} {_period(c.date_from, c.date_to)}")
+            parts.append(f"{self.date_column} {period_text(c.date_from, c.date_to)}")
         for column, value in c.filters:
             parts.append(f"{column} = {value}")
         return "; ".join(parts) + f" -> {_number(self.value)} (righe considerate: {self.rows})"
@@ -193,7 +193,7 @@ def calculate(
     return CalculationResult(c, value, rows, date_column)
 
 
-def _period(start: date | None, end: date | None) -> str:
+def period_text(start: date | None, end: date | None) -> str:
     """ISO dates for traceability, words for the answer: the model may write
     either, and the number check accepts only numbers present here."""
     last = end - timedelta(days=1) if end else None

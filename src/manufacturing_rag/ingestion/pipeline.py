@@ -15,6 +15,14 @@ from manufacturing_rag.ingestion.credentials import credential_locations
 from manufacturing_rag.ingestion.embeddings import EMBEDDING_DIMENSIONS, Embedder
 from manufacturing_rag.ingestion.metadata import detect_language, match_group
 from manufacturing_rag.ingestion.parsing import SUPPORTED_SUFFIXES, DocumentParser
+from manufacturing_rag.ingestion.validity import (
+    ALWAYS,
+    VALIDITY_FILE,
+    Period,
+    ValidityError,
+    read_all,
+    read_validity,
+)
 
 SOURCE = "filesystem"
 
@@ -43,6 +51,7 @@ class Ingestor:
         self.embedder = embedder
         self.doc_code_pattern = doc_code_pattern
         self.revision_pattern = revision_pattern
+        self.periods: dict[Path, Period] = {}  # from _validita.csv files
 
     def ingest(
         self, path: Path, allowed_levels: list[int], prune: bool = True, force: bool = False
@@ -53,19 +62,29 @@ class Ingestor:
         archived, so deleted procedures stop being answered from. With `force`,
         unchanged files are read and indexed again: needed after a change to
         how documents are read.
+
+        Validity periods come from _validita.csv files (see validity.py);
+        raises ValidityError, before anything is written, if one is wrong.
         """
         path = path.resolve()
         if path.is_file():
+            self.periods = read_validity(path.parent)
             return [self.ingest_file(path, allowed_levels, force)]
         if not path.is_dir():
             raise FileNotFoundError(path)
 
+        self.periods = read_all(path)
         files = sorted(
             p
             for p in path.rglob("*")
             if p.is_file()
+            and p.name != VALIDITY_FILE
             and not any(part.startswith((".", "~$")) for part in p.relative_to(path).parts)
         )
+        unknown = [
+            FileResult(str(listed), "skipped", f"listed in {VALIDITY_FILE}, file not found")
+            for listed in sorted(set(self.periods) - set(files))
+        ]
         # A file with the content of a vanished one was renamed or moved: it
         # keeps its document and chunks. The other vanished files are archived
         # before the rest is read, so a new revision that replaces a removed
@@ -78,9 +97,14 @@ class Ingestor:
                 renamed = self._renames(path, files, seen, allowed_levels)
             archived = store.archive_missing(self.conn, SOURCE, f"{path}/", seen)
         results = [renamed.get(p) or self.ingest_file(p, allowed_levels, force) for p in files]
-        return results + [
-            FileResult(source_id, "archived", "file no longer present") for source_id in archived
-        ]
+        return (
+            results
+            + [
+                FileResult(source_id, "archived", "file no longer present")
+                for source_id in archived
+            ]
+            + unknown
+        )
 
     def _renames(
         self, folder: Path, files: list[Path], seen: list[str], allowed_levels: list[int]
@@ -154,20 +178,16 @@ class Ingestor:
             doc_code=match_group(self.doc_code_pattern, new_stem),
             revision=match_group(self.revision_pattern, new_stem),
             language=language,
+            valid_from=self.period(path).valid_from,
+            valid_to=self.period(path).valid_to,
         )
         has_table = self.conn.execute(
             "select exists (select from data_tables where document_id = %s)", (old.id,)
         ).fetchone()[0]
         try:
             store.rename(self.conn, old.id, version, updates, new_stem if has_table else None)
-        except psycopg.errors.UniqueViolation:
-            holder = store.active_holder_of_code(self.conn, version.doc_code, language)
-            return FileResult(
-                str(path),
-                "conflict",
-                f"{version.doc_code} ({language}) is already active from {holder}; "
-                "archive or rename one of the two files",
-            )
+        except store.CODE_CONFLICT:
+            return self._conflict(version, other_than=old.source_id)
         chunks = [chunk for _, chunk in store.load_chunks(self.conn, old.id)]
         return FileResult(
             str(path),
@@ -192,10 +212,9 @@ class Ingestor:
         state = store.stored_state(
             self.conn, SOURCE, source_id, content_hash, self.embedder.model_name
         )
+        period = self.period(path)
         if state is store.StoredState.UNCHANGED and not force:
-            if store.update_levels(self.conn, SOURCE, source_id, allowed_levels):
-                return FileResult(source_id, "reclassified", f"levels {allowed_levels}")
-            return FileResult(source_id, "unchanged")
+            return self._update_metadata(path, allowed_levels, period)
         if not force:
             restored = self._reactivate(source_id, content_hash, allowed_levels, state)
             if restored is not None:
@@ -226,6 +245,8 @@ class Ingestor:
             revision=match_group(self.revision_pattern, path.stem),
             language=language,
             mime_type=mimetypes.guess_type(path.name)[0],
+            valid_from=period.valid_from,
+            valid_to=period.valid_to,
         )
         try:
             store.save_version(
@@ -236,14 +257,8 @@ class Ingestor:
                 self.embedder.model_name,
                 parsed.table,
             )
-        except psycopg.errors.UniqueViolation:
-            holder = store.active_holder_of_code(self.conn, version.doc_code, language)
-            return FileResult(
-                source_id,
-                "conflict",
-                f"{version.doc_code} ({language}) is already active from {holder}; "
-                "archive or rename one of the two files",
-            )
+        except store.CODE_CONFLICT:
+            return self._conflict(version)
         status = "added" if state is store.StoredState.NEW else "updated"
         warnings = list(parsed.warnings)
         credentials = _credentials_warning(parsed.chunks)
@@ -254,6 +269,8 @@ class Ingestor:
             detail = f"table, {len(parsed.table.rows)} rows ({columns})"
         else:
             detail = f"{len(parsed.chunks)} chunks"
+        if period != ALWAYS:
+            detail += f"; {period}"
         return FileResult(source_id, status, detail, "; ".join(warnings) or None)
 
     def _reactivate(
@@ -274,8 +291,10 @@ class Ingestor:
                 self.embedder.model_name,
                 allowed_levels,
                 Path(source_id).stem,
+                self.period(Path(source_id)).valid_from,
+                self.period(Path(source_id)).valid_to,
             )
-        except psycopg.errors.UniqueViolation:
+        except store.CODE_CONFLICT:
             return None  # read it normally: that path reports the conflict
         if document_id is None:
             return None
@@ -285,6 +304,63 @@ class Ingestor:
         else:
             status, detail = "updated", "earlier stored version active again, not read again"
         return FileResult(source_id, status, detail, _credentials_warning(chunks))
+
+    def period(self, path: Path) -> Period:
+        return self.periods.get(path, ALWAYS)
+
+    def _update_metadata(self, path: Path, allowed_levels: list[int], period: Period) -> FileResult:
+        """An unchanged file: new levels or a new validity period are applied
+        without reading it."""
+        source_id = str(path)
+        try:
+            changed = store.update_metadata(
+                self.conn, SOURCE, source_id, allowed_levels, period.valid_from, period.valid_to
+            )
+        except store.CODE_CONFLICT:
+            doc_code, language = self.conn.execute(
+                "select doc_code, language from documents"
+                " where source = %s and source_id = %s and status = 'active'",
+                (SOURCE, source_id),
+            ).fetchone()
+            holder = store.active_holder_of_code(
+                self.conn, doc_code, language, period.valid_from, period.valid_to, source_id
+            )
+            return FileResult(
+                source_id,
+                "conflict",
+                f"{doc_code} ({language}) {period} overlaps the version in {holder}; "
+                f"fix the dates in {VALIDITY_FILE} (the previous period is kept)",
+            )
+        if not changed:
+            return FileResult(source_id, "unchanged")
+        details = []
+        if "levels" in changed:
+            details.append(f"levels {allowed_levels}")
+        if "validity" in changed:
+            details.append(str(period) if period != ALWAYS else "valid without limits")
+        return FileResult(source_id, "reclassified", "; ".join(details))
+
+    def _conflict(
+        self, version: store.DocumentVersion, other_than: str | None = None
+    ) -> FileResult:
+        holder = store.active_holder_of_code(
+            self.conn,
+            version.doc_code,
+            version.language,
+            version.valid_from,
+            version.valid_to,
+            other_than,
+        )
+        if version.valid_from or version.valid_to:
+            period = Period(version.valid_from, version.valid_to)
+            fix = f"its period ({period}) overlaps; fix the dates in {VALIDITY_FILE}"
+        else:
+            fix = f"archive or rename one of the two files, or give them periods in {VALIDITY_FILE}"
+        return FileResult(
+            version.source_id,
+            "conflict",
+            f"{version.doc_code} ({version.language}) is already active from {holder}; {fix}",
+        )
 
 
 def _credentials_warning(chunks) -> str | None:
@@ -355,7 +431,12 @@ def main(argv: list[str] | None = None) -> None:
             settings.doc_code_pattern,
             settings.revision_pattern,
         )
-        results = ingestor.ingest(args.path, args.levels, prune=not args.no_prune, force=args.force)
+        try:
+            results = ingestor.ingest(
+                args.path, args.levels, prune=not args.no_prune, force=args.force
+            )
+        except ValidityError as exc:
+            raise SystemExit(f"nothing indexed: {exc}") from exc
 
     for result in results:
         print(f"{result.status:<12} {result.path}  {result.detail}".rstrip())

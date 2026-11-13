@@ -121,7 +121,16 @@ uv run manufacturing-rag-ingest <folder or file> --levels 1|2|1,2|3 [--no-prune]
 - **Formats:** PDF (also scanned), Word, Excel, PowerPoint, HTML, Markdown, CSV, images.
 - **Code and revision** are read from the file name, for example `SOP-012_rev C.pdf`, `CMP - PD-10012 - Motore.md` or `Distinta ricambi Rev2026-01.xlsx`. The code must be at the start of the name, possibly after a prefix such as `CMP - `: a code merely mentioned in the title is not the document's code. The formats can be configured with `DOC_CODE_PATTERN` and `REVISION_PATTERN`.
 - **New revision:** when `SOP-012_rev C.pdf` is replaced by `SOP-012_rev D.pdf`, rev C is archived and rev D indexed in the same run.
-- **Conflicts:** two active files with the same code in the same language are a conflict, which is reported and not indexed.
+- **Conflicts:** two active files with the same code in the same language and overlapping validity periods are a conflict, which is reported and not indexed.
+- **Validity periods:** a `_validita.csv` file in a folder (it can be edited with Excel) gives the period in which each file is valid. The start is included and the end excluded; an empty date leaves that side open, and files not listed are always valid. Dates are read on every run and applied without reading the documents again; a wrong date stops the run before anything is written.
+
+  ```
+  file;valido_dal;valido_fino_al_escluso;note
+  SOP-012_rev C.pdf;;2026-03-01;replaced by rev D
+  SOP-012_rev D.pdf;2026-03-01;;
+  ```
+
+  Several revisions of one code can then stay active: search uses the one valid on the day of the question. Overlapping periods are a conflict for a person to fix, never resolved by picking one. A document outside its period with no other version valid that day is still used, and the model is told it has expired or is not yet in force, and must say so.
 - **Excel:** each row becomes a text with its column names (`Codice: PD-15040 · Scaffale: C-07`), citable by sheet and row. Rows above the header, two-row headers with merged cells, empty rows and several tables in one sheet are recognised. Notes and cells outside a table are kept as notes of the sheet. A sheet with no recognisable header is indexed row by row with a **WARNING**.
 - **Hidden data in Excel:** hidden sheets, columns and rows are **not indexed** and are reported with a **WARNING**. To index them, make them visible in the file.
 - **Credentials:** a document that seems to contain passwords or keys is indexed with a **WARNING**. Whoever can read that document can receive them in an answer: remove them from the original document.
