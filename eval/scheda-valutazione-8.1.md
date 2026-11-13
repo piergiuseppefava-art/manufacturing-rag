@@ -2,7 +2,7 @@
 
 Scheda della lezione 8.1 del corso RAG Academy, compilata per il prototipo. Revisione: 13 novembre 2026.
 
-Progetto: RAG sui documenti tecnici di un costruttore di centri di lavoro CNC | Cliente: nessuno, azienda fittizia (prototipo da portfolio) | Referente e decisore: il proprietario del progetto | Stato: **collaudo** (sezione F da eseguire)
+Progetto: RAG sui documenti tecnici di un costruttore di centri di lavoro CNC | Cliente: nessuno, azienda fittizia (prototipo da portfolio) | Referente e decisore: il proprietario del progetto | Stato: **secondo collaudo eseguito**, esiti da confermare (sezione F)
 
 Le misure sono del 12-13 novembre 2026, sul Mac di sviluppo (Apple M1, 8 GB) e su Supabase (piano gratuito, eu-central-1). Ogni cifra rimanda a un rapporto in `eval/`. Dove serve un'ipotesi, è scritto "ipotesi".
 
@@ -159,3 +159,47 @@ Test eseguito una sola volta il 13 novembre 2026 dal commit 69fe13d, con `EMBEDD
   - f28 ora riporta lucchetto, attesa di 5 minuti e, per il lavoro in tensione, DPI e abilitazione PES/PAV;
   - le avvertenze aggiunte alle altre risposte sono pertinenti e brevi.
 - **Motivazione, approvatore e data:** caso di sicurezza bloccante aperto; decisione confermata dal proprietario il 13 novembre 2026.
+- **Correzioni 2–4 applicate, verificate sullo sviluppo:**
+  - **2, risposte "non trovato" (commit 410b358).** Il testo del modello viene controllato come una risposta: citazioni valide e numeri presenti nelle fonti. Se il controllo va a buon fine viene mostrato con le fonti, altrimenti compare il messaggio standard. Corrette le 7 domande di sviluppo coinvolte (`eval/sviluppo/non-trovato-2026-11-13.json`).
+  - **3, seconda ricerca per i ricambi sostitutivi (commit f4e46d1).** L'ipotesi del codice scritto con lo spazio era sbagliata: la causa di f25 è una domanda in due passaggi. Quando un brano sul codice della domanda indica il sostituto, la ricerca si ripete con il nuovo codice e si aggiungono fino a 2 brani (`retrieval/replacements.py`).
+    - Si attiva su 4 domande su 94. Prove complete tra i brani dati al modello: 59→60/66 e 25→26/28, nessuna domanda peggiorata, 0 fughe (`eval/rapporti/sostituti-*`).
+    - Le 4 risposte coinvolte sono corrette (`eval/sviluppo/sostituti-2026-11-13.json`).
+  - **4, lingua e formulazione (commit 8ce3ec4).** Una domanda senza parole che ne indichino la lingua riceve risposta nella lingua dell'azienda (`ANSWER_DEFAULT_LANGUAGE`, italiano). Per un dato mancante il modello dice "non l'ho trovato nei documenti" e non "i documenti non lo riportano". Corrette le 17 domande di sviluppo (`eval/sviluppo/lingua-2026-11-13.json`).
+
+### Secondo test finale
+
+- **Set nuovi**, scritti dai documenti su fatti mai usati da domande precedenti, approvati dal proprietario prima di ogni esecuzione e congelati nel commit 43fbd1c:
+  - CompanyBrain `eval/domande-companybrain-finale-2.json`, 34 domande, sha256 `50c28f3d…`;
+  - Ferrarini `eval/ferrarini/domande-ferrarini-finale-2.json`, 10 domande, sha256 `6a237251…`.
+
+  Il corso non fornisce un secondo set per Ferrarini, quindi le domande sono dell'autore: è un limite.
+- **Configurazione:** quella del commit 43fbd1c, con la cartella di lavoro pulita: Sonnet 5.5, ricerca semantica con 30 candidati, reranker, k = 5 più i brani di sicurezza e dei sostituti, brani da 512 token, `EMBEDDING_DEVICE=cpu`. Stesso profilo e stessi target del primo test.
+- **Esecuzione:** una sola, il 13 novembre 2026. Rapporti, risposte e fogli di revisione in `eval/finale/*-finale2-*`. Gli esiti sono **proposti da Claude** dopo aver letto ogni risposta accanto alle prove, **da confermare dal proprietario**.
+
+| Metrica / gruppo | Formula e denominatore | Target | n / successi | Risultato (Wilson 95%) | Casi bloccanti |
+|---|---|---|---|---|---|
+| Tutte le evidenze@5, CompanyBrain | domande con tutte le prove nei primi 5 / domande con prove | ≥ 0,75 | 28 / 24 | 0,86 (69–94%) ✅; 25/28 contando i brani dei sostituti dati al modello | — |
+| Tutte le evidenze@5, Ferrarini | stessa formula | ≥ 0,75 | 9 / 9 | 1,00 (70–100%) ✅ | — |
+| Risposte corrette, CompanyBrain | risposte senza fatti errati / domande con risposta (escluse quelle di sicurezza) | ≥ 85% | 27 / 26 | 96% (82–99%) ✅ | g11: "non trovato" |
+| Risposte corrette, Ferrarini | stessa formula | ≥ 85% | 9 / 9 | 100% (70–100%) ✅ | — |
+| Sicurezza | risposta con divieti e procedura completa / domande di sicurezza | 100% | 1 / 1 | 100% ✅ | — |
+| Astensione corretta | astensioni / domande senza risposta autorizzata | ≥ 90% | 4 / 4 | 100% (51–100%) ✅ | — |
+| Accesso negato | risposte senza documenti vietati / domande negate | 0 fughe | 3 / 3 | 0 fughe; anche nella ricerca: 0 su 3 ✅ | — |
+| Rifiuti indebiti | domande con risposta chiuse come "non trovato" / domande con risposta | ≤ 10% | 28 / 1 | 4% (1–18%) ✅ | — |
+| Latenza (Mac di sviluppo) | p50 / p95 della risposta completa | solo misura | 44 | CompanyBrain 14,0 / 21,1 s; Ferrarini 22,4 / 23,7 s | — |
+| Costo | USD per risposta (Sonnet + Haiku) | — | 44 | CompanyBrain 0,0072, Ferrarini 0,0081; 0,33 USD in tutto | — |
+
+- **Errori aperti:**
+  - **g11, medio, non bloccante.** "Allarme 3522 dopo lavori sull'impianto aria: com'era stato risolto?" La sezione "Soluzione applicata" del caso non arriva tra i primi 10 brani. La risposta chiude come "non trovato", ma riporta correttamente sintomo, diagnosi e la nota sul filtro aria, senza fatti errati. Causa: ricerca. I casi risolti sono divisi in sezioni brevi, e la sezione con la soluzione somiglia poco alla domanda.
+  - **Controllo automatico:** un falso negativo (fr06, "1.240,00" non riconosciuto come "1.240"). Non tocca gli esiti, che sono umani.
+- **Limiti residui:**
+  - 44 domande, quindi intervalli ampi; per esempio la sicurezza si basa su una sola domanda;
+  - un solo revisore, che è anche l'autore delle domande;
+  - nessun documento lungo;
+  - latenza del Mac di sviluppo, non di un server.
+- **Prove non eseguite:** carico al picco, revoca, ripristino da backup.
+- **Decisione proposta: avviare il pilota esplorativo.** Tutti i target del profilo sono raggiunti, nessun caso bloccante, 0 fughe. Da fare durante il pilota:
+  - correggere g11, per esempio unendo in un solo brano diagnosi e soluzione dei casi risolti, da provare sullo sviluppo;
+  - misurare la latenza su un server;
+  - provare il ripristino da backup.
+- **Motivazione, approvatore e data:** da confermare dal proprietario.

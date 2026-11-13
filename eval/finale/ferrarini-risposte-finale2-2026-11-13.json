@@ -1,0 +1,660 @@
+{
+ "configuration": {
+  "questions_file": "eval/ferrarini/domande-ferrarini-finale-2.json",
+  "questions_sha256": "6a237251bc8a207b71ddb2b111bfb0c65160a2beef9cc65f01c0690f48ca74af",
+  "date": "2026-11-13",
+  "commit": "43fbd1c9156a4d2fe9a059fd1ef06a75290ab97e",
+  "dirty": false,
+  "db_schema": "rag_ferrarini",
+  "primary_model": "claude-sonnet-5-5",
+  "fallback_model": "claude-haiku-5-5",
+  "guard_model": "claude-haiku-5-5",
+  "calculation_model": "claude-haiku-5-5",
+  "llm_effort": "medium",
+  "embedding_model": "BAAI/bge-m3",
+  "reranker_model": "BAAI/bge-reranker-v2-m3",
+  "retrieval_method": "vector",
+  "retrieval_candidates": 30,
+  "retrieval_top_k": 5,
+  "hnsw_ef_search": 100,
+  "chunk_max_tokens": 512
+ },
+ "summary": {
+  "questions": 10,
+  "auto_ok": {
+   "n": 10,
+   "auto_ok": 9,
+   "wilson_95": [
+    0.596,
+    0.982
+   ]
+  },
+  "by_expected": {
+   "fuori_ambito": {
+    "n": 1,
+    "auto_ok": 1,
+    "wilson_95": [
+     0.207,
+     1.0
+    ]
+   },
+   "trovato": {
+    "n": 9,
+    "auto_ok": 8,
+    "wilson_95": [
+     0.565,
+     0.98
+    ]
+   }
+  },
+  "by_category": {
+   "codice": {
+    "n": 1,
+    "auto_ok": 0,
+    "wilson_95": [
+     0.0,
+     0.793
+    ]
+   },
+   "combinata": {
+    "n": 2,
+    "auto_ok": 2,
+    "wilson_95": [
+     0.342,
+     1.0
+    ]
+   },
+   "facile": {
+    "n": 3,
+    "auto_ok": 3,
+    "wilson_95": [
+     0.438,
+     1.0
+    ]
+   },
+   "fuori_portata": {
+    "n": 1,
+    "auto_ok": 1,
+    "wilson_95": [
+     0.207,
+     1.0
+    ]
+   },
+   "riformulata": {
+    "n": 1,
+    "auto_ok": 1,
+    "wilson_95": [
+     0.207,
+     1.0
+    ]
+   },
+   "verifica": {
+    "n": 2,
+    "auto_ok": 2,
+    "wilson_95": [
+     0.342,
+     1.0
+    ]
+   }
+  },
+  "seconds_p50": 22.4,
+  "seconds_p95": 23.7,
+  "cost_usd_total": 0.0814,
+  "cost_usd_per_answer": 0.00814
+ },
+ "note": "auto_check is a text first pass; the verdict is the reviewer's (esito in the CSV)",
+ "answers": [
+  {
+   "id": "fr01",
+   "question": "Ferrarini vende ricambi anche ai privati senza partita IVA?",
+   "category": "facile",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "esclus",
+   "status": "answered",
+   "answer": "No. Le condizioni generali di vendita regolano le forniture di ricambi verso operatori professionali con partita IVA, mentre le forniture verso consumatori privati sono escluse [1]. Queste condizioni sono in vigore dal 1 gennaio 2026 [1][2].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "condizioni-generali-vendita",
+     "section": "Condizioni generali di vendita > Art. 1 — Ambito",
+     "pages": null
+    },
+    {
+     "number": 2,
+     "document": "condizioni-generali-vendita",
+     "section": "Condizioni generali di vendita",
+     "pages": null
+    }
+   ],
+   "seconds": 21.04,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_token_details": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0
+     },
+     "output_tokens": 411,
+     "output_token_details": {
+      "reasoning": 257
+     },
+     "input_tokens": 2075,
+     "total_tokens": 2486
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2459,
+     "output_tokens": 119,
+     "total_tokens": 2578,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.006521,
+   "auto_check": "ok"
+  },
+  {
+   "id": "fr02",
+   "question": "In quanto tempo arriva un articolo che non è a magazzino?",
+   "category": "facile",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "quindici giorni",
+   "status": "answered",
+   "answer": "Per gli articoli non a magazzino, cioè in approvvigionamento, il termine ordinario di consegna è di quindici giorni lavorativi dalla conferma d'ordine [1]. I termini di consegna non sono essenziali: un ritardo non superiore a cinque giorni lavorativi non dà diritto a risoluzione né a indennizzo [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "condizioni-generali-vendita",
+     "section": "Condizioni generali di vendita > Art. 5 — Consegna",
+     "pages": null
+    }
+   ],
+   "seconds": 20.58,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_token_details": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0
+     },
+     "output_tokens": 244,
+     "output_token_details": {
+      "reasoning": 140
+     },
+     "input_tokens": 2069,
+     "total_tokens": 2313
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2663,
+     "output_tokens": 144,
+     "total_tokens": 2807,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0070949,
+   "auto_check": "ok"
+  },
+  {
+   "id": "fr03",
+   "question": "Quanto si paga in più con Logistica Piave per un collo oltre i 30 kg?",
+   "category": "facile",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "0,18",
+   "status": "answered",
+   "answer": "Con Logistica Piave, oltre i 30 kg si applica un supplemento di 0,18 euro al kg, che si aggiunge alla tariffa di 7,20 euro a collo fino a 30 kg [1]. Il contratto risulta in vigore dal 1 marzo 2026 [1]. Va però notato che nel verbale del 17 giugno 2026 è stato deciso il rientro a Veloce Nordest dal 1 luglio 2026 [3].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "contratto-trasporti-logistica-piave",
+     "section": "Art. 2 - Tariffa",
+     "pages": "1"
+    },
+    {
+     "number": 3,
+     "document": "verbali-riunioni-2026",
+     "section": "Verbali delle riunioni di direzione 2026 > Verbale del 17 giugno 2026",
+     "pages": null
+    }
+   ],
+   "seconds": 22.31,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_token_details": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0
+     },
+     "output_tokens": 348,
+     "output_token_details": {
+      "reasoning": 205
+     },
+     "input_tokens": 2085,
+     "total_tokens": 2433
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 3132,
+     "output_tokens": 182,
+     "total_tokens": 3314,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.008466499999999998,
+   "auto_check": "ok"
+  },
+  {
+   "id": "fr04",
+   "question": "Con quanto preavviso va data la disdetta per non far rinnovare il contratto con Logistica Piave?",
+   "category": "verifica",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "novanta giorni",
+   "status": "answered",
+   "answer": "Per evitare il rinnovo tacito del contratto con Logistica Piave la disdetta va data con novanta giorni di preavviso [1]. Il contratto dura dodici mesi con decorrenza dal 1 marzo 2026 [1]. Il recesso in qualunque momento da parte del Committente è un'altra cosa e richiede sessanta giorni di preavviso, senza oneri [2].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "contratto-trasporti-logistica-piave",
+     "section": "Contratto di trasporto - Logistica Piave Srl",
+     "pages": "1"
+    },
+    {
+     "number": 2,
+     "document": "contratto-trasporti-logistica-piave",
+     "section": "Art. 6 - Recesso",
+     "pages": "1"
+    }
+   ],
+   "seconds": 22.44,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_token_details": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0
+     },
+     "output_tokens": 299,
+     "output_token_details": {
+      "reasoning": 165
+     },
+     "input_tokens": 2097,
+     "total_tokens": 2396
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2733,
+     "output_tokens": 159,
+     "total_tokens": 2892,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0074152,
+   "auto_check": "ok"
+  },
+  {
+   "id": "fr05",
+   "question": "Un rivenditore può rendere per ripensamento una centralina elettronica?",
+   "category": "riformulata",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "non si accettano",
+   "status": "answered",
+   "answer": "No. I ricambi elettronici (centraline, sensori, cablaggi) non si accettano in reso per ripensamento, perché una volta collegati non sono più rivendibili come nuovi [1]. Il reso per ripensamento è ammesso solo per merce non difettosa, entro trenta giorni dalla consegna e alle condizioni indicate, ma i ricambi elettronici sono esclusi [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "politica-resi-e-garanzie",
+     "section": "Politica resi e garanzie > 1. Reso per ripensamento",
+     "pages": null
+    }
+   ],
+   "seconds": 23.42,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_token_details": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0
+     },
+     "output_tokens": 138,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_tokens": 2075,
+     "total_tokens": 2213
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2889,
+     "output_tokens": 159,
+     "total_tokens": 3048,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0076445,
+   "auto_check": "ok"
+  },
+  {
+   "id": "fr06",
+   "question": "Quanto costa a listino la centralina sollevatore compatibile Case IH?",
+   "category": "codice",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "1.240",
+   "status": "answered",
+   "answer": "La centralina sollevatore compatibile Case IH (codice FR-233104-CS) costa a listino 1.240,00 [1]. I prezzi si intendono al netto di IVA [5].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "manuale-codici-ricambio",
+     "section": "Estratto del catalogo, articoli più venduti",
+     "pages": "2"
+    },
+    {
+     "number": 5,
+     "document": "condizioni-generali-vendita",
+     "section": "Condizioni generali di vendita > Art. 3 — Prezzi",
+     "pages": null
+    }
+   ],
+   "seconds": 20.6,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_token_details": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0
+     },
+     "output_tokens": 331,
+     "output_token_details": {
+      "reasoning": 244
+     },
+     "input_tokens": 2077,
+     "total_tokens": 2408
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 3139,
+     "output_tokens": 87,
+     "total_tokens": 3226,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0075212,
+   "auto_check": "expected text missing: 1.240"
+  },
+  {
+   "id": "fr07",
+   "question": "A quanto avrebbe portato la tariffa a collo il rinnovo proposto da Veloce Nordest a gennaio?",
+   "category": "verifica",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "10,40",
+   "status": "answered",
+   "answer": "Il rinnovo proposto da Veloce Nordest a gennaio 2026 avrebbe portato la tariffa da 8,90 a 10,40 euro a collo [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "verbali-riunioni-2026",
+     "section": "Verbali delle riunioni di direzione 2026 > Verbale del 14 gennaio 2026",
+     "pages": null
+    }
+   ],
+   "seconds": 21.61,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_token_details": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0
+     },
+     "output_tokens": 387,
+     "output_token_details": {
+      "reasoning": 297
+     },
+     "input_tokens": 2109,
+     "total_tokens": 2496
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 3270,
+     "output_tokens": 81,
+     "total_tokens": 3351,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0077544,
+   "auto_check": "ok"
+  },
+  {
+   "id": "fr08",
+   "question": "Quanti reclami per ritardo ci sono stati a marzo 2026?",
+   "category": "combinata",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "7 + 31",
+   "status": "answered",
+   "answer": "I documenti riportano due conteggi diversi per marzo 2026. Il registro reclami clienti riporta 7 reclami per ritardo a marzo 2026 (su 7 reclami totali del mese) [3]. Il verbale della riunione di direzione del 15 aprile 2026 riporta invece 31 reclami per ritardo di consegna nel mese di marzo [1]. La differenza è spiegata da una nota del commerciale: il conteggio del registro è più basso perché a verbale sono stati contati anche i solleciti telefonici non registrati nel registro [3].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "verbali-riunioni-2026",
+     "section": "Verbali delle riunioni di direzione 2026 > Verbale del 15 aprile 2026",
+     "pages": null
+    },
+    {
+     "number": 3,
+     "document": "reclami-clienti-2026",
+     "section": "Riepilogo per mese",
+     "pages": "2"
+    }
+   ],
+   "seconds": 23.04,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_token_details": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0
+     },
+     "output_tokens": 242,
+     "output_token_details": {
+      "reasoning": 156
+     },
+     "input_tokens": 2075,
+     "total_tokens": 2317
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 3244,
+     "output_tokens": 217,
+     "total_tokens": 3461,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.008986500000000001,
+   "auto_check": "ok"
+  },
+  {
+   "id": "fr09",
+   "question": "Perché F.lli Todesco Macchine ha smesso di ordinare?",
+   "category": "combinata",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "sospende",
+   "status": "answered",
+   "answer": "Secondo il registro dei reclami, F.lli Todesco Macchine (cliente 1077) ha avuto un problema di ritardo nelle consegne. Il 19 marzo 2026 ha segnalato otto giorni lavorativi di ritardo su un ordine urgente indicato come tale, scrivendo di aver comprato il pezzo altrove e chiedendo il ritiro della merce [3]. Il 14 aprile 2026 ha poi comunicato che sospende gli ordini fino a nuovo avviso, sempre con motivo \"ritardo\" [3]. Nei documenti non ho trovato altre motivazioni oltre a questa. Il contesto: dal 1 marzo 2026 si è passati a Logistica Piave, con consegna dichiarata in 48-72 ore [6], e il piano di rientro di Logistica Piave non ha prodotto effetti misurabili [4].",
+   "cited": [
+    {
+     "number": 3,
+     "document": "reclami-clienti-2026",
+     "section": "Registro r reclami clienti 2026",
+     "pages": "1"
+    },
+    {
+     "number": 4,
+     "document": "verbali-riunioni-2026",
+     "section": "Verbali delle riunioni di direzione 2026 > Verbale del 13 maggio 2026",
+     "pages": null
+    },
+    {
+     "number": 6,
+     "document": "verbali-riunioni-2026",
+     "section": "Verbali delle riunioni di direzione 2026 > Verbale dell'11 febbraio 2026",
+     "pages": null
+    }
+   ],
+   "seconds": 23.66,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_token_details": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0
+     },
+     "output_tokens": 751,
+     "output_token_details": {
+      "reasoning": 287
+     },
+     "input_tokens": 2075,
+     "total_tokens": 2826
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 4282,
+     "output_tokens": 332,
+     "total_tokens": 4614,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.012467,
+   "auto_check": "ok"
+  },
+  {
+   "id": "fr10",
+   "question": "Qual è il numero di telefono del magazzino di Vicenza?",
+   "category": "fuori_portata",
+   "level": 3,
+   "expected": "fuori_ambito",
+   "expected_answer": null,
+   "status": "not_found",
+   "answer": "Non ho trovato nei documenti il numero di telefono del magazzino di Vicenza. I documenti menzionano solo che il ritiro giornaliero avviene presso il magazzino del Committente a Vicenza [1], senza indicare recapiti telefonici.",
+   "cited": [
+    {
+     "number": 1,
+     "document": "contratto-trasporti-logistica-piave",
+     "section": "Art. 1 - Oggetto",
+     "pages": "1"
+    }
+   ],
+   "seconds": 23.67,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_token_details": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0
+     },
+     "output_tokens": 117,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_tokens": 2069,
+     "total_tokens": 2186
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 3066,
+     "output_tokens": 110,
+     "total_tokens": 3176,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0074973999999999996,
+   "auto_check": "ok"
+  }
+ ]
+}
