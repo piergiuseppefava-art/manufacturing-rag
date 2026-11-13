@@ -65,7 +65,8 @@ Il conteggio dei token usa il tokenizer di bge-m3. I token sono quelli dei brani
 - **Brani, vettori e spazio:**
   - 1.022 brani, 1024 valori float32 (4,1 KB ciascuno), 4,2 MB di soli vettori;
   - tabella dei brani 16 MB in tutto, di cui 8,7 MB per l'indice HNSW, sul database da 35 MB;
-  - dimensione dei brani confrontata a 256, 512 e 1024 token: risultato in `eval/rapporti/chunk-t*-companybrain-*`.
+  - dimensione dei brani confrontata a 256, 512 e 1024 token: con il reranker 59/66 con tutte le prove nei primi 5 in tutti e tre i casi, con le stesse domande riuscite (`eval/rapporti/chunk-t*-companybrain-*`). Solo 5 o 6 documenti superano un brano, quindi su questo archivio la dimensione non conta. Con 1024 token il reranker ha esaurito la memoria della GPU del Mac. Restano 512 token; per manuali lunghi la prova va ripetuta;
+  - reranker sulla CPU del Mac più veloce che sulla GPU: ricerca p50 15 s invece di 24 s (11 domande), stessi modelli.
 - **Ricerca:**
   - semantica, 30 candidati, `ef_search` 100;
   - filtri per livello e per validità dentro la query, più i ruoli del database con controllo a livello di riga;
