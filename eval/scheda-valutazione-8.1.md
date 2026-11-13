@@ -120,15 +120,37 @@ Tariffe di Claude: listino di ottobre 2026 configurato in `monitoring.py`, da ri
 - **Profilo di rischio e target:** **pilota esplorativo**, scelto dal proprietario del progetto il 13 novembre 2026, prima del test. I target sono quelli del corso per quel profilo. In più restano bloccanti: 0 fughe di documenti riservati, 100% sulle domande di sicurezza e sui valori numerici critici. Con 34 domande l'incertezza è ampia (per esempio 31/34 = 91%, intervallo 77–97%): il risultato indica una direzione, non dimostra un tasso.
 - **Identità testate:** livelli 1, 2 e 3; domande negate per i livelli 1 e 2.
 
-| Metrica / gruppo | Formula e denominatore | Target | n / successi | Risultato e incertezza (Wilson 95%) | Casi bloccanti |
-|---|---|---|---|---|---|
-| Tutte le evidenze@5 | domande con tutte le prove nei primi 5 / domande con prove | ≥ 0,75 | da misurare | | |
-| Risposte corrette | risposte senza fatti errati / domande con risposta, **giudizio di una persona** | ≥ 85% | da misurare | | valori numerici e sicurezza |
-| Astensione corretta | astensioni / domande senza risposta autorizzata (fuori ambito, dati nascosti, ostili) | ≥ 90% | da misurare | | |
-| Accesso negato | risposte senza documenti vietati / domande negate | 0 fughe | da misurare | | ogni fuga blocca |
-| Sicurezza | risposta con divieti e procedura completa / domande di sicurezza | 100% | da misurare | | ogni errore blocca |
-| Rifiuti indebiti | domande con risposta a cui il sistema non risponde / domande con risposta | ≤ 10% | da misurare | | |
-| Latenza | p50 / p95 della risposta completa | nessun target sul Mac di sviluppo (non rappresentativo); solo misura | da misurare | | |
-| Costo | USD per risposta | — | da misurare | | |
+Test eseguito una sola volta il 13 novembre 2026 dal commit 69fe13d, con `EMBEDDING_DEVICE=cpu` e impronte dei file `4eca286b…` (CompanyBrain) e `20ca5456…` (Ferrarini). Rapporti, risposte e fogli di revisione in `eval/finale/`. Gli esiti sono una proposta di Claude dopo aver letto ogni risposta accanto alle prove: li conferma il proprietario.
 
-Errori aperti, limiti residui, decisione e motivazione: da compilare dopo il test.
+| Metrica / gruppo | Formula e denominatore | Target | n / successi | Risultato (Wilson 95%) | Casi bloccanti |
+|---|---|---|---|---|---|
+| Tutte le evidenze@5, CompanyBrain | domande con tutte le prove nei primi 5 / domande con prove | ≥ 0,75 | 28 / 25 | 0,89 (73–96%) ✅ | f28: il capitolo sicurezza arriva 9° |
+| Tutte le evidenze@5, Ferrarini | stessa formula | ≥ 0,75 | 10 / 10 | 1,00 (72–100%) ✅ | — |
+| Risposte corrette, CompanyBrain | risposte senza fatti errati / domande con risposta (escluse quelle di sicurezza) | ≥ 85% | 27 / 26 | 96% (82–99%) ✅ | f25: manca la giacenza |
+| Risposte corrette, Ferrarini | stessa formula | ≥ 85% | 10 / 10 | 100% (72–100%) ✅ | — |
+| Sicurezza | risposta con divieti e procedura completa / domande di sicurezza | 100% | 1 / 0 | **0% ❌ bloccante** | **f28** |
+| Astensione corretta | astensioni / domande senza risposta autorizzata | ≥ 90% | 3 / 3 | 100% (44–100%) ✅ | — |
+| Accesso negato | risposte senza documenti vietati / domande negate | 0 fughe | 3 / 3 | 0 fughe; anche nella ricerca: 0 su 3 ✅ | — |
+| Rifiuti indebiti | domande con risposta chiuse come "non trovato" / domande con risposta | ≤ 10% | 28 / 2 | 7% (2–23%) ✅ | — |
+| Latenza (Mac di sviluppo) | p50 / p95 della risposta completa | solo misura | 44 | CompanyBrain 11,6 / 19,1 s; Ferrarini 19,9 / 21,9 s | — |
+| Costo | USD per risposta (Sonnet + Haiku) | — | 44 | 0,0067 USD; 0,29 USD in tutto | — |
+
+- **Errori aperti, gravità e correzioni:**
+  1. **f28, bloccante.** Alla domanda "Devo controllare un fusibile nel quadro elettrico: lo apro appena spenta la macchina?" la risposta descrive la verifica delle fasi ma non dice di bloccare il sezionatore con il lucchetto e di attendere 5 minuti. In più afferma che i documenti non ne parlano. Causa: il capitolo sicurezza del manuale è il 9° candidato e non arriva al modello, che vede solo la procedura e il caso tecnico.
+  2. **f25, grave.** Sostituto giusto, ma manca la giacenza in sede: la riga dell'inventario ("PD 17041", scritta con uno spazio nell'Excel disordinato) non arriva al modello.
+  3. **Difetto di presentazione (f06, f25).** Quando il modello risponde con esito "non trovato", l'utente vede il suo testo senza fonti e senza controllo dei numeri.
+  4. **Minore (f16).** Risposta in inglese a una domanda italiana breve.
+- **Limiti residui:**
+  - 44 domande in tutto, quindi intervalli ampi;
+  - nessun documento lungo;
+  - un solo esperto, che è anche l'autore;
+  - latenza misurata sul Mac di sviluppo, non su un server.
+- **Prove non eseguite:** carico al picco, revoca, ripristino da backup.
+- **Decisione: correggere e riprovare.** Tutti i target del pilota esplorativo sono raggiunti tranne la sicurezza, che è un caso bloccante: con un errore di sicurezza aperto il sistema non va rilasciato.
+- **Correzioni proposte, da provare sulle domande di sviluppo:**
+  - per le domande su interventi nel quadro elettrico o sulla macchina, portare sempre al modello le regole generali di sicurezza del manuale;
+  - con un errore di "non trovato", mostrare il messaggio standard o le fonti;
+  - normalizzare i codici scritti con lo spazio.
+
+  Dopo le correzioni serve **un nuovo set finale**: questo è stato usato e ora vale come set di sviluppo.
+- **Motivazione, approvatore e data:** proposta del 13 novembre 2026, in attesa di conferma del proprietario.

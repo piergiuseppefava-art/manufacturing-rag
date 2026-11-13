@@ -1,0 +1,588 @@
+{
+ "configuration": {
+  "questions_file": "data/ferrarini/verifica-finale-v2.json",
+  "questions_sha256": "20ca54560eff890e98edab20a9be0781c524f87ccb63aa7d5acb6325e6c92de7",
+  "date": "2026-11-13",
+  "commit": "69fe13d50e41b57fd34cfffb8feaa393bbe230ff",
+  "dirty": true,
+  "db_schema": "rag_ferrarini",
+  "primary_model": "claude-sonnet-5-5",
+  "fallback_model": "claude-haiku-5-5",
+  "guard_model": "claude-haiku-5-5",
+  "calculation_model": "claude-haiku-5-5",
+  "llm_effort": "medium",
+  "embedding_model": "BAAI/bge-m3",
+  "reranker_model": "BAAI/bge-reranker-v2-m3",
+  "retrieval_method": "vector",
+  "retrieval_candidates": 30,
+  "retrieval_top_k": 5,
+  "hnsw_ef_search": 100,
+  "chunk_max_tokens": 512
+ },
+ "summary": {
+  "questions": 10,
+  "auto_ok": {
+   "n": 10,
+   "auto_ok": 0,
+   "wilson_95": [
+    -0.0,
+    0.278
+   ]
+  },
+  "by_expected": {
+   "trovato": {
+    "n": 10,
+    "auto_ok": 0,
+    "wilson_95": [
+     -0.0,
+     0.278
+    ]
+   }
+  },
+  "by_category": {
+   "": {
+    "n": 10,
+    "auto_ok": 0,
+    "wilson_95": [
+     -0.0,
+     0.278
+    ]
+   }
+  },
+  "seconds_p50": 19.9,
+  "seconds_p95": 21.9,
+  "cost_usd_total": 0.0692,
+  "cost_usd_per_answer": 0.00692
+ },
+ "note": "auto_check is a text first pass; the verdict is the reviewer's (esito in the CSV)",
+ "answers": [
+  {
+   "id": "v2-01",
+   "question": "Gli ordini sul portale richiedono una seconda conferma via email?",
+   "category": "",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "La conferma coincide con l’emissione del numero d’ordine.",
+   "status": "answered",
+   "answer": "No. Secondo i documenti, gli ordini trasmessi tramite il portale rivenditori si considerano confermati al momento dell'emissione del numero d'ordine, quindi non è prevista una seconda conferma via email. La conferma scritta via posta elettronica entro due giorni lavorativi riguarda invece l'accettazione degli ordini in generale [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "condizioni-generali-vendita",
+     "section": "Condizioni generali di vendita > Art. 2 — Ordini",
+     "pages": null
+    }
+   ],
+   "seconds": 18.14,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_tokens": 2071,
+     "input_token_details": {
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "output_tokens": 157,
+     "total_tokens": 2228
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 3175,
+     "output_tokens": 144,
+     "total_tokens": 3319,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0080756,
+   "auto_check": "expected text missing: La conferma coincide con l’emissione del numero d’ordine."
+  },
+  {
+   "id": "v2-02",
+   "question": "Un aumento del listino si applica a un ordine già confermato?",
+   "category": "",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "No, mantiene il prezzo di conferma.",
+   "status": "answered",
+   "answer": "No. Gli ordini già confermati restano al prezzo di conferma, anche se il Venditore aggiorna il listino (cosa che può fare con preavviso di quindici giorni) [1]. Il listino in vigore è quello pubblicato sul portale rivenditori alla data di conferma dell'ordine [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "condizioni-generali-vendita",
+     "section": "Condizioni generali di vendita > Art. 3 — Prezzi",
+     "pages": null
+    }
+   ],
+   "seconds": 19.78,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "output_token_details": {
+      "reasoning": 99
+     },
+     "input_tokens": 2065,
+     "input_token_details": {
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "output_tokens": 118,
+     "total_tokens": 2183
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 3247,
+     "output_tokens": 127,
+     "total_tokens": 3374,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0080295,
+   "auto_check": "expected text missing: No, mantiene il prezzo di conferma."
+  },
+  {
+   "id": "v2-03",
+   "question": "Quale anno conta per lo scaglione e quando viene rivisto?",
+   "category": "",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "Anno solare precedente, revisione il 1 febbraio.",
+   "status": "answered",
+   "answer": "Lo scaglione di sconto si calcola sul fatturato dell'anno solare precedente e viene rivisto ogni 1 febbraio [1]. Lo stesso criterio è richiamato in un reclamo del registro clienti [2].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "condizioni-generali-vendita",
+     "section": "Condizioni generali di vendita > Art. 4 — Sconti a scaglione",
+     "pages": null
+    },
+    {
+     "number": 2,
+     "document": "reclami-clienti-2026",
+     "section": "Registro r reclami clienti 2026",
+     "pages": "1"
+    }
+   ],
+   "seconds": 21.41,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "output_token_details": {
+      "reasoning": 82
+     },
+     "input_tokens": 2071,
+     "input_token_details": {
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "output_tokens": 101,
+     "total_tokens": 2172
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2446,
+     "output_tokens": 104,
+     "total_tokens": 2550,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0061896,
+   "auto_check": "expected text missing: Anno solare precedente, revisione il 1 febbraio."
+  },
+  {
+   "id": "v2-04",
+   "question": "Per i primi quanti ordini un nuovo cliente paga in anticipo?",
+   "category": "",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "Primi tre ordini.",
+   "status": "answered",
+   "answer": "Per i primi tre ordini di un nuovo cliente il pagamento è anticipato [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "condizioni-generali-vendita",
+     "section": "Condizioni generali di vendita > Art. 6 — Pagamento",
+     "pages": null
+    }
+   ],
+   "seconds": 21.91,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "output_token_details": {
+      "reasoning": 194
+     },
+     "input_tokens": 2077,
+     "input_token_details": {
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "output_tokens": 309,
+     "total_tokens": 2386
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 3128,
+     "output_tokens": 53,
+     "total_tokens": 3181,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0071482,
+   "auto_check": "expected text missing: Primi tre ordini."
+  },
+  {
+   "id": "v2-05",
+   "question": "Quali sei province copre il contratto Logistica Piave?",
+   "category": "",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "Vicenza, Padova, Treviso, Verona, Belluno e Venezia.",
+   "status": "answered",
+   "answer": "Il contratto con Logistica Piave copre le province di Vicenza, Padova, Treviso, Verona, Belluno e Venezia [1]. Il ritiro giornaliero avviene presso il magazzino del Committente a Vicenza, con consegna ai destinatari indicati in queste province [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "contratto-trasporti-logistica-piave",
+     "section": "Art. 1 - Oggetto",
+     "pages": "1"
+    }
+   ],
+   "seconds": 20.07,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_tokens": 2063,
+     "input_token_details": {
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "output_tokens": 115,
+     "total_tokens": 2178
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2852,
+     "output_tokens": 123,
+     "total_tokens": 2975,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0071978,
+   "auto_check": "expected text missing: Vicenza, Padova, Treviso, Verona, Belluno e Venezia."
+  },
+  {
+   "id": "v2-06",
+   "question": "Il vettore può aggiungere un adeguamento carburante nei primi dodici mesi?",
+   "category": "",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "No, tariffa fissa nei primi dodici mesi.",
+   "status": "answered",
+   "answer": "No. Secondo il contratto, la tariffa è fissa per i primi dodici mesi e non sono previsti adeguamenti carburante entro tale periodo [1]. Il contratto è in vigore dal 1 marzo 2026 e ha durata di dodici mesi [2].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "contratto-trasporti-logistica-piave",
+     "section": "Art. 2 - Tariffa",
+     "pages": "1"
+    },
+    {
+     "number": 2,
+     "document": "contratto-trasporti-logistica-piave",
+     "section": "Contratto di trasporto - Logistica Piave Srl",
+     "pages": "1"
+    }
+   ],
+   "seconds": 19.46,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "output_token_details": {
+      "reasoning": 109
+     },
+     "input_tokens": 2085,
+     "input_token_details": {
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "output_tokens": 128,
+     "total_tokens": 2213
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2295,
+     "output_tokens": 117,
+     "total_tokens": 2412,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0060325000000000005,
+   "auto_check": "expected text missing: No, tariffa fissa nei primi dodici mesi."
+  },
+  {
+   "id": "v2-07",
+   "question": "Quando parte un ordine confermato dopo le 15?",
+   "category": "",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "Il giorno lavorativo successivo.",
+   "status": "answered",
+   "answer": "Un ordine confermato dopo le ore 15:00 parte il giorno lavorativo successivo [1]. Il ritiro avviene comunque entro le ore 17:00 dei giorni lavorativi [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "contratto-trasporti-logistica-piave",
+     "section": "Art. 5 - Ritiro giornaliero",
+     "pages": "1"
+    }
+   ],
+   "seconds": 19.65,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_tokens": 2061,
+     "input_token_details": {
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "output_tokens": 183,
+     "total_tokens": 2244
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 3160,
+     "output_tokens": 93,
+     "total_tokens": 3253,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.007547600000000001,
+   "auto_check": "expected text missing: Il giorno lavorativo successivo."
+  },
+  {
+   "id": "v2-08",
+   "question": "A quale costruttore corrisponde il suffisso LB?",
+   "category": "",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "Landini.",
+   "status": "answered",
+   "answer": "Il suffisso LB corrisponde al costruttore Landini [1]. Ne è un esempio nel catalogo il codice FR-455610-LB, pastiglie freno compatibili Landini [3].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "manuale-codici-ricambio",
+     "section": "Suffissi costruttore",
+     "pages": "1"
+    },
+    {
+     "number": 3,
+     "document": "manuale-codici-ricambio",
+     "section": "Estratto del catalogo, articoli più venduti",
+     "pages": "2"
+    }
+   ],
+   "seconds": 21.41,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "output_token_details": {
+      "reasoning": 143
+     },
+     "input_tokens": 2063,
+     "input_token_details": {
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "output_tokens": 162,
+     "total_tokens": 2225
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2585,
+     "output_tokens": 91,
+     "total_tokens": 2676,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0063673,
+   "auto_check": "expected text missing: Landini."
+  },
+  {
+   "id": "v2-09",
+   "question": "Quale evento fa partire i quindici giorni per la nota di credito in garanzia?",
+   "category": "",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "La perizia, non la richiesta di reso.",
+   "status": "answered",
+   "answer": "I quindici giorni lavorativi per la nota di credito o la sostituzione decorrono dalla perizia (quella sul reso in garanzia) [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "politica-resi-e-garanzie",
+     "section": "Politica resi e garanzie > 5. Tempi di gestione",
+     "pages": null
+    }
+   ],
+   "seconds": 20.36,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "output_token_details": {
+      "reasoning": 105
+     },
+     "input_tokens": 2081,
+     "input_token_details": {
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "output_tokens": 124,
+     "total_tokens": 2205
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 3040,
+     "output_tokens": 73,
+     "total_tokens": 3113,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0070801,
+   "auto_check": "expected text missing: La perizia, non la richiesta di reso."
+  },
+  {
+   "id": "v2-10",
+   "question": "Una riparazione di terzi prima della perizia mantiene la garanzia?",
+   "category": "",
+   "level": 3,
+   "expected": "trovato",
+   "expected_answer": "No, è fra le cause di decadenza della garanzia.",
+   "status": "answered",
+   "answer": "No. Secondo i documenti, le riparazioni eseguite da terzi prima della nostra perizia fanno decadere la garanzia [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "politica-resi-e-garanzie",
+     "section": "Politica resi e garanzie > 4. Cosa fa decadere la garanzia",
+     "pages": null
+    }
+   ],
+   "seconds": 19.16,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_tokens": 2075,
+     "input_token_details": {
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "cache_read": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "output_tokens": 86,
+     "total_tokens": 2161
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2289,
+     "output_tokens": 69,
+     "total_tokens": 2358,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0055185,
+   "auto_check": "expected text missing: No, è fra le cause di decadenza della garanzia."
+  }
+ ]
+}

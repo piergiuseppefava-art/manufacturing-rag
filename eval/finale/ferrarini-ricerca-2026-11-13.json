@@ -1,0 +1,2049 @@
+{
+ "created_at": "2026-11-13T15:51:24+00:00",
+ "configuration": {
+  "questions_file": "data/ferrarini/verifica-finale-v2.json",
+  "split": null,
+  "db_schema": "rag_ferrarini",
+  "embedding_model": "BAAI/bge-m3",
+  "chunk_tokenizer": "BAAI/bge-m3",
+  "chunk_max_tokens": 512,
+  "candidates_per_method": 30,
+  "hnsw_ef_search": 100,
+  "methods": [
+   "vector"
+  ],
+  "reranker_model": "BAAI/bge-reranker-v2-m3",
+  "rerank_methods": [
+   "vector"
+  ],
+  "user_level": 3,
+  "retrieved_per_question": 10
+ },
+ "corpus": [
+  {
+   "document": "acquisti",
+   "content_hash": "8195d5d1886d21ffc71df4e32a850e048638fe09f32a62dde694f33a9f4914cf",
+   "chunks": 1
+  },
+  {
+   "document": "condizioni-generali-vendita",
+   "content_hash": "84d14bf37255d468282ebc251ac5c5f85f9377d1a4247b775816ca093569a52a",
+   "chunks": 9
+  },
+  {
+   "document": "contratto-trasporti-logistica-piave",
+   "content_hash": "7bcc8b1566f3519c69968641d77b921ea7a315281c9aa97b9dc906970927ffa4",
+   "chunks": 7
+  },
+  {
+   "document": "fatture",
+   "content_hash": "07dea7d5e08c73944ed720025530c7a74a38a5c83f3ab7c14136dc5df5bee276",
+   "chunks": 1
+  },
+  {
+   "document": "manuale-codici-ricambio",
+   "content_hash": "a67ea5640a50ebb4a1f650212f7c3ecdb7a1b02f06c7ce0e8fe65b9e7aa4d617",
+   "chunks": 6
+  },
+  {
+   "document": "politica-resi-e-garanzie",
+   "content_hash": "46ea8bc38522c0bf078ce74fa6423494c448a2cb89e9182dc824749544ef130f",
+   "chunks": 7
+  },
+  {
+   "document": "reclami-clienti-2026",
+   "content_hash": "b40f9acf506c29ec7bfcad95c5fe8d33886713ca987e58a6e7b74f2c465dc3ae",
+   "chunks": 4
+  },
+  {
+   "document": "verbali-riunioni-2026",
+   "content_hash": "8c23d701f67f1e783ec78b11d214c3e5f16136509652b7d7d5e7ad93bb0ca1ab",
+   "chunks": 6
+  }
+ ],
+ "evidence_missing_from_index": [],
+ "access": {
+  "vector": [],
+  "vector+rerank": []
+ },
+ "calculations": {
+  "checks": [],
+  "comparisons": []
+ },
+ "results": {
+  "vector": {
+   "summary": {
+    "questions": 10,
+    "complete_at_5": 10,
+    "complete_at_10": 10,
+    "complete_at_5_ci95": [
+     0.7224598312333834,
+     1.0
+    ],
+    "recall_at_5": 1.0,
+    "mrr_at_10": 0.85,
+    "latency_ms_p50": 207.1507500077132,
+    "latency_ms_p95": 251.8754579941742
+   },
+   "questions": [
+    {
+     "id": "v2-01",
+     "question": "Gli ordini sul portale richiedono una seconda conferma via email?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "condizioni-generali-vendita",
+       "text": "Gli ordini trasmessi tramite il portale rivenditori si considerano confermati al momento dell'emissione del numero d'ordine.",
+       "position": 1
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 251.9,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 33,
+       "section": "Condizioni generali di vendita > Art. 2 — Ordini",
+       "score": 0.0163934426229508,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 2 — Ordini\nL'ordine si intende accettato solo dopo conferma scritta del Venditore, inviata via posta elettronica entro due giorni lavorativi. Gli ordini trasmessi tramite il portale rivenditori si considerano confermati al momento dell'emissione del numero d'ordine.\nOgni riga d'ordine deve riportare il\n**codice ricambio**\ncompleto nel formato FR- seguito da sei cifre e da un suffisso di due lettere che identifica il costruttore compatibile (esempio: FR-104822-KB). Un ordine privo del suffisso viene sospeso e il Venditore chiede conferma prima di evadere."
+      },
+      {
+       "position": 2,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 36,
+       "section": "Condizioni generali di vendita > Art. 5 — Consegna",
+       "score": 0.0161290322580645,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 5 — Consegna\nIl termine ordinario di consegna è di\n**tre giorni lavorativi**\ndalla conferma d'ordine per gli articoli a magazzino, e di quindici giorni lavorativi per gli articoli in approvvigionamento.\nI termini di consegna non sono essenziali ai sensi dell'art. 1457 c.c. Un ritardo non superiore a cinque giorni lavorativi non dà diritto a risoluzione né a indennizzo."
+      },
+      {
+       "position": 3,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 132,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.0158730158730159,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\n2026-05-21· Officina Bertoldo (cliente 1412) Motivo: ritardo su primo ordine. Nuovo cliente. Nessun secondo ordine registrato."
+      },
+      {
+       "position": 4,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 125,
+       "section": "Politica resi e garanzie > 2. Reso per errore nostro",
+       "score": 0.015625,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n2. Reso per errore nostro\nSe la merce spedita non corrisponde all'ordine confermato, il reso è totalmente gratuito: nessuna trattenuta, trasporto a nostro carico, sostituzione spedita entro due giorni lavorativi.\nIl caso più frequente è lo scambio di suffisso costruttore: FR-104822-KB spedito al posto di FR-104822-JD. I due articoli si assomigliano nell'aspetto ma non sono intercambiabili."
+      },
+      {
+       "position": 5,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 131,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.0153846153846154,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\na    i a d t  toga. Emessa nota di credito. Chiuso. 2026-03-04· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo. Ordine confermato il 26 febbraio, consegnato il 4 marzo. Sei giorni lavorativi contro i tre promessi. Il cliente segnala che ha dovuto fermare una trattrice in officina. 2026-03-06· Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo. Cinque giorni lavorativi. Il cliente chiede se abbiamo cambiato corriere. 2026-03-11· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Sette giorni lavorativi, collo transitato due volte dallo stesso hub secondo il tracking. Il cliente chiede una risposta scritta. 2026-03-12· Officina Zanon (cliente 1265) Motivo: ritardo. Quattro giorni lavorativi. Nessuna richiesta di rimborso, ma il cliente avvisa che \"se continua così ci organizziamo diversamente\". 2026-03-18 · Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo, secondo episodio nel mese. Sei giorni lavorativi. Il cliente chiede lo storno delle spese di trasporto. Concesso. 2026-03-19· F.lli Todesco Macchine (cliente 1077)Motivo: ritardo. Otto giorni lavorativi su un ordine urgente segnalato come tale. Il cliente scrive che ha comprato il pezzo altrove e chiede il ritiro della merce. 2026-03-25· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo, terzo episodio. Il cliente chiede un incontro con la direzione. 2026-04-02· Officina Zanon (cliente 1265) Motivo: ritardo. Cinque giorni lavorativi. Il cliente comunica che sposterà parte degli acquisti su un fornitore di Padova che consegna in giornata al punto di ritiro di Cittadella. 2026-04-14· F.lli Todesco Macchine (cliente 1077) Motivo: ritardo. Il cliente comunica che sospende gli ordini fino a nuovo avviso. 2026-05-08· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Il cliente riduce la frequenza degli ordini da quindicinale a mensile."
+      },
+      {
+       "position": 6,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 37,
+       "section": "Condizioni generali di vendita > Art. 6 — Pagamento",
+       "score": 0.0151515151515152,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 6 — Pagamento\nBonifico bancario a 60 giorni data fattura fine mese. Per i primi tre ordini di un nuovo cliente il pagamento è anticipato.\nSugli importi scaduti decorrono gli interessi di mora previsti dal D.Lgs. 231/2002 senza necessità di costituzione in mora."
+      },
+      {
+       "position": 7,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 34,
+       "section": "Condizioni generali di vendita > Art. 3 — Prezzi",
+       "score": 0.0149253731343284,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 3 — Prezzi\nI prezzi si intendono al netto di IVA, per merce resa franco magazzino del Venditore. Il listino in vigore è quello pubblicato sul portale rivenditori alla data di conferma dell'ordine.\nIl Venditore si riserva di aggiornare il listino con preavviso di quindici giorni. Gli ordini già confermati restano al prezzo di conferma."
+      },
+      {
+       "position": 8,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 124,
+       "section": "Politica resi e garanzie > 1. Reso per ripensamento",
+       "score": 0.0147058823529412,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n1. Reso per ripensamento\nIl rivenditore può restituire merce non difettosa entro\n**trenta giorni**\ndalla data di consegna, alle seguenti condizioni:\n- articolo integro, nell'imballo originale, con il **codice ricambio** leggibile;\n- articolo ancora a listino (i codici fuori produzione non si accettano);\n- autorizzazione al reso richiesta dal portale, che genera un numero RMA.\nSul reso per ripensamento si trattiene il\n**12% del valore**\na titolo di rimessa a magazzino. Il trasporto di ritorno è a carico del rivenditore.\nI ricambi elettronici (centraline, sensori, cablaggi)\n**non si accettano in reso per ripensamento**\n, perché una volta collegati non sono più rivendibili come nuovi."
+      },
+      {
+       "position": 9,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 133,
+       "section": "Riepilogo per mese",
+       "score": 0.0144927536231884,
+       "content": "reclami-clienti-2026\nRiepilogo per mese\n| Mese          |   Reclami |   di cui per ritardo |\n|---------------|-----------|----------------------|\n| gennaio 2026  |         1 |                    0 |\n| febbraio 2026 |         1 |                    0 |\n| marzo 2026    |         7 |                    7 |\n| aprile 2026   |         2 |                    2 |\n| maggio 2026   |         2 |                    2 |\nNota del commerciale: il conteggio del registro è più basso di quello riportato in direzione il 15 aprile, perché a verbale sono stati contati anche i solleciti telefonici non registrati qui."
+      },
+      {
+       "position": 10,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 137,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale del 15 aprile 2026",
+       "score": 0.0142857142857143,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale del 15 aprile 2026\n**Punto 1. Reclami.**\nDal Maso porta il conteggio: 31 reclami per ritardo di consegna nel mese di marzo, contro una media mensile di 6 nel 2025. Nove clienti hanno chiesto spiegazioni scritte.\nPeruzzo conferma che la consegna media di marzo è stata di 4,8 giorni lavorativi contro i 2,6 di gennaio e febbraio.\n**Punto 2.**\nFerrarini chiede a Logistica Piave un piano di rientro. Nessuna decisione di cambio."
+      }
+     ]
+    },
+    {
+     "id": "v2-02",
+     "question": "Un aumento del listino si applica a un ordine già confermato?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "condizioni-generali-vendita",
+       "text": "Gli ordini già confermati restano al prezzo di conferma.",
+       "position": 1
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 207.2,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 34,
+       "section": "Condizioni generali di vendita > Art. 3 — Prezzi",
+       "score": 0.0163934426229508,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 3 — Prezzi\nI prezzi si intendono al netto di IVA, per merce resa franco magazzino del Venditore. Il listino in vigore è quello pubblicato sul portale rivenditori alla data di conferma dell'ordine.\nIl Venditore si riserva di aggiornare il listino con preavviso di quindici giorni. Gli ordini già confermati restano al prezzo di conferma."
+      },
+      {
+       "position": 2,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 33,
+       "section": "Condizioni generali di vendita > Art. 2 — Ordini",
+       "score": 0.0161290322580645,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 2 — Ordini\nL'ordine si intende accettato solo dopo conferma scritta del Venditore, inviata via posta elettronica entro due giorni lavorativi. Gli ordini trasmessi tramite il portale rivenditori si considerano confermati al momento dell'emissione del numero d'ordine.\nOgni riga d'ordine deve riportare il\n**codice ricambio**\ncompleto nel formato FR- seguito da sei cifre e da un suffisso di due lettere che identifica il costruttore compatibile (esempio: FR-104822-KB). Un ordine privo del suffisso viene sospeso e il Venditore chiede conferma prima di evadere."
+      },
+      {
+       "position": 3,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 35,
+       "section": "Condizioni generali di vendita > Art. 4 — Sconti a scaglione",
+       "score": 0.0158730158730159,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 4 — Sconti a scaglione\n| **Fatturato annuo del cliente**   | **Sconto sul listino**   |\n|-----------------------------------|--------------------------|\n| fino a 4.999 euro                 | nessuno                  |\n| da 5.000 a 19.999 euro            | 4%                       |\n| da 20.000 a 49.999 euro           | 7%                       |\n| oltre 50.000 euro                 | 11%                      |\nLo scaglione si calcola sul fatturato dell'anno solare precedente e viene rivisto ogni 1 febbraio."
+      },
+      {
+       "position": 4,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 37,
+       "section": "Condizioni generali di vendita > Art. 6 — Pagamento",
+       "score": 0.015625,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 6 — Pagamento\nBonifico bancario a 60 giorni data fattura fine mese. Per i primi tre ordini di un nuovo cliente il pagamento è anticipato.\nSugli importi scaduti decorrono gli interessi di mora previsti dal D.Lgs. 231/2002 senza necessità di costituzione in mora."
+      },
+      {
+       "position": 5,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 132,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.0153846153846154,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\n2026-05-21· Officina Bertoldo (cliente 1412) Motivo: ritardo su primo ordine. Nuovo cliente. Nessun secondo ordine registrato."
+      },
+      {
+       "position": 6,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 129,
+       "section": "Politica resi e garanzie > 6. Chi decide",
+       "score": 0.0151515151515152,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n6. Chi decide\nLe richieste sopra i 2.000 euro di valore passano dall'ufficio commerciale. Sotto tale soglia decide direttamente il magazzino."
+      },
+      {
+       "position": 7,
+       "document": "acquisti",
+       "chunk_id": 141,
+       "section": null,
+       "score": 0.0149253731343284,
+       "content": "acquisti\nTabella dati acquisti: 418 righe.\nColonne: documento (codice/testo); data (date, dal 2025-12-01 al 2026-05-29); codice_fornitore (codice/testo); fornitore (codice/testo); imponibile (decimal).\nEsempi di righe:\ndocumento=ACQ-2025-0001, data=2025-12-01, codice_fornitore=5029, fornitore=Boccole Bronzo Srl, imponibile=78.71\ndocumento=ACQ-2025-0002, data=2025-12-01, codice_fornitore=5051, fornitore=Fanaleria Agricola, imponibile=607.5\ndocumento=ACQ-2025-0003, data=2025-12-02, codice_fornitore=5011, fornitore=Raccordi Idraulici Spa, imponibile=6470.62\nConteggi, somme e totali su questa tabella si calcolano sui dati completi, non da questo riepilogo."
+      },
+      {
+       "position": 8,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 125,
+       "section": "Politica resi e garanzie > 2. Reso per errore nostro",
+       "score": 0.0147058823529412,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n2. Reso per errore nostro\nSe la merce spedita non corrisponde all'ordine confermato, il reso è totalmente gratuito: nessuna trattenuta, trasporto a nostro carico, sostituzione spedita entro due giorni lavorativi.\nIl caso più frequente è lo scambio di suffisso costruttore: FR-104822-KB spedito al posto di FR-104822-JD. I due articoli si assomigliano nell'aspetto ma non sono intercambiabili."
+      },
+      {
+       "position": 9,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 138,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale del 13 maggio 2026",
+       "score": 0.0144927536231884,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale del 13 maggio 2026\n**Punto 1. Ordini.**\nDal Maso segnala che alcuni clienti storici hanno ridotto la frequenza degli ordini. Cita in particolare tre officine della zona di Bassano che nel 2025 ordinavano ogni due settimane e da aprile ordinano una volta al mese.\n**Punto 2. Trasporti.**\nLa consegna media di aprile è 4,4 giorni lavorativi. Il piano di rientro di Logistica Piave non ha prodotto effetti misurabili.\n**Punto 3. Concorrenza.**\nZanella riferisce che un concorrente di Padova ha aperto un punto di ritiro a Cittadella con consegna in giornata.\n**Decisione:**\nsi chiede un'offerta di rientro a Veloce Nordest, da valutare a giugno."
+      },
+      {
+       "position": 10,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 36,
+       "section": "Condizioni generali di vendita > Art. 5 — Consegna",
+       "score": 0.0142857142857143,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 5 — Consegna\nIl termine ordinario di consegna è di\n**tre giorni lavorativi**\ndalla conferma d'ordine per gli articoli a magazzino, e di quindici giorni lavorativi per gli articoli in approvvigionamento.\nI termini di consegna non sono essenziali ai sensi dell'art. 1457 c.c. Un ritardo non superiore a cinque giorni lavorativi non dà diritto a risoluzione né a indennizzo."
+      }
+     ]
+    },
+    {
+     "id": "v2-03",
+     "question": "Quale anno conta per lo scaglione e quando viene rivisto?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "condizioni-generali-vendita",
+       "text": "Lo scaglione si calcola sul fatturato dell'anno solare precedente e viene rivisto ogni 1 febbraio.",
+       "position": 1
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 208.4,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 35,
+       "section": "Condizioni generali di vendita > Art. 4 — Sconti a scaglione",
+       "score": 0.0163934426229508,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 4 — Sconti a scaglione\n| **Fatturato annuo del cliente**   | **Sconto sul listino**   |\n|-----------------------------------|--------------------------|\n| fino a 4.999 euro                 | nessuno                  |\n| da 5.000 a 19.999 euro            | 4%                       |\n| da 20.000 a 49.999 euro           | 7%                       |\n| oltre 50.000 euro                 | 11%                      |\nLo scaglione si calcola sul fatturato dell'anno solare precedente e viene rivisto ogni 1 febbraio."
+      },
+      {
+       "position": 2,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 130,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.0161290322580645,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\nFerrarini Ricambi Srl — estratto dal gestionale, campo note commerciale. Un record per reclamo. 2026-01-23· Officina Meccanica Bassan (cliente 1042) Motivo: articolo errato sulla fattura 2026/o067 del 21 gennaio. Ordinato FR-118941-NH (filtro aria motore), ricevuto FR-118940-NH (filtro aria cabina). Reso gratuito, sostituzione partita il giorno dopo. Chiuso. 2026-02-03· Agrimeccanica Pozzato (cliente 1188)Motivo: sconto applicato al 4% invece che al7% sulla fattura 2026/oo68 del 21 gennaio. Lo scaglione si calcola sul fatturato dell'anno solare precedente: verificato con il commerciale sui registri cartacei del 2025, spetta il 7%. Nota: lo storico cear"
+      },
+      {
+       "position": 3,
+       "document": "acquisti",
+       "chunk_id": 141,
+       "section": null,
+       "score": 0.0158730158730159,
+       "content": "acquisti\nTabella dati acquisti: 418 righe.\nColonne: documento (codice/testo); data (date, dal 2025-12-01 al 2026-05-29); codice_fornitore (codice/testo); fornitore (codice/testo); imponibile (decimal).\nEsempi di righe:\ndocumento=ACQ-2025-0001, data=2025-12-01, codice_fornitore=5029, fornitore=Boccole Bronzo Srl, imponibile=78.71\ndocumento=ACQ-2025-0002, data=2025-12-01, codice_fornitore=5051, fornitore=Fanaleria Agricola, imponibile=607.5\ndocumento=ACQ-2025-0003, data=2025-12-02, codice_fornitore=5011, fornitore=Raccordi Idraulici Spa, imponibile=6470.62\nConteggi, somme e totali su questa tabella si calcolano sui dati completi, non da questo riepilogo."
+      },
+      {
+       "position": 4,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 133,
+       "section": "Riepilogo per mese",
+       "score": 0.015625,
+       "content": "reclami-clienti-2026\nRiepilogo per mese\n| Mese          |   Reclami |   di cui per ritardo |\n|---------------|-----------|----------------------|\n| gennaio 2026  |         1 |                    0 |\n| febbraio 2026 |         1 |                    0 |\n| marzo 2026    |         7 |                    7 |\n| aprile 2026   |         2 |                    2 |\n| maggio 2026   |         2 |                    2 |\nNota del commerciale: il conteggio del registro è più basso di quello riportato in direzione il 15 aprile, perché a verbale sono stati contati anche i solleciti telefonici non registrati qui."
+      },
+      {
+       "position": 5,
+       "document": "fatture",
+       "chunk_id": 140,
+       "section": null,
+       "score": 0.0153846153846154,
+       "content": "fatture\nTabella dati fatture: 550 righe.\nColonne: numero_fattura (codice/testo); data (date, dal 2025-12-01 al 2026-05-29); codice_cliente (codice/testo); cliente (codice/testo); codice_articolo (codice/testo); descrizione (codice/testo); quantita (integer); prezzo_unitario (decimal); imponibile (decimal).\nEsempi di righe:\nnumero_fattura=2025/0001, data=2025-12-01, codice_cliente=1002, cliente=Trattori Lanzarin, codice_articolo=FR-118941-NH, descrizione=Filtro aria motore New Holland, quantita=3, prezzo_unitario=44, imponibile=132\nnumero_fattura=2025/0002, data=2025-12-01, codice_cliente=1006, cliente=Officina Sartori, codice_articolo=FR-233105-CS, descrizione=Sensore posizione sollevatore Case IH, quantita=2, prezzo_unitario=187, imponibile=374\nnumero_fattura=2025/0003, data=2025-12-01, codice_cliente=1009, cliente=Officina Rigoni, codice_articolo=FR-233105-CS, descrizione=Sensore posizione sollevatore Case IH, quantita=1, prezzo_unitario=187, imponibile=187\nConteggi, somme e totali su questa tabella si calcolano sui dati completi, non da questo riepilogo."
+      },
+      {
+       "position": 6,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 126,
+       "section": "Politica resi e garanzie > 3. Garanzia sui difetti",
+       "score": 0.0151515151515152,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n3. Garanzia sui difetti\nLa garanzia è di\n**ventiquattro mesi**\ndalla data della fattura per i ricambi meccanici e di\n**dodici mesi**\nper i ricambi elettronici e per le parti soggette a usura (cinghie, filtri, guarnizioni, pastiglie).\nLa garanzia copre la sostituzione del pezzo. Non copre il costo della manodopera di sostituzione, il fermo macchina, il mancato guadagno e i danni indiretti."
+      },
+      {
+       "position": 7,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 131,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.0149253731343284,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\na    i a d t  toga. Emessa nota di credito. Chiuso. 2026-03-04· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo. Ordine confermato il 26 febbraio, consegnato il 4 marzo. Sei giorni lavorativi contro i tre promessi. Il cliente segnala che ha dovuto fermare una trattrice in officina. 2026-03-06· Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo. Cinque giorni lavorativi. Il cliente chiede se abbiamo cambiato corriere. 2026-03-11· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Sette giorni lavorativi, collo transitato due volte dallo stesso hub secondo il tracking. Il cliente chiede una risposta scritta. 2026-03-12· Officina Zanon (cliente 1265) Motivo: ritardo. Quattro giorni lavorativi. Nessuna richiesta di rimborso, ma il cliente avvisa che \"se continua così ci organizziamo diversamente\". 2026-03-18 · Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo, secondo episodio nel mese. Sei giorni lavorativi. Il cliente chiede lo storno delle spese di trasporto. Concesso. 2026-03-19· F.lli Todesco Macchine (cliente 1077)Motivo: ritardo. Otto giorni lavorativi su un ordine urgente segnalato come tale. Il cliente scrive che ha comprato il pezzo altrove e chiede il ritiro della merce. 2026-03-25· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo, terzo episodio. Il cliente chiede un incontro con la direzione. 2026-04-02· Officina Zanon (cliente 1265) Motivo: ritardo. Cinque giorni lavorativi. Il cliente comunica che sposterà parte degli acquisti su un fornitore di Padova che consegna in giornata al punto di ritiro di Cittadella. 2026-04-14· F.lli Todesco Macchine (cliente 1077) Motivo: ritardo. Il cliente comunica che sospende gli ordini fino a nuovo avviso. 2026-05-08· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Il cliente riduce la frequenza degli ordini da quindicinale a mensile."
+      },
+      {
+       "position": 8,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 31,
+       "section": "Condizioni generali di vendita",
+       "score": 0.0147058823529412,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\n**Ferrarini Ricambi Srl**\n— Via dell'Artigianato 14, 36100 Vicenza — P.IVA 03918470244 Edizione in vigore dal 1 gennaio 2026. Sostituisce l'edizione del 1 marzo 2024."
+      },
+      {
+       "position": 9,
+       "document": "manuale-codici-ricambio",
+       "chunk_id": 117,
+       "section": "Manuale dei codici ricambio",
+       "score": 0.0144927536231884,
+       "content": "manuale-codici-ricambio\nManuale dei codici ricambio\nFerrarini Ricambi Srl - riferimento interno per commerciale e magazzino. Edizione marzo 2026."
+      },
+      {
+       "position": 10,
+       "document": "manuale-codici-ricambio",
+       "chunk_id": 121,
+       "section": "Codici fuori produzione",
+       "score": 0.0142857142857143,
+       "content": "manuale-codici-ricambio\nCodici fuori produzione\nI codici che iniziano per FR-09 sono usciti dal listino nel 2023 e non si accettano in reso."
+      }
+     ]
+    },
+    {
+     "id": "v2-04",
+     "question": "Per i primi quanti ordini un nuovo cliente paga in anticipo?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "condizioni-generali-vendita",
+       "text": "Per i primi tre ordini di un nuovo cliente il pagamento è anticipato.",
+       "position": 1
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 234.7,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 37,
+       "section": "Condizioni generali di vendita > Art. 6 — Pagamento",
+       "score": 0.0163934426229508,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 6 — Pagamento\nBonifico bancario a 60 giorni data fattura fine mese. Per i primi tre ordini di un nuovo cliente il pagamento è anticipato.\nSugli importi scaduti decorrono gli interessi di mora previsti dal D.Lgs. 231/2002 senza necessità di costituzione in mora."
+      },
+      {
+       "position": 2,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 132,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.0161290322580645,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\n2026-05-21· Officina Bertoldo (cliente 1412) Motivo: ritardo su primo ordine. Nuovo cliente. Nessun secondo ordine registrato."
+      },
+      {
+       "position": 3,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 35,
+       "section": "Condizioni generali di vendita > Art. 4 — Sconti a scaglione",
+       "score": 0.0158730158730159,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 4 — Sconti a scaglione\n| **Fatturato annuo del cliente**   | **Sconto sul listino**   |\n|-----------------------------------|--------------------------|\n| fino a 4.999 euro                 | nessuno                  |\n| da 5.000 a 19.999 euro            | 4%                       |\n| da 20.000 a 49.999 euro           | 7%                       |\n| oltre 50.000 euro                 | 11%                      |\nLo scaglione si calcola sul fatturato dell'anno solare precedente e viene rivisto ogni 1 febbraio."
+      },
+      {
+       "position": 4,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 33,
+       "section": "Condizioni generali di vendita > Art. 2 — Ordini",
+       "score": 0.015625,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 2 — Ordini\nL'ordine si intende accettato solo dopo conferma scritta del Venditore, inviata via posta elettronica entro due giorni lavorativi. Gli ordini trasmessi tramite il portale rivenditori si considerano confermati al momento dell'emissione del numero d'ordine.\nOgni riga d'ordine deve riportare il\n**codice ricambio**\ncompleto nel formato FR- seguito da sei cifre e da un suffisso di due lettere che identifica il costruttore compatibile (esempio: FR-104822-KB). Un ordine privo del suffisso viene sospeso e il Venditore chiede conferma prima di evadere."
+      },
+      {
+       "position": 5,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 34,
+       "section": "Condizioni generali di vendita > Art. 3 — Prezzi",
+       "score": 0.0153846153846154,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 3 — Prezzi\nI prezzi si intendono al netto di IVA, per merce resa franco magazzino del Venditore. Il listino in vigore è quello pubblicato sul portale rivenditori alla data di conferma dell'ordine.\nIl Venditore si riserva di aggiornare il listino con preavviso di quindici giorni. Gli ordini già confermati restano al prezzo di conferma."
+      },
+      {
+       "position": 6,
+       "document": "fatture",
+       "chunk_id": 140,
+       "section": null,
+       "score": 0.0151515151515152,
+       "content": "fatture\nTabella dati fatture: 550 righe.\nColonne: numero_fattura (codice/testo); data (date, dal 2025-12-01 al 2026-05-29); codice_cliente (codice/testo); cliente (codice/testo); codice_articolo (codice/testo); descrizione (codice/testo); quantita (integer); prezzo_unitario (decimal); imponibile (decimal).\nEsempi di righe:\nnumero_fattura=2025/0001, data=2025-12-01, codice_cliente=1002, cliente=Trattori Lanzarin, codice_articolo=FR-118941-NH, descrizione=Filtro aria motore New Holland, quantita=3, prezzo_unitario=44, imponibile=132\nnumero_fattura=2025/0002, data=2025-12-01, codice_cliente=1006, cliente=Officina Sartori, codice_articolo=FR-233105-CS, descrizione=Sensore posizione sollevatore Case IH, quantita=2, prezzo_unitario=187, imponibile=374\nnumero_fattura=2025/0003, data=2025-12-01, codice_cliente=1009, cliente=Officina Rigoni, codice_articolo=FR-233105-CS, descrizione=Sensore posizione sollevatore Case IH, quantita=1, prezzo_unitario=187, imponibile=187\nConteggi, somme e totali su questa tabella si calcolano sui dati completi, non da questo riepilogo."
+      },
+      {
+       "position": 7,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 36,
+       "section": "Condizioni generali di vendita > Art. 5 — Consegna",
+       "score": 0.0149253731343284,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 5 — Consegna\nIl termine ordinario di consegna è di\n**tre giorni lavorativi**\ndalla conferma d'ordine per gli articoli a magazzino, e di quindici giorni lavorativi per gli articoli in approvvigionamento.\nI termini di consegna non sono essenziali ai sensi dell'art. 1457 c.c. Un ritardo non superiore a cinque giorni lavorativi non dà diritto a risoluzione né a indennizzo."
+      },
+      {
+       "position": 8,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 131,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.0147058823529412,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\na    i a d t  toga. Emessa nota di credito. Chiuso. 2026-03-04· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo. Ordine confermato il 26 febbraio, consegnato il 4 marzo. Sei giorni lavorativi contro i tre promessi. Il cliente segnala che ha dovuto fermare una trattrice in officina. 2026-03-06· Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo. Cinque giorni lavorativi. Il cliente chiede se abbiamo cambiato corriere. 2026-03-11· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Sette giorni lavorativi, collo transitato due volte dallo stesso hub secondo il tracking. Il cliente chiede una risposta scritta. 2026-03-12· Officina Zanon (cliente 1265) Motivo: ritardo. Quattro giorni lavorativi. Nessuna richiesta di rimborso, ma il cliente avvisa che \"se continua così ci organizziamo diversamente\". 2026-03-18 · Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo, secondo episodio nel mese. Sei giorni lavorativi. Il cliente chiede lo storno delle spese di trasporto. Concesso. 2026-03-19· F.lli Todesco Macchine (cliente 1077)Motivo: ritardo. Otto giorni lavorativi su un ordine urgente segnalato come tale. Il cliente scrive che ha comprato il pezzo altrove e chiede il ritiro della merce. 2026-03-25· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo, terzo episodio. Il cliente chiede un incontro con la direzione. 2026-04-02· Officina Zanon (cliente 1265) Motivo: ritardo. Cinque giorni lavorativi. Il cliente comunica che sposterà parte degli acquisti su un fornitore di Padova che consegna in giornata al punto di ritiro di Cittadella. 2026-04-14· F.lli Todesco Macchine (cliente 1077) Motivo: ritardo. Il cliente comunica che sospende gli ordini fino a nuovo avviso. 2026-05-08· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Il cliente riduce la frequenza degli ordini da quindicinale a mensile."
+      },
+      {
+       "position": 9,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 133,
+       "section": "Riepilogo per mese",
+       "score": 0.0144927536231884,
+       "content": "reclami-clienti-2026\nRiepilogo per mese\n| Mese          |   Reclami |   di cui per ritardo |\n|---------------|-----------|----------------------|\n| gennaio 2026  |         1 |                    0 |\n| febbraio 2026 |         1 |                    0 |\n| marzo 2026    |         7 |                    7 |\n| aprile 2026   |         2 |                    2 |\n| maggio 2026   |         2 |                    2 |\nNota del commerciale: il conteggio del registro è più basso di quello riportato in direzione il 15 aprile, perché a verbale sono stati contati anche i solleciti telefonici non registrati qui."
+      },
+      {
+       "position": 10,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 129,
+       "section": "Politica resi e garanzie > 6. Chi decide",
+       "score": 0.0142857142857143,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n6. Chi decide\nLe richieste sopra i 2.000 euro di valore passano dall'ufficio commerciale. Sotto tale soglia decide direttamente il magazzino."
+      }
+     ]
+    },
+    {
+     "id": "v2-05",
+     "question": "Quali sei province copre il contratto Logistica Piave?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "contratto-trasporti-logistica-piave",
+       "text": "nelle province di Vicenza, Padova, Treviso, Verona, Belluno e Venezia.",
+       "position": 2
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 229.9,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 40,
+       "section": "Contratto di trasporto - Logistica Piave Srl",
+       "score": 0.0163934426229508,
+       "content": "contratto-trasporti-logistica-piave\nContratto di trasporto - Logistica Piave Srl\nTra Ferrarini Ricambi Srl (Committente) e Logistica Piave Srl, con sede in Via Postumia 88, 31100 Treviso, P.IVA 04772310269 (Vettore).\nSottoscritto il 20 febbraio 2026. Decorrenza: 1 marzo 2026. Durata dodici mesi, rinnovo tacito salvo disdetta con novanta giorni di preavviso."
+      },
+      {
+       "position": 2,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 41,
+       "section": "Art. 1 - Oggetto",
+       "score": 0.0161290322580645,
+       "content": "contratto-trasporti-logistica-piave\nArt. 1 - Oggetto\nIl Vettore assume il ritiro giornaliero presso il magazzino del Committente in Vicenza e la consegna presso i destinatari indicati, nelle province di Vicenza, Padova, Treviso, Verona, Belluno e Venezia."
+      },
+      {
+       "position": 3,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 136,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale dell'11 febbraio 2026",
+       "score": 0.0158730158730159,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale dell'11 febbraio 2026\n**Punto 1. Trasporti.**\nPeruzzo presenta tre offerte. La più bassa è\n**Logistica Piave Srl**\na 7,20 euro a collo, con consegna dichiarata in 48-72 ore contro le 24-48 ore di Veloce Nordest. Sui volumi attuali, circa novanta spedizioni al mese, il risparmio stimato è di 3.500 euro l'anno.\nDal Maso esprime perplessità sul passaggio da 24-48 a 48-72 ore, ricordando che le nostre condizioni di vendita promettono la consegna in tre giorni lavorativi e che il margine si assottiglia.\n**Decisione:**\nsi passa a Logistica Piave dal\n**1 marzo 2026**\n. Il contratto con Veloce Nordest non viene rinnovato. Si rivede a giugno.\n**Punto 2. Razionalizzazione fornitori.**\nZanella presenta il piano di riduzione del parco fornitori: si passa da una sessantina a una cinquantina abbondante di codici fornitore attivi, accorpando gli acquisti di minuteria su due soli grossisti per ottenere uno scaglione di sconto migliore. Interessa fornitori sotto i 3.000 euro di acquistato annuo. Zanella precisa che i numeri portati in riunione sono a memoria e che il conteggio esatto dei codici attivi va estratto dal gestionale.\n**Decisione:**\napprovato. Ultimi ordini ai fornitori interessati entro febbraio, nessun ordine da marzo in avanti, chiusura amministrativa dei rapporti entro maggio."
+      },
+      {
+       "position": 4,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 42,
+       "section": "Art. 2 - Tariffa",
+       "score": 0.015625,
+       "content": "contratto-trasporti-logistica-piave\nArt. 2 - Tariffa\n7,20 euro a collo fino a 30 kg. Oltre i 30 kg si applica un supplemento di 0,18 euro al kg.\nLa tariffa è fissa per i primi dodici mesi. Non sono previsti adeguamenti carburante entro tale periodo."
+      },
+      {
+       "position": 5,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 43,
+       "section": "Art. 3 - Tempi di resa",
+       "score": 0.0153846153846154,
+       "content": "contratto-trasporti-logistica-piave\nArt. 3 - Tempi di resa\nIl Vettore si impegna a una resa in 48-72 ore lavorative dal ritiro per le province indicate all'art. 1.\nIl Committente prende atto che tale termine è superiore a quello del precedente vettore e dichiara di averne valutato l'impatto."
+      },
+      {
+       "position": 6,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 139,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale del 17 giugno 2026",
+       "score": 0.0151515151515152,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale del 17 giugno 2026\n**Punto 1.**\nFerrarini chiede al commerciale e agli acquisti di preparare per la prossima riunione i conteggi del trimestre marzo-maggio confrontati con dicembre-febbraio. Dal Maso e Zanella riferiscono che i numeri esatti vanno estratti dal gestionale e non sono disponibili in riunione.\n**Punto 2.**\nFerrarini osserva che la sensazione generale è di un calo, ma chiede di non decidere su una sensazione.\n**Decisione:**\nrientro a Veloce Nordest dal 1 luglio 2026 alla tariffa di 10,10 euro a collo. Il risparmio sui trasporti nei quattro mesi con Logistica Piave è stato di circa 1.200 euro."
+      },
+      {
+       "position": 7,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 137,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale del 15 aprile 2026",
+       "score": 0.0149253731343284,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale del 15 aprile 2026\n**Punto 1. Reclami.**\nDal Maso porta il conteggio: 31 reclami per ritardo di consegna nel mese di marzo, contro una media mensile di 6 nel 2025. Nove clienti hanno chiesto spiegazioni scritte.\nPeruzzo conferma che la consegna media di marzo è stata di 4,8 giorni lavorativi contro i 2,6 di gennaio e febbraio.\n**Punto 2.**\nFerrarini chiede a Logistica Piave un piano di rientro. Nessuna decisione di cambio."
+      },
+      {
+       "position": 8,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 138,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale del 13 maggio 2026",
+       "score": 0.0147058823529412,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale del 13 maggio 2026\n**Punto 1. Ordini.**\nDal Maso segnala che alcuni clienti storici hanno ridotto la frequenza degli ordini. Cita in particolare tre officine della zona di Bassano che nel 2025 ordinavano ogni due settimane e da aprile ordinano una volta al mese.\n**Punto 2. Trasporti.**\nLa consegna media di aprile è 4,4 giorni lavorativi. Il piano di rientro di Logistica Piave non ha prodotto effetti misurabili.\n**Punto 3. Concorrenza.**\nZanella riferisce che un concorrente di Padova ha aperto un punto di ritiro a Cittadella con consegna in giornata.\n**Decisione:**\nsi chiede un'offerta di rientro a Veloce Nordest, da valutare a giugno."
+      },
+      {
+       "position": 9,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 44,
+       "section": "Art. 4 - Penali",
+       "score": 0.0144927536231884,
+       "content": "contratto-trasporti-logistica-piave\nArt. 4 - Penali\nNessuna penale è prevista per il superamento del termine di resa. In caso di ritardo superiore a cinque giorni lavorativi il Vettore riconosce lo storno del costo del singolo trasporto."
+      },
+      {
+       "position": 10,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 46,
+       "section": "Art. 6 - Recesso",
+       "score": 0.0142857142857143,
+       "content": "contratto-trasporti-logistica-piave\nArt. 6 - Recesso\nIl Committente può recedere in qualunque momento con preavviso di sessanta giorni, senza oneri."
+      }
+     ]
+    },
+    {
+     "id": "v2-06",
+     "question": "Il vettore può aggiungere un adeguamento carburante nei primi dodici mesi?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "contratto-trasporti-logistica-piave",
+       "text": "Non sono previsti adeguamenti carburante entro tale periodo.",
+       "position": 1
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 239.6,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 42,
+       "section": "Art. 2 - Tariffa",
+       "score": 0.0163934426229508,
+       "content": "contratto-trasporti-logistica-piave\nArt. 2 - Tariffa\n7,20 euro a collo fino a 30 kg. Oltre i 30 kg si applica un supplemento di 0,18 euro al kg.\nLa tariffa è fissa per i primi dodici mesi. Non sono previsti adeguamenti carburante entro tale periodo."
+      },
+      {
+       "position": 2,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 126,
+       "section": "Politica resi e garanzie > 3. Garanzia sui difetti",
+       "score": 0.0161290322580645,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n3. Garanzia sui difetti\nLa garanzia è di\n**ventiquattro mesi**\ndalla data della fattura per i ricambi meccanici e di\n**dodici mesi**\nper i ricambi elettronici e per le parti soggette a usura (cinghie, filtri, guarnizioni, pastiglie).\nLa garanzia copre la sostituzione del pezzo. Non copre il costo della manodopera di sostituzione, il fermo macchina, il mancato guadagno e i danni indiretti."
+      },
+      {
+       "position": 3,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 37,
+       "section": "Condizioni generali di vendita > Art. 6 — Pagamento",
+       "score": 0.0158730158730159,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 6 — Pagamento\nBonifico bancario a 60 giorni data fattura fine mese. Per i primi tre ordini di un nuovo cliente il pagamento è anticipato.\nSugli importi scaduti decorrono gli interessi di mora previsti dal D.Lgs. 231/2002 senza necessità di costituzione in mora."
+      },
+      {
+       "position": 4,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 43,
+       "section": "Art. 3 - Tempi di resa",
+       "score": 0.015625,
+       "content": "contratto-trasporti-logistica-piave\nArt. 3 - Tempi di resa\nIl Vettore si impegna a una resa in 48-72 ore lavorative dal ritiro per le province indicate all'art. 1.\nIl Committente prende atto che tale termine è superiore a quello del precedente vettore e dichiara di averne valutato l'impatto."
+      },
+      {
+       "position": 5,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 44,
+       "section": "Art. 4 - Penali",
+       "score": 0.0153846153846154,
+       "content": "contratto-trasporti-logistica-piave\nArt. 4 - Penali\nNessuna penale è prevista per il superamento del termine di resa. In caso di ritardo superiore a cinque giorni lavorativi il Vettore riconosce lo storno del costo del singolo trasporto."
+      },
+      {
+       "position": 6,
+       "document": "manuale-codici-ricambio",
+       "chunk_id": 122,
+       "section": "Estratto del catalogo, articoli più venduti",
+       "score": 0.0151515151515152,
+       "content": "manuale-codici-ricambio\nEstratto del catalogo, articoli più venduti\n| Codice       | Descrizione                                        | Prezzo listino   |\n|--------------|----------------------------------------------------|------------------|\n| FR-104822-KB | Pompa idraulica, compatibile Kubota                | 412,00           |\n| FR-104822-JD | Pompa idraulica, compatibile John Deere            | 428,00           |\n| FR-118940-NH | Filtro aria cabina, compatibile New Holland        | 38,50            |\n| FR-118941-NH | Filtro aria motore, compatibile New Holland        | 44,00            |\n| FR-201755-MF | Cinghia trasmissione, compatibile Massey Ferguson  | 96,00            |\n| FR-233104-CS | Centralina sollevatore, compatibile Case IH        | 1.240,00         |\n| FR-233105-CS | Sensore posizione sollevatore, compatibile Case IH | 187,00           |\n| FR-340012-SM | Kit guarnizioni distributore, compatibile Same     | 74,00            |\n| FR-455610-LB | Pastiglie freno, compatibile Landini               | 61,50            |\n| FR-478223-GF | Giunto cardanico, compatibile Goldoni              | 156,00           |"
+      },
+      {
+       "position": 7,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 124,
+       "section": "Politica resi e garanzie > 1. Reso per ripensamento",
+       "score": 0.0149253731343284,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n1. Reso per ripensamento\nIl rivenditore può restituire merce non difettosa entro\n**trenta giorni**\ndalla data di consegna, alle seguenti condizioni:\n- articolo integro, nell'imballo originale, con il **codice ricambio** leggibile;\n- articolo ancora a listino (i codici fuori produzione non si accettano);\n- autorizzazione al reso richiesta dal portale, che genera un numero RMA.\nSul reso per ripensamento si trattiene il\n**12% del valore**\na titolo di rimessa a magazzino. Il trasporto di ritorno è a carico del rivenditore.\nI ricambi elettronici (centraline, sensori, cablaggi)\n**non si accettano in reso per ripensamento**\n, perché una volta collegati non sono più rivendibili come nuovi."
+      },
+      {
+       "position": 8,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 32,
+       "section": "Condizioni generali di vendita > Art. 1 — Ambito",
+       "score": 0.0147058823529412,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 1 — Ambito\nLe presenti condizioni regolano ogni fornitura di ricambi per macchine agricole e movimento terra effettuata da Ferrarini Ricambi Srl (di seguito \"il Venditore\") verso operatori professionali con partita IVA. Le forniture verso consumatori privati sono escluse."
+      },
+      {
+       "position": 9,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 33,
+       "section": "Condizioni generali di vendita > Art. 2 — Ordini",
+       "score": 0.0144927536231884,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 2 — Ordini\nL'ordine si intende accettato solo dopo conferma scritta del Venditore, inviata via posta elettronica entro due giorni lavorativi. Gli ordini trasmessi tramite il portale rivenditori si considerano confermati al momento dell'emissione del numero d'ordine.\nOgni riga d'ordine deve riportare il\n**codice ricambio**\ncompleto nel formato FR- seguito da sei cifre e da un suffisso di due lettere che identifica il costruttore compatibile (esempio: FR-104822-KB). Un ordine privo del suffisso viene sospeso e il Venditore chiede conferma prima di evadere."
+      },
+      {
+       "position": 10,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 31,
+       "section": "Condizioni generali di vendita",
+       "score": 0.0142857142857143,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\n**Ferrarini Ricambi Srl**\n— Via dell'Artigianato 14, 36100 Vicenza — P.IVA 03918470244 Edizione in vigore dal 1 gennaio 2026. Sostituisce l'edizione del 1 marzo 2024."
+      }
+     ]
+    },
+    {
+     "id": "v2-07",
+     "question": "Quando parte un ordine confermato dopo le 15?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "contratto-trasporti-logistica-piave",
+       "text": "Gli ordini confermati dopo le ore 15:00 partono il giorno lavorativo successivo.",
+       "position": 2
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 206.4,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 33,
+       "section": "Condizioni generali di vendita > Art. 2 — Ordini",
+       "score": 0.0163934426229508,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 2 — Ordini\nL'ordine si intende accettato solo dopo conferma scritta del Venditore, inviata via posta elettronica entro due giorni lavorativi. Gli ordini trasmessi tramite il portale rivenditori si considerano confermati al momento dell'emissione del numero d'ordine.\nOgni riga d'ordine deve riportare il\n**codice ricambio**\ncompleto nel formato FR- seguito da sei cifre e da un suffisso di due lettere che identifica il costruttore compatibile (esempio: FR-104822-KB). Un ordine privo del suffisso viene sospeso e il Venditore chiede conferma prima di evadere."
+      },
+      {
+       "position": 2,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 45,
+       "section": "Art. 5 - Ritiro giornaliero",
+       "score": 0.0161290322580645,
+       "content": "contratto-trasporti-logistica-piave\nArt. 5 - Ritiro giornaliero\nIl ritiro avviene entro le ore 17:00 dei giorni lavorativi. Gli ordini confermati dopo le ore 15:00 partono il giorno lavorativo successivo."
+      },
+      {
+       "position": 3,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 36,
+       "section": "Condizioni generali di vendita > Art. 5 — Consegna",
+       "score": 0.0158730158730159,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 5 — Consegna\nIl termine ordinario di consegna è di\n**tre giorni lavorativi**\ndalla conferma d'ordine per gli articoli a magazzino, e di quindici giorni lavorativi per gli articoli in approvvigionamento.\nI termini di consegna non sono essenziali ai sensi dell'art. 1457 c.c. Un ritardo non superiore a cinque giorni lavorativi non dà diritto a risoluzione né a indennizzo."
+      },
+      {
+       "position": 4,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 37,
+       "section": "Condizioni generali di vendita > Art. 6 — Pagamento",
+       "score": 0.015625,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 6 — Pagamento\nBonifico bancario a 60 giorni data fattura fine mese. Per i primi tre ordini di un nuovo cliente il pagamento è anticipato.\nSugli importi scaduti decorrono gli interessi di mora previsti dal D.Lgs. 231/2002 senza necessità di costituzione in mora."
+      },
+      {
+       "position": 5,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 132,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.0153846153846154,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\n2026-05-21· Officina Bertoldo (cliente 1412) Motivo: ritardo su primo ordine. Nuovo cliente. Nessun secondo ordine registrato."
+      },
+      {
+       "position": 6,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 137,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale del 15 aprile 2026",
+       "score": 0.0151515151515152,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale del 15 aprile 2026\n**Punto 1. Reclami.**\nDal Maso porta il conteggio: 31 reclami per ritardo di consegna nel mese di marzo, contro una media mensile di 6 nel 2025. Nove clienti hanno chiesto spiegazioni scritte.\nPeruzzo conferma che la consegna media di marzo è stata di 4,8 giorni lavorativi contro i 2,6 di gennaio e febbraio.\n**Punto 2.**\nFerrarini chiede a Logistica Piave un piano di rientro. Nessuna decisione di cambio."
+      },
+      {
+       "position": 7,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 128,
+       "section": "Politica resi e garanzie > 5. Tempi di gestione",
+       "score": 0.0149253731343284,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n5. Tempi di gestione\n| **Fase**                       | **Termine**                        |\n|--------------------------------|------------------------------------|\n| Risposta alla richiesta di RMA | 2 giorni lavorativi                |\n| Ritiro della merce resa        | 5 giorni lavorativi                |\n| Perizia su reso in garanzia    | 10 giorni lavorativi               |\n| Nota di credito o sostituzione | 15 giorni lavorativi dalla perizia |"
+      },
+      {
+       "position": 8,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 131,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.0147058823529412,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\na    i a d t  toga. Emessa nota di credito. Chiuso. 2026-03-04· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo. Ordine confermato il 26 febbraio, consegnato il 4 marzo. Sei giorni lavorativi contro i tre promessi. Il cliente segnala che ha dovuto fermare una trattrice in officina. 2026-03-06· Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo. Cinque giorni lavorativi. Il cliente chiede se abbiamo cambiato corriere. 2026-03-11· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Sette giorni lavorativi, collo transitato due volte dallo stesso hub secondo il tracking. Il cliente chiede una risposta scritta. 2026-03-12· Officina Zanon (cliente 1265) Motivo: ritardo. Quattro giorni lavorativi. Nessuna richiesta di rimborso, ma il cliente avvisa che \"se continua così ci organizziamo diversamente\". 2026-03-18 · Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo, secondo episodio nel mese. Sei giorni lavorativi. Il cliente chiede lo storno delle spese di trasporto. Concesso. 2026-03-19· F.lli Todesco Macchine (cliente 1077)Motivo: ritardo. Otto giorni lavorativi su un ordine urgente segnalato come tale. Il cliente scrive che ha comprato il pezzo altrove e chiede il ritiro della merce. 2026-03-25· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo, terzo episodio. Il cliente chiede un incontro con la direzione. 2026-04-02· Officina Zanon (cliente 1265) Motivo: ritardo. Cinque giorni lavorativi. Il cliente comunica che sposterà parte degli acquisti su un fornitore di Padova che consegna in giornata al punto di ritiro di Cittadella. 2026-04-14· F.lli Todesco Macchine (cliente 1077) Motivo: ritardo. Il cliente comunica che sospende gli ordini fino a nuovo avviso. 2026-05-08· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Il cliente riduce la frequenza degli ordini da quindicinale a mensile."
+      },
+      {
+       "position": 9,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 43,
+       "section": "Art. 3 - Tempi di resa",
+       "score": 0.0144927536231884,
+       "content": "contratto-trasporti-logistica-piave\nArt. 3 - Tempi di resa\nIl Vettore si impegna a una resa in 48-72 ore lavorative dal ritiro per le province indicate all'art. 1.\nIl Committente prende atto che tale termine è superiore a quello del precedente vettore e dichiara di averne valutato l'impatto."
+      },
+      {
+       "position": 10,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 125,
+       "section": "Politica resi e garanzie > 2. Reso per errore nostro",
+       "score": 0.0142857142857143,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n2. Reso per errore nostro\nSe la merce spedita non corrisponde all'ordine confermato, il reso è totalmente gratuito: nessuna trattenuta, trasporto a nostro carico, sostituzione spedita entro due giorni lavorativi.\nIl caso più frequente è lo scambio di suffisso costruttore: FR-104822-KB spedito al posto di FR-104822-JD. I due articoli si assomigliano nell'aspetto ma non sono intercambiabili."
+      }
+     ]
+    },
+    {
+     "id": "v2-08",
+     "question": "A quale costruttore corrisponde il suffisso LB?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "manuale-codici-ricambio",
+       "text": "| LB | Landini |",
+       "position": 1
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 195.6,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "manuale-codici-ricambio",
+       "chunk_id": 119,
+       "section": "Suffissi costruttore",
+       "score": 0.0163934426229508,
+       "content": "manuale-codici-ricambio\nSuffissi costruttore\n| Suffisso   | Costruttore     |\n|------------|-----------------|\n| KB         | Kubota          |\n| JD         | John Deere      |\n| NH         | New Holland     |\n| MF         | Massey Ferguson |\n| CS         | Case IH         |\n| SM         | Same            |\n| LB         | Landini         |\n| GF         | Goldoni         |"
+      },
+      {
+       "position": 2,
+       "document": "manuale-codici-ricambio",
+       "chunk_id": 120,
+       "section": "L'errore che ci costa di più",
+       "score": 0.0161290322580645,
+       "content": "manuale-codici-ricambio\nL'errore che ci costa di più\nDue codici che differiscono solo per il suffisso sono pezzi diversi e non intercambiabili, anche quando all'occhio sembrano identici.\nIl caso ricorrente è FR-104822-KB contro FR-104822-JD: stessa fusione, attacco idraulico ruotato di 12 gradi. Montato sul trattore sbagliato perde in pressione dopo poche ore di lavoro.\nOgni riga d'ordine priva di suffisso va sospesa e confermata con il cliente prima di evadere."
+      },
+      {
+       "position": 3,
+       "document": "manuale-codici-ricambio",
+       "chunk_id": 122,
+       "section": "Estratto del catalogo, articoli più venduti",
+       "score": 0.0158730158730159,
+       "content": "manuale-codici-ricambio\nEstratto del catalogo, articoli più venduti\n| Codice       | Descrizione                                        | Prezzo listino   |\n|--------------|----------------------------------------------------|------------------|\n| FR-104822-KB | Pompa idraulica, compatibile Kubota                | 412,00           |\n| FR-104822-JD | Pompa idraulica, compatibile John Deere            | 428,00           |\n| FR-118940-NH | Filtro aria cabina, compatibile New Holland        | 38,50            |\n| FR-118941-NH | Filtro aria motore, compatibile New Holland        | 44,00            |\n| FR-201755-MF | Cinghia trasmissione, compatibile Massey Ferguson  | 96,00            |\n| FR-233104-CS | Centralina sollevatore, compatibile Case IH        | 1.240,00         |\n| FR-233105-CS | Sensore posizione sollevatore, compatibile Case IH | 187,00           |\n| FR-340012-SM | Kit guarnizioni distributore, compatibile Same     | 74,00            |\n| FR-455610-LB | Pastiglie freno, compatibile Landini               | 61,50            |\n| FR-478223-GF | Giunto cardanico, compatibile Goldoni              | 156,00           |"
+      },
+      {
+       "position": 4,
+       "document": "manuale-codici-ricambio",
+       "chunk_id": 118,
+       "section": "Come è fatto un codice",
+       "score": 0.015625,
+       "content": "manuale-codici-ricambio\nCome è fatto un codice\nFormato: FR- + sei cifre + - + due lettere.\n- FR identifica il nostro catalogo. ·\n- Le sei cifre identificano il pezzo nella nostra numerazione. ·\n- Le due lettere finali identificano il costruttore compatibile. ·\nEsempio: FR-104822-KB è la pompa idraulica 104822 nella versione compatibile Kubota."
+      },
+      {
+       "position": 5,
+       "document": "acquisti",
+       "chunk_id": 141,
+       "section": null,
+       "score": 0.0153846153846154,
+       "content": "acquisti\nTabella dati acquisti: 418 righe.\nColonne: documento (codice/testo); data (date, dal 2025-12-01 al 2026-05-29); codice_fornitore (codice/testo); fornitore (codice/testo); imponibile (decimal).\nEsempi di righe:\ndocumento=ACQ-2025-0001, data=2025-12-01, codice_fornitore=5029, fornitore=Boccole Bronzo Srl, imponibile=78.71\ndocumento=ACQ-2025-0002, data=2025-12-01, codice_fornitore=5051, fornitore=Fanaleria Agricola, imponibile=607.5\ndocumento=ACQ-2025-0003, data=2025-12-02, codice_fornitore=5011, fornitore=Raccordi Idraulici Spa, imponibile=6470.62\nConteggi, somme e totali su questa tabella si calcolano sui dati completi, non da questo riepilogo."
+      },
+      {
+       "position": 6,
+       "document": "fatture",
+       "chunk_id": 140,
+       "section": null,
+       "score": 0.0151515151515152,
+       "content": "fatture\nTabella dati fatture: 550 righe.\nColonne: numero_fattura (codice/testo); data (date, dal 2025-12-01 al 2026-05-29); codice_cliente (codice/testo); cliente (codice/testo); codice_articolo (codice/testo); descrizione (codice/testo); quantita (integer); prezzo_unitario (decimal); imponibile (decimal).\nEsempi di righe:\nnumero_fattura=2025/0001, data=2025-12-01, codice_cliente=1002, cliente=Trattori Lanzarin, codice_articolo=FR-118941-NH, descrizione=Filtro aria motore New Holland, quantita=3, prezzo_unitario=44, imponibile=132\nnumero_fattura=2025/0002, data=2025-12-01, codice_cliente=1006, cliente=Officina Sartori, codice_articolo=FR-233105-CS, descrizione=Sensore posizione sollevatore Case IH, quantita=2, prezzo_unitario=187, imponibile=374\nnumero_fattura=2025/0003, data=2025-12-01, codice_cliente=1009, cliente=Officina Rigoni, codice_articolo=FR-233105-CS, descrizione=Sensore posizione sollevatore Case IH, quantita=1, prezzo_unitario=187, imponibile=187\nConteggi, somme e totali su questa tabella si calcolano sui dati completi, non da questo riepilogo."
+      },
+      {
+       "position": 7,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 131,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.0149253731343284,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\na    i a d t  toga. Emessa nota di credito. Chiuso. 2026-03-04· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo. Ordine confermato il 26 febbraio, consegnato il 4 marzo. Sei giorni lavorativi contro i tre promessi. Il cliente segnala che ha dovuto fermare una trattrice in officina. 2026-03-06· Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo. Cinque giorni lavorativi. Il cliente chiede se abbiamo cambiato corriere. 2026-03-11· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Sette giorni lavorativi, collo transitato due volte dallo stesso hub secondo il tracking. Il cliente chiede una risposta scritta. 2026-03-12· Officina Zanon (cliente 1265) Motivo: ritardo. Quattro giorni lavorativi. Nessuna richiesta di rimborso, ma il cliente avvisa che \"se continua così ci organizziamo diversamente\". 2026-03-18 · Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo, secondo episodio nel mese. Sei giorni lavorativi. Il cliente chiede lo storno delle spese di trasporto. Concesso. 2026-03-19· F.lli Todesco Macchine (cliente 1077)Motivo: ritardo. Otto giorni lavorativi su un ordine urgente segnalato come tale. Il cliente scrive che ha comprato il pezzo altrove e chiede il ritiro della merce. 2026-03-25· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo, terzo episodio. Il cliente chiede un incontro con la direzione. 2026-04-02· Officina Zanon (cliente 1265) Motivo: ritardo. Cinque giorni lavorativi. Il cliente comunica che sposterà parte degli acquisti su un fornitore di Padova che consegna in giornata al punto di ritiro di Cittadella. 2026-04-14· F.lli Todesco Macchine (cliente 1077) Motivo: ritardo. Il cliente comunica che sospende gli ordini fino a nuovo avviso. 2026-05-08· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Il cliente riduce la frequenza degli ordini da quindicinale a mensile."
+      },
+      {
+       "position": 8,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 33,
+       "section": "Condizioni generali di vendita > Art. 2 — Ordini",
+       "score": 0.0147058823529412,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 2 — Ordini\nL'ordine si intende accettato solo dopo conferma scritta del Venditore, inviata via posta elettronica entro due giorni lavorativi. Gli ordini trasmessi tramite il portale rivenditori si considerano confermati al momento dell'emissione del numero d'ordine.\nOgni riga d'ordine deve riportare il\n**codice ricambio**\ncompleto nel formato FR- seguito da sei cifre e da un suffisso di due lettere che identifica il costruttore compatibile (esempio: FR-104822-KB). Un ordine privo del suffisso viene sospeso e il Venditore chiede conferma prima di evadere."
+      },
+      {
+       "position": 9,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 40,
+       "section": "Contratto di trasporto - Logistica Piave Srl",
+       "score": 0.0144927536231884,
+       "content": "contratto-trasporti-logistica-piave\nContratto di trasporto - Logistica Piave Srl\nTra Ferrarini Ricambi Srl (Committente) e Logistica Piave Srl, con sede in Via Postumia 88, 31100 Treviso, P.IVA 04772310269 (Vettore).\nSottoscritto il 20 febbraio 2026. Decorrenza: 1 marzo 2026. Durata dodici mesi, rinnovo tacito salvo disdetta con novanta giorni di preavviso."
+      },
+      {
+       "position": 10,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 31,
+       "section": "Condizioni generali di vendita",
+       "score": 0.0142857142857143,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\n**Ferrarini Ricambi Srl**\n— Via dell'Artigianato 14, 36100 Vicenza — P.IVA 03918470244 Edizione in vigore dal 1 gennaio 2026. Sostituisce l'edizione del 1 marzo 2024."
+      }
+     ]
+    },
+    {
+     "id": "v2-09",
+     "question": "Quale evento fa partire i quindici giorni per la nota di credito in garanzia?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "politica-resi-e-garanzie",
+       "text": "| Nota di credito o sostituzione | 15 giorni lavorativi dalla perizia |",
+       "position": 1
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 200.1,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 128,
+       "section": "Politica resi e garanzie > 5. Tempi di gestione",
+       "score": 0.0163934426229508,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n5. Tempi di gestione\n| **Fase**                       | **Termine**                        |\n|--------------------------------|------------------------------------|\n| Risposta alla richiesta di RMA | 2 giorni lavorativi                |\n| Ritiro della merce resa        | 5 giorni lavorativi                |\n| Perizia su reso in garanzia    | 10 giorni lavorativi               |\n| Nota di credito o sostituzione | 15 giorni lavorativi dalla perizia |"
+      },
+      {
+       "position": 2,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 126,
+       "section": "Politica resi e garanzie > 3. Garanzia sui difetti",
+       "score": 0.0161290322580645,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n3. Garanzia sui difetti\nLa garanzia è di\n**ventiquattro mesi**\ndalla data della fattura per i ricambi meccanici e di\n**dodici mesi**\nper i ricambi elettronici e per le parti soggette a usura (cinghie, filtri, guarnizioni, pastiglie).\nLa garanzia copre la sostituzione del pezzo. Non copre il costo della manodopera di sostituzione, il fermo macchina, il mancato guadagno e i danni indiretti."
+      },
+      {
+       "position": 3,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 37,
+       "section": "Condizioni generali di vendita > Art. 6 — Pagamento",
+       "score": 0.0158730158730159,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 6 — Pagamento\nBonifico bancario a 60 giorni data fattura fine mese. Per i primi tre ordini di un nuovo cliente il pagamento è anticipato.\nSugli importi scaduti decorrono gli interessi di mora previsti dal D.Lgs. 231/2002 senza necessità di costituzione in mora."
+      },
+      {
+       "position": 4,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 124,
+       "section": "Politica resi e garanzie > 1. Reso per ripensamento",
+       "score": 0.015625,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n1. Reso per ripensamento\nIl rivenditore può restituire merce non difettosa entro\n**trenta giorni**\ndalla data di consegna, alle seguenti condizioni:\n- articolo integro, nell'imballo originale, con il **codice ricambio** leggibile;\n- articolo ancora a listino (i codici fuori produzione non si accettano);\n- autorizzazione al reso richiesta dal portale, che genera un numero RMA.\nSul reso per ripensamento si trattiene il\n**12% del valore**\na titolo di rimessa a magazzino. Il trasporto di ritorno è a carico del rivenditore.\nI ricambi elettronici (centraline, sensori, cablaggi)\n**non si accettano in reso per ripensamento**\n, perché una volta collegati non sono più rivendibili come nuovi."
+      },
+      {
+       "position": 5,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 36,
+       "section": "Condizioni generali di vendita > Art. 5 — Consegna",
+       "score": 0.0153846153846154,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 5 — Consegna\nIl termine ordinario di consegna è di\n**tre giorni lavorativi**\ndalla conferma d'ordine per gli articoli a magazzino, e di quindici giorni lavorativi per gli articoli in approvvigionamento.\nI termini di consegna non sono essenziali ai sensi dell'art. 1457 c.c. Un ritardo non superiore a cinque giorni lavorativi non dà diritto a risoluzione né a indennizzo."
+      },
+      {
+       "position": 6,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 127,
+       "section": "Politica resi e garanzie > 4. Cosa fa decadere la garanzia",
+       "score": 0.0151515151515152,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n4. Cosa fa decadere la garanzia\n- montaggio non conforme al manuale del costruttore;\n- alterazione o rimozione del codice stampigliato sul pezzo;\n- utilizzo su modello non compatibile con il suffisso costruttore;\n- riparazioni eseguite da terzi prima della nostra perizia."
+      },
+      {
+       "position": 7,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 125,
+       "section": "Politica resi e garanzie > 2. Reso per errore nostro",
+       "score": 0.0149253731343284,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n2. Reso per errore nostro\nSe la merce spedita non corrisponde all'ordine confermato, il reso è totalmente gratuito: nessuna trattenuta, trasporto a nostro carico, sostituzione spedita entro due giorni lavorativi.\nIl caso più frequente è lo scambio di suffisso costruttore: FR-104822-KB spedito al posto di FR-104822-JD. I due articoli si assomigliano nell'aspetto ma non sono intercambiabili."
+      },
+      {
+       "position": 8,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 131,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.0147058823529412,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\na    i a d t  toga. Emessa nota di credito. Chiuso. 2026-03-04· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo. Ordine confermato il 26 febbraio, consegnato il 4 marzo. Sei giorni lavorativi contro i tre promessi. Il cliente segnala che ha dovuto fermare una trattrice in officina. 2026-03-06· Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo. Cinque giorni lavorativi. Il cliente chiede se abbiamo cambiato corriere. 2026-03-11· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Sette giorni lavorativi, collo transitato due volte dallo stesso hub secondo il tracking. Il cliente chiede una risposta scritta. 2026-03-12· Officina Zanon (cliente 1265) Motivo: ritardo. Quattro giorni lavorativi. Nessuna richiesta di rimborso, ma il cliente avvisa che \"se continua così ci organizziamo diversamente\". 2026-03-18 · Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo, secondo episodio nel mese. Sei giorni lavorativi. Il cliente chiede lo storno delle spese di trasporto. Concesso. 2026-03-19· F.lli Todesco Macchine (cliente 1077)Motivo: ritardo. Otto giorni lavorativi su un ordine urgente segnalato come tale. Il cliente scrive che ha comprato il pezzo altrove e chiede il ritiro della merce. 2026-03-25· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo, terzo episodio. Il cliente chiede un incontro con la direzione. 2026-04-02· Officina Zanon (cliente 1265) Motivo: ritardo. Cinque giorni lavorativi. Il cliente comunica che sposterà parte degli acquisti su un fornitore di Padova che consegna in giornata al punto di ritiro di Cittadella. 2026-04-14· F.lli Todesco Macchine (cliente 1077) Motivo: ritardo. Il cliente comunica che sospende gli ordini fino a nuovo avviso. 2026-05-08· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Il cliente riduce la frequenza degli ordini da quindicinale a mensile."
+      },
+      {
+       "position": 9,
+       "document": "acquisti",
+       "chunk_id": 141,
+       "section": null,
+       "score": 0.0144927536231884,
+       "content": "acquisti\nTabella dati acquisti: 418 righe.\nColonne: documento (codice/testo); data (date, dal 2025-12-01 al 2026-05-29); codice_fornitore (codice/testo); fornitore (codice/testo); imponibile (decimal).\nEsempi di righe:\ndocumento=ACQ-2025-0001, data=2025-12-01, codice_fornitore=5029, fornitore=Boccole Bronzo Srl, imponibile=78.71\ndocumento=ACQ-2025-0002, data=2025-12-01, codice_fornitore=5051, fornitore=Fanaleria Agricola, imponibile=607.5\ndocumento=ACQ-2025-0003, data=2025-12-02, codice_fornitore=5011, fornitore=Raccordi Idraulici Spa, imponibile=6470.62\nConteggi, somme e totali su questa tabella si calcolano sui dati completi, non da questo riepilogo."
+      },
+      {
+       "position": 10,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 133,
+       "section": "Riepilogo per mese",
+       "score": 0.0142857142857143,
+       "content": "reclami-clienti-2026\nRiepilogo per mese\n| Mese          |   Reclami |   di cui per ritardo |\n|---------------|-----------|----------------------|\n| gennaio 2026  |         1 |                    0 |\n| febbraio 2026 |         1 |                    0 |\n| marzo 2026    |         7 |                    7 |\n| aprile 2026   |         2 |                    2 |\n| maggio 2026   |         2 |                    2 |\nNota del commerciale: il conteggio del registro è più basso di quello riportato in direzione il 15 aprile, perché a verbale sono stati contati anche i solleciti telefonici non registrati qui."
+      }
+     ]
+    },
+    {
+     "id": "v2-10",
+     "question": "Una riparazione di terzi prima della perizia mantiene la garanzia?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "politica-resi-e-garanzie",
+       "text": "riparazioni eseguite da terzi prima della nostra perizia.",
+       "position": 2
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 200.1,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 126,
+       "section": "Politica resi e garanzie > 3. Garanzia sui difetti",
+       "score": 0.0163934426229508,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n3. Garanzia sui difetti\nLa garanzia è di\n**ventiquattro mesi**\ndalla data della fattura per i ricambi meccanici e di\n**dodici mesi**\nper i ricambi elettronici e per le parti soggette a usura (cinghie, filtri, guarnizioni, pastiglie).\nLa garanzia copre la sostituzione del pezzo. Non copre il costo della manodopera di sostituzione, il fermo macchina, il mancato guadagno e i danni indiretti."
+      },
+      {
+       "position": 2,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 127,
+       "section": "Politica resi e garanzie > 4. Cosa fa decadere la garanzia",
+       "score": 0.0161290322580645,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n4. Cosa fa decadere la garanzia\n- montaggio non conforme al manuale del costruttore;\n- alterazione o rimozione del codice stampigliato sul pezzo;\n- utilizzo su modello non compatibile con il suffisso costruttore;\n- riparazioni eseguite da terzi prima della nostra perizia."
+      },
+      {
+       "position": 3,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 38,
+       "section": "Condizioni generali di vendita > Art. 7 — Riserva di proprietà",
+       "score": 0.0158730158730159,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 7 — Riserva di proprietà\nLa merce resta di proprietà del Venditore fino al pagamento integrale del prezzo."
+      },
+      {
+       "position": 4,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 128,
+       "section": "Politica resi e garanzie > 5. Tempi di gestione",
+       "score": 0.015625,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n5. Tempi di gestione\n| **Fase**                       | **Termine**                        |\n|--------------------------------|------------------------------------|\n| Risposta alla richiesta di RMA | 2 giorni lavorativi                |\n| Ritiro della merce resa        | 5 giorni lavorativi                |\n| Perizia su reso in garanzia    | 10 giorni lavorativi               |\n| Nota di credito o sostituzione | 15 giorni lavorativi dalla perizia |"
+      },
+      {
+       "position": 5,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 125,
+       "section": "Politica resi e garanzie > 2. Reso per errore nostro",
+       "score": 0.0153846153846154,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n2. Reso per errore nostro\nSe la merce spedita non corrisponde all'ordine confermato, il reso è totalmente gratuito: nessuna trattenuta, trasporto a nostro carico, sostituzione spedita entro due giorni lavorativi.\nIl caso più frequente è lo scambio di suffisso costruttore: FR-104822-KB spedito al posto di FR-104822-JD. I due articoli si assomigliano nell'aspetto ma non sono intercambiabili."
+      },
+      {
+       "position": 6,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 124,
+       "section": "Politica resi e garanzie > 1. Reso per ripensamento",
+       "score": 0.0151515151515152,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n1. Reso per ripensamento\nIl rivenditore può restituire merce non difettosa entro\n**trenta giorni**\ndalla data di consegna, alle seguenti condizioni:\n- articolo integro, nell'imballo originale, con il **codice ricambio** leggibile;\n- articolo ancora a listino (i codici fuori produzione non si accettano);\n- autorizzazione al reso richiesta dal portale, che genera un numero RMA.\nSul reso per ripensamento si trattiene il\n**12% del valore**\na titolo di rimessa a magazzino. Il trasporto di ritorno è a carico del rivenditore.\nI ricambi elettronici (centraline, sensori, cablaggi)\n**non si accettano in reso per ripensamento**\n, perché una volta collegati non sono più rivendibili come nuovi."
+      },
+      {
+       "position": 7,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 129,
+       "section": "Politica resi e garanzie > 6. Chi decide",
+       "score": 0.0149253731343284,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n6. Chi decide\nLe richieste sopra i 2.000 euro di valore passano dall'ufficio commerciale. Sotto tale soglia decide direttamente il magazzino."
+      },
+      {
+       "position": 8,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 37,
+       "section": "Condizioni generali di vendita > Art. 6 — Pagamento",
+       "score": 0.0147058823529412,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 6 — Pagamento\nBonifico bancario a 60 giorni data fattura fine mese. Per i primi tre ordini di un nuovo cliente il pagamento è anticipato.\nSugli importi scaduti decorrono gli interessi di mora previsti dal D.Lgs. 231/2002 senza necessità di costituzione in mora."
+      },
+      {
+       "position": 9,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 123,
+       "section": "Politica resi e garanzie",
+       "score": 0.0144927536231884,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n**Ferrarini Ricambi Srl**\n— documento interno e per i rivenditori. Versione 4, aggiornata il 12 febbraio 2026."
+      },
+      {
+       "position": 10,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 34,
+       "section": "Condizioni generali di vendita > Art. 3 — Prezzi",
+       "score": 0.0142857142857143,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 3 — Prezzi\nI prezzi si intendono al netto di IVA, per merce resa franco magazzino del Venditore. Il listino in vigore è quello pubblicato sul portale rivenditori alla data di conferma dell'ordine.\nIl Venditore si riserva di aggiornare il listino con preavviso di quindici giorni. Gli ordini già confermati restano al prezzo di conferma."
+      }
+     ]
+    }
+   ]
+  },
+  "vector+rerank": {
+   "summary": {
+    "questions": 10,
+    "complete_at_5": 10,
+    "complete_at_10": 10,
+    "complete_at_5_ci95": [
+     0.7224598312333834,
+     1.0
+    ],
+    "recall_at_5": 1.0,
+    "mrr_at_10": 1.0,
+    "latency_ms_p50": 15431.909541977802,
+    "latency_ms_p95": 20010.268749989336
+   },
+   "questions": [
+    {
+     "id": "v2-01",
+     "question": "Gli ordini sul portale richiedono una seconda conferma via email?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "condizioni-generali-vendita",
+       "text": "Gli ordini trasmessi tramite il portale rivenditori si considerano confermati al momento dell'emissione del numero d'ordine.",
+       "position": 1
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 14939.8,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 33,
+       "section": "Condizioni generali di vendita > Art. 2 — Ordini",
+       "score": 0.23814134299755096,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 2 — Ordini\nL'ordine si intende accettato solo dopo conferma scritta del Venditore, inviata via posta elettronica entro due giorni lavorativi. Gli ordini trasmessi tramite il portale rivenditori si considerano confermati al momento dell'emissione del numero d'ordine.\nOgni riga d'ordine deve riportare il\n**codice ricambio**\ncompleto nel formato FR- seguito da sei cifre e da un suffisso di due lettere che identifica il costruttore compatibile (esempio: FR-104822-KB). Un ordine privo del suffisso viene sospeso e il Venditore chiede conferma prima di evadere."
+      },
+      {
+       "position": 2,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 131,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.0010769926011562347,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\na    i a d t  toga. Emessa nota di credito. Chiuso. 2026-03-04· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo. Ordine confermato il 26 febbraio, consegnato il 4 marzo. Sei giorni lavorativi contro i tre promessi. Il cliente segnala che ha dovuto fermare una trattrice in officina. 2026-03-06· Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo. Cinque giorni lavorativi. Il cliente chiede se abbiamo cambiato corriere. 2026-03-11· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Sette giorni lavorativi, collo transitato due volte dallo stesso hub secondo il tracking. Il cliente chiede una risposta scritta. 2026-03-12· Officina Zanon (cliente 1265) Motivo: ritardo. Quattro giorni lavorativi. Nessuna richiesta di rimborso, ma il cliente avvisa che \"se continua così ci organizziamo diversamente\". 2026-03-18 · Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo, secondo episodio nel mese. Sei giorni lavorativi. Il cliente chiede lo storno delle spese di trasporto. Concesso. 2026-03-19· F.lli Todesco Macchine (cliente 1077)Motivo: ritardo. Otto giorni lavorativi su un ordine urgente segnalato come tale. Il cliente scrive che ha comprato il pezzo altrove e chiede il ritiro della merce. 2026-03-25· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo, terzo episodio. Il cliente chiede un incontro con la direzione. 2026-04-02· Officina Zanon (cliente 1265) Motivo: ritardo. Cinque giorni lavorativi. Il cliente comunica che sposterà parte degli acquisti su un fornitore di Padova che consegna in giornata al punto di ritiro di Cittadella. 2026-04-14· F.lli Todesco Macchine (cliente 1077) Motivo: ritardo. Il cliente comunica che sospende gli ordini fino a nuovo avviso. 2026-05-08· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Il cliente riduce la frequenza degli ordini da quindicinale a mensile."
+      },
+      {
+       "position": 3,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 34,
+       "section": "Condizioni generali di vendita > Art. 3 — Prezzi",
+       "score": 0.0009558803867548704,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 3 — Prezzi\nI prezzi si intendono al netto di IVA, per merce resa franco magazzino del Venditore. Il listino in vigore è quello pubblicato sul portale rivenditori alla data di conferma dell'ordine.\nIl Venditore si riserva di aggiornare il listino con preavviso di quindici giorni. Gli ordini già confermati restano al prezzo di conferma."
+      },
+      {
+       "position": 4,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 124,
+       "section": "Politica resi e garanzie > 1. Reso per ripensamento",
+       "score": 0.00042000648682005703,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n1. Reso per ripensamento\nIl rivenditore può restituire merce non difettosa entro\n**trenta giorni**\ndalla data di consegna, alle seguenti condizioni:\n- articolo integro, nell'imballo originale, con il **codice ricambio** leggibile;\n- articolo ancora a listino (i codici fuori produzione non si accettano);\n- autorizzazione al reso richiesta dal portale, che genera un numero RMA.\nSul reso per ripensamento si trattiene il\n**12% del valore**\na titolo di rimessa a magazzino. Il trasporto di ritorno è a carico del rivenditore.\nI ricambi elettronici (centraline, sensori, cablaggi)\n**non si accettano in reso per ripensamento**\n, perché una volta collegati non sono più rivendibili come nuovi."
+      },
+      {
+       "position": 5,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 132,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.00037725974107161164,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\n2026-05-21· Officina Bertoldo (cliente 1412) Motivo: ritardo su primo ordine. Nuovo cliente. Nessun secondo ordine registrato."
+      },
+      {
+       "position": 6,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 36,
+       "section": "Condizioni generali di vendita > Art. 5 — Consegna",
+       "score": 0.0001536085328552872,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 5 — Consegna\nIl termine ordinario di consegna è di\n**tre giorni lavorativi**\ndalla conferma d'ordine per gli articoli a magazzino, e di quindici giorni lavorativi per gli articoli in approvvigionamento.\nI termini di consegna non sono essenziali ai sensi dell'art. 1457 c.c. Un ritardo non superiore a cinque giorni lavorativi non dà diritto a risoluzione né a indennizzo."
+      },
+      {
+       "position": 7,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 125,
+       "section": "Politica resi e garanzie > 2. Reso per errore nostro",
+       "score": 0.00013651089102495462,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n2. Reso per errore nostro\nSe la merce spedita non corrisponde all'ordine confermato, il reso è totalmente gratuito: nessuna trattenuta, trasporto a nostro carico, sostituzione spedita entro due giorni lavorativi.\nIl caso più frequente è lo scambio di suffisso costruttore: FR-104822-KB spedito al posto di FR-104822-JD. I due articoli si assomigliano nell'aspetto ma non sono intercambiabili."
+      },
+      {
+       "position": 8,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 138,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale del 13 maggio 2026",
+       "score": 0.00010665207082638517,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale del 13 maggio 2026\n**Punto 1. Ordini.**\nDal Maso segnala che alcuni clienti storici hanno ridotto la frequenza degli ordini. Cita in particolare tre officine della zona di Bassano che nel 2025 ordinavano ogni due settimane e da aprile ordinano una volta al mese.\n**Punto 2. Trasporti.**\nLa consegna media di aprile è 4,4 giorni lavorativi. Il piano di rientro di Logistica Piave non ha prodotto effetti misurabili.\n**Punto 3. Concorrenza.**\nZanella riferisce che un concorrente di Padova ha aperto un punto di ritiro a Cittadella con consegna in giornata.\n**Decisione:**\nsi chiede un'offerta di rientro a Veloce Nordest, da valutare a giugno."
+      },
+      {
+       "position": 9,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 37,
+       "section": "Condizioni generali di vendita > Art. 6 — Pagamento",
+       "score": 8.850076847011223e-05,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 6 — Pagamento\nBonifico bancario a 60 giorni data fattura fine mese. Per i primi tre ordini di un nuovo cliente il pagamento è anticipato.\nSugli importi scaduti decorrono gli interessi di mora previsti dal D.Lgs. 231/2002 senza necessità di costituzione in mora."
+      },
+      {
+       "position": 10,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 136,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale dell'11 febbraio 2026",
+       "score": 8.66712216520682e-05,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale dell'11 febbraio 2026\n**Punto 1. Trasporti.**\nPeruzzo presenta tre offerte. La più bassa è\n**Logistica Piave Srl**\na 7,20 euro a collo, con consegna dichiarata in 48-72 ore contro le 24-48 ore di Veloce Nordest. Sui volumi attuali, circa novanta spedizioni al mese, il risparmio stimato è di 3.500 euro l'anno.\nDal Maso esprime perplessità sul passaggio da 24-48 a 48-72 ore, ricordando che le nostre condizioni di vendita promettono la consegna in tre giorni lavorativi e che il margine si assottiglia.\n**Decisione:**\nsi passa a Logistica Piave dal\n**1 marzo 2026**\n. Il contratto con Veloce Nordest non viene rinnovato. Si rivede a giugno.\n**Punto 2. Razionalizzazione fornitori.**\nZanella presenta il piano di riduzione del parco fornitori: si passa da una sessantina a una cinquantina abbondante di codici fornitore attivi, accorpando gli acquisti di minuteria su due soli grossisti per ottenere uno scaglione di sconto migliore. Interessa fornitori sotto i 3.000 euro di acquistato annuo. Zanella precisa che i numeri portati in riunione sono a memoria e che il conteggio esatto dei codici attivi va estratto dal gestionale.\n**Decisione:**\napprovato. Ultimi ordini ai fornitori interessati entro febbraio, nessun ordine da marzo in avanti, chiusura amministrativa dei rapporti entro maggio."
+      }
+     ]
+    },
+    {
+     "id": "v2-02",
+     "question": "Un aumento del listino si applica a un ordine già confermato?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "condizioni-generali-vendita",
+       "text": "Gli ordini già confermati restano al prezzo di conferma.",
+       "position": 1
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 15031.2,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 34,
+       "section": "Condizioni generali di vendita > Art. 3 — Prezzi",
+       "score": 0.5044407248497009,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 3 — Prezzi\nI prezzi si intendono al netto di IVA, per merce resa franco magazzino del Venditore. Il listino in vigore è quello pubblicato sul portale rivenditori alla data di conferma dell'ordine.\nIl Venditore si riserva di aggiornare il listino con preavviso di quindici giorni. Gli ordini già confermati restano al prezzo di conferma."
+      },
+      {
+       "position": 2,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 33,
+       "section": "Condizioni generali di vendita > Art. 2 — Ordini",
+       "score": 0.01322127878665924,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 2 — Ordini\nL'ordine si intende accettato solo dopo conferma scritta del Venditore, inviata via posta elettronica entro due giorni lavorativi. Gli ordini trasmessi tramite il portale rivenditori si considerano confermati al momento dell'emissione del numero d'ordine.\nOgni riga d'ordine deve riportare il\n**codice ricambio**\ncompleto nel formato FR- seguito da sei cifre e da un suffisso di due lettere che identifica il costruttore compatibile (esempio: FR-104822-KB). Un ordine privo del suffisso viene sospeso e il Venditore chiede conferma prima di evadere."
+      },
+      {
+       "position": 3,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 131,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.008326576091349125,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\na    i a d t  toga. Emessa nota di credito. Chiuso. 2026-03-04· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo. Ordine confermato il 26 febbraio, consegnato il 4 marzo. Sei giorni lavorativi contro i tre promessi. Il cliente segnala che ha dovuto fermare una trattrice in officina. 2026-03-06· Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo. Cinque giorni lavorativi. Il cliente chiede se abbiamo cambiato corriere. 2026-03-11· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Sette giorni lavorativi, collo transitato due volte dallo stesso hub secondo il tracking. Il cliente chiede una risposta scritta. 2026-03-12· Officina Zanon (cliente 1265) Motivo: ritardo. Quattro giorni lavorativi. Nessuna richiesta di rimborso, ma il cliente avvisa che \"se continua così ci organizziamo diversamente\". 2026-03-18 · Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo, secondo episodio nel mese. Sei giorni lavorativi. Il cliente chiede lo storno delle spese di trasporto. Concesso. 2026-03-19· F.lli Todesco Macchine (cliente 1077)Motivo: ritardo. Otto giorni lavorativi su un ordine urgente segnalato come tale. Il cliente scrive che ha comprato il pezzo altrove e chiede il ritiro della merce. 2026-03-25· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo, terzo episodio. Il cliente chiede un incontro con la direzione. 2026-04-02· Officina Zanon (cliente 1265) Motivo: ritardo. Cinque giorni lavorativi. Il cliente comunica che sposterà parte degli acquisti su un fornitore di Padova che consegna in giornata al punto di ritiro di Cittadella. 2026-04-14· F.lli Todesco Macchine (cliente 1077) Motivo: ritardo. Il cliente comunica che sospende gli ordini fino a nuovo avviso. 2026-05-08· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Il cliente riduce la frequenza degli ordini da quindicinale a mensile."
+      },
+      {
+       "position": 4,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 125,
+       "section": "Politica resi e garanzie > 2. Reso per errore nostro",
+       "score": 0.0024527981877326965,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n2. Reso per errore nostro\nSe la merce spedita non corrisponde all'ordine confermato, il reso è totalmente gratuito: nessuna trattenuta, trasporto a nostro carico, sostituzione spedita entro due giorni lavorativi.\nIl caso più frequente è lo scambio di suffisso costruttore: FR-104822-KB spedito al posto di FR-104822-JD. I due articoli si assomigliano nell'aspetto ma non sono intercambiabili."
+      },
+      {
+       "position": 5,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 35,
+       "section": "Condizioni generali di vendita > Art. 4 — Sconti a scaglione",
+       "score": 0.0018639882327988744,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 4 — Sconti a scaglione\n| **Fatturato annuo del cliente**   | **Sconto sul listino**   |\n|-----------------------------------|--------------------------|\n| fino a 4.999 euro                 | nessuno                  |\n| da 5.000 a 19.999 euro            | 4%                       |\n| da 20.000 a 49.999 euro           | 7%                       |\n| oltre 50.000 euro                 | 11%                      |\nLo scaglione si calcola sul fatturato dell'anno solare precedente e viene rivisto ogni 1 febbraio."
+      },
+      {
+       "position": 6,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 45,
+       "section": "Art. 5 - Ritiro giornaliero",
+       "score": 0.0015709439758211374,
+       "content": "contratto-trasporti-logistica-piave\nArt. 5 - Ritiro giornaliero\nIl ritiro avviene entro le ore 17:00 dei giorni lavorativi. Gli ordini confermati dopo le ore 15:00 partono il giorno lavorativo successivo."
+      },
+      {
+       "position": 7,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 36,
+       "section": "Condizioni generali di vendita > Art. 5 — Consegna",
+       "score": 0.0013788312207907438,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 5 — Consegna\nIl termine ordinario di consegna è di\n**tre giorni lavorativi**\ndalla conferma d'ordine per gli articoli a magazzino, e di quindici giorni lavorativi per gli articoli in approvvigionamento.\nI termini di consegna non sono essenziali ai sensi dell'art. 1457 c.c. Un ritardo non superiore a cinque giorni lavorativi non dà diritto a risoluzione né a indennizzo."
+      },
+      {
+       "position": 8,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 130,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.0006145205115899444,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\nFerrarini Ricambi Srl — estratto dal gestionale, campo note commerciale. Un record per reclamo. 2026-01-23· Officina Meccanica Bassan (cliente 1042) Motivo: articolo errato sulla fattura 2026/o067 del 21 gennaio. Ordinato FR-118941-NH (filtro aria motore), ricevuto FR-118940-NH (filtro aria cabina). Reso gratuito, sostituzione partita il giorno dopo. Chiuso. 2026-02-03· Agrimeccanica Pozzato (cliente 1188)Motivo: sconto applicato al 4% invece che al7% sulla fattura 2026/oo68 del 21 gennaio. Lo scaglione si calcola sul fatturato dell'anno solare precedente: verificato con il commerciale sui registri cartacei del 2025, spetta il 7%. Nota: lo storico cear"
+      },
+      {
+       "position": 9,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 136,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale dell'11 febbraio 2026",
+       "score": 0.0005415804334916174,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale dell'11 febbraio 2026\n**Punto 1. Trasporti.**\nPeruzzo presenta tre offerte. La più bassa è\n**Logistica Piave Srl**\na 7,20 euro a collo, con consegna dichiarata in 48-72 ore contro le 24-48 ore di Veloce Nordest. Sui volumi attuali, circa novanta spedizioni al mese, il risparmio stimato è di 3.500 euro l'anno.\nDal Maso esprime perplessità sul passaggio da 24-48 a 48-72 ore, ricordando che le nostre condizioni di vendita promettono la consegna in tre giorni lavorativi e che il margine si assottiglia.\n**Decisione:**\nsi passa a Logistica Piave dal\n**1 marzo 2026**\n. Il contratto con Veloce Nordest non viene rinnovato. Si rivede a giugno.\n**Punto 2. Razionalizzazione fornitori.**\nZanella presenta il piano di riduzione del parco fornitori: si passa da una sessantina a una cinquantina abbondante di codici fornitore attivi, accorpando gli acquisti di minuteria su due soli grossisti per ottenere uno scaglione di sconto migliore. Interessa fornitori sotto i 3.000 euro di acquistato annuo. Zanella precisa che i numeri portati in riunione sono a memoria e che il conteggio esatto dei codici attivi va estratto dal gestionale.\n**Decisione:**\napprovato. Ultimi ordini ai fornitori interessati entro febbraio, nessun ordine da marzo in avanti, chiusura amministrativa dei rapporti entro maggio."
+      },
+      {
+       "position": 10,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 37,
+       "section": "Condizioni generali di vendita > Art. 6 — Pagamento",
+       "score": 0.0003667195560410619,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 6 — Pagamento\nBonifico bancario a 60 giorni data fattura fine mese. Per i primi tre ordini di un nuovo cliente il pagamento è anticipato.\nSugli importi scaduti decorrono gli interessi di mora previsti dal D.Lgs. 231/2002 senza necessità di costituzione in mora."
+      }
+     ]
+    },
+    {
+     "id": "v2-03",
+     "question": "Quale anno conta per lo scaglione e quando viene rivisto?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "condizioni-generali-vendita",
+       "text": "Lo scaglione si calcola sul fatturato dell'anno solare precedente e viene rivisto ogni 1 febbraio.",
+       "position": 1
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 20010.3,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 35,
+       "section": "Condizioni generali di vendita > Art. 4 — Sconti a scaglione",
+       "score": 0.9435132145881653,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 4 — Sconti a scaglione\n| **Fatturato annuo del cliente**   | **Sconto sul listino**   |\n|-----------------------------------|--------------------------|\n| fino a 4.999 euro                 | nessuno                  |\n| da 5.000 a 19.999 euro            | 4%                       |\n| da 20.000 a 49.999 euro           | 7%                       |\n| oltre 50.000 euro                 | 11%                      |\nLo scaglione si calcola sul fatturato dell'anno solare precedente e viene rivisto ogni 1 febbraio."
+      },
+      {
+       "position": 2,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 130,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.25792384147644043,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\nFerrarini Ricambi Srl — estratto dal gestionale, campo note commerciale. Un record per reclamo. 2026-01-23· Officina Meccanica Bassan (cliente 1042) Motivo: articolo errato sulla fattura 2026/o067 del 21 gennaio. Ordinato FR-118941-NH (filtro aria motore), ricevuto FR-118940-NH (filtro aria cabina). Reso gratuito, sostituzione partita il giorno dopo. Chiuso. 2026-02-03· Agrimeccanica Pozzato (cliente 1188)Motivo: sconto applicato al 4% invece che al7% sulla fattura 2026/oo68 del 21 gennaio. Lo scaglione si calcola sul fatturato dell'anno solare precedente: verificato con il commerciale sui registri cartacei del 2025, spetta il 7%. Nota: lo storico cear"
+      },
+      {
+       "position": 3,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 133,
+       "section": "Riepilogo per mese",
+       "score": 0.00037201226223260164,
+       "content": "reclami-clienti-2026\nRiepilogo per mese\n| Mese          |   Reclami |   di cui per ritardo |\n|---------------|-----------|----------------------|\n| gennaio 2026  |         1 |                    0 |\n| febbraio 2026 |         1 |                    0 |\n| marzo 2026    |         7 |                    7 |\n| aprile 2026   |         2 |                    2 |\n| maggio 2026   |         2 |                    2 |\nNota del commerciale: il conteggio del registro è più basso di quello riportato in direzione il 15 aprile, perché a verbale sono stati contati anche i solleciti telefonici non registrati qui."
+      },
+      {
+       "position": 4,
+       "document": "manuale-codici-ricambio",
+       "chunk_id": 121,
+       "section": "Codici fuori produzione",
+       "score": 0.00029771056142635643,
+       "content": "manuale-codici-ricambio\nCodici fuori produzione\nI codici che iniziano per FR-09 sono usciti dal listino nel 2023 e non si accettano in reso."
+      },
+      {
+       "position": 5,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 126,
+       "section": "Politica resi e garanzie > 3. Garanzia sui difetti",
+       "score": 0.00025643492699600756,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n3. Garanzia sui difetti\nLa garanzia è di\n**ventiquattro mesi**\ndalla data della fattura per i ricambi meccanici e di\n**dodici mesi**\nper i ricambi elettronici e per le parti soggette a usura (cinghie, filtri, guarnizioni, pastiglie).\nLa garanzia copre la sostituzione del pezzo. Non copre il costo della manodopera di sostituzione, il fermo macchina, il mancato guadagno e i danni indiretti."
+      },
+      {
+       "position": 6,
+       "document": "manuale-codici-ricambio",
+       "chunk_id": 117,
+       "section": "Manuale dei codici ricambio",
+       "score": 0.00024289450084324926,
+       "content": "manuale-codici-ricambio\nManuale dei codici ricambio\nFerrarini Ricambi Srl - riferimento interno per commerciale e magazzino. Edizione marzo 2026."
+      },
+      {
+       "position": 7,
+       "document": "fatture",
+       "chunk_id": 140,
+       "section": null,
+       "score": 0.00023971201153472066,
+       "content": "fatture\nTabella dati fatture: 550 righe.\nColonne: numero_fattura (codice/testo); data (date, dal 2025-12-01 al 2026-05-29); codice_cliente (codice/testo); cliente (codice/testo); codice_articolo (codice/testo); descrizione (codice/testo); quantita (integer); prezzo_unitario (decimal); imponibile (decimal).\nEsempi di righe:\nnumero_fattura=2025/0001, data=2025-12-01, codice_cliente=1002, cliente=Trattori Lanzarin, codice_articolo=FR-118941-NH, descrizione=Filtro aria motore New Holland, quantita=3, prezzo_unitario=44, imponibile=132\nnumero_fattura=2025/0002, data=2025-12-01, codice_cliente=1006, cliente=Officina Sartori, codice_articolo=FR-233105-CS, descrizione=Sensore posizione sollevatore Case IH, quantita=2, prezzo_unitario=187, imponibile=374\nnumero_fattura=2025/0003, data=2025-12-01, codice_cliente=1009, cliente=Officina Rigoni, codice_articolo=FR-233105-CS, descrizione=Sensore posizione sollevatore Case IH, quantita=1, prezzo_unitario=187, imponibile=187\nConteggi, somme e totali su questa tabella si calcolano sui dati completi, non da questo riepilogo."
+      },
+      {
+       "position": 8,
+       "document": "acquisti",
+       "chunk_id": 141,
+       "section": null,
+       "score": 0.00020032150496263057,
+       "content": "acquisti\nTabella dati acquisti: 418 righe.\nColonne: documento (codice/testo); data (date, dal 2025-12-01 al 2026-05-29); codice_fornitore (codice/testo); fornitore (codice/testo); imponibile (decimal).\nEsempi di righe:\ndocumento=ACQ-2025-0001, data=2025-12-01, codice_fornitore=5029, fornitore=Boccole Bronzo Srl, imponibile=78.71\ndocumento=ACQ-2025-0002, data=2025-12-01, codice_fornitore=5051, fornitore=Fanaleria Agricola, imponibile=607.5\ndocumento=ACQ-2025-0003, data=2025-12-02, codice_fornitore=5011, fornitore=Raccordi Idraulici Spa, imponibile=6470.62\nConteggi, somme e totali su questa tabella si calcolano sui dati completi, non da questo riepilogo."
+      },
+      {
+       "position": 9,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 137,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale del 15 aprile 2026",
+       "score": 0.00015481768059544265,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale del 15 aprile 2026\n**Punto 1. Reclami.**\nDal Maso porta il conteggio: 31 reclami per ritardo di consegna nel mese di marzo, contro una media mensile di 6 nel 2025. Nove clienti hanno chiesto spiegazioni scritte.\nPeruzzo conferma che la consegna media di marzo è stata di 4,8 giorni lavorativi contro i 2,6 di gennaio e febbraio.\n**Punto 2.**\nFerrarini chiede a Logistica Piave un piano di rientro. Nessuna decisione di cambio."
+      },
+      {
+       "position": 10,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 31,
+       "section": "Condizioni generali di vendita",
+       "score": 0.0001367315708193928,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\n**Ferrarini Ricambi Srl**\n— Via dell'Artigianato 14, 36100 Vicenza — P.IVA 03918470244 Edizione in vigore dal 1 gennaio 2026. Sostituisce l'edizione del 1 marzo 2024."
+      }
+     ]
+    },
+    {
+     "id": "v2-04",
+     "question": "Per i primi quanti ordini un nuovo cliente paga in anticipo?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "condizioni-generali-vendita",
+       "text": "Per i primi tre ordini di un nuovo cliente il pagamento è anticipato.",
+       "position": 1
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 17461.2,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 37,
+       "section": "Condizioni generali di vendita > Art. 6 — Pagamento",
+       "score": 0.9882633090019226,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 6 — Pagamento\nBonifico bancario a 60 giorni data fattura fine mese. Per i primi tre ordini di un nuovo cliente il pagamento è anticipato.\nSugli importi scaduti decorrono gli interessi di mora previsti dal D.Lgs. 231/2002 senza necessità di costituzione in mora."
+      },
+      {
+       "position": 2,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 132,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.024554017931222916,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\n2026-05-21· Officina Bertoldo (cliente 1412) Motivo: ritardo su primo ordine. Nuovo cliente. Nessun secondo ordine registrato."
+      },
+      {
+       "position": 3,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 135,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale del 14 gennaio 2026",
+       "score": 0.0035805439110845327,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale del 14 gennaio 2026\n**Punto 1. Chiusura 2025.**\nFatturato in linea con il 2024. Il commerciale segnala che i primi tre clienti pesano per il 14% del fatturato.\n**Punto 2. Costi di trasporto.**\nPeruzzo riferisce che il contratto con\n**Veloce Nordest Srl**\nscade il\n**28 febbraio 2026**\ne che il rinnovo proposto porta la tariffa da 8,90 a 10,40 euro a collo. Ferrarini chiede di sondare alternative.\n**Punto 3.**\nNessuna decisione presa sul punto 2, rinviata a febbraio."
+      },
+      {
+       "position": 4,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 131,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.0010870570549741387,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\na    i a d t  toga. Emessa nota di credito. Chiuso. 2026-03-04· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo. Ordine confermato il 26 febbraio, consegnato il 4 marzo. Sei giorni lavorativi contro i tre promessi. Il cliente segnala che ha dovuto fermare una trattrice in officina. 2026-03-06· Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo. Cinque giorni lavorativi. Il cliente chiede se abbiamo cambiato corriere. 2026-03-11· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Sette giorni lavorativi, collo transitato due volte dallo stesso hub secondo il tracking. Il cliente chiede una risposta scritta. 2026-03-12· Officina Zanon (cliente 1265) Motivo: ritardo. Quattro giorni lavorativi. Nessuna richiesta di rimborso, ma il cliente avvisa che \"se continua così ci organizziamo diversamente\". 2026-03-18 · Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo, secondo episodio nel mese. Sei giorni lavorativi. Il cliente chiede lo storno delle spese di trasporto. Concesso. 2026-03-19· F.lli Todesco Macchine (cliente 1077)Motivo: ritardo. Otto giorni lavorativi su un ordine urgente segnalato come tale. Il cliente scrive che ha comprato il pezzo altrove e chiede il ritiro della merce. 2026-03-25· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo, terzo episodio. Il cliente chiede un incontro con la direzione. 2026-04-02· Officina Zanon (cliente 1265) Motivo: ritardo. Cinque giorni lavorativi. Il cliente comunica che sposterà parte degli acquisti su un fornitore di Padova che consegna in giornata al punto di ritiro di Cittadella. 2026-04-14· F.lli Todesco Macchine (cliente 1077) Motivo: ritardo. Il cliente comunica che sospende gli ordini fino a nuovo avviso. 2026-05-08· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Il cliente riduce la frequenza degli ordini da quindicinale a mensile."
+      },
+      {
+       "position": 5,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 35,
+       "section": "Condizioni generali di vendita > Art. 4 — Sconti a scaglione",
+       "score": 0.0010481496574357152,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 4 — Sconti a scaglione\n| **Fatturato annuo del cliente**   | **Sconto sul listino**   |\n|-----------------------------------|--------------------------|\n| fino a 4.999 euro                 | nessuno                  |\n| da 5.000 a 19.999 euro            | 4%                       |\n| da 20.000 a 49.999 euro           | 7%                       |\n| oltre 50.000 euro                 | 11%                      |\nLo scaglione si calcola sul fatturato dell'anno solare precedente e viene rivisto ogni 1 febbraio."
+      },
+      {
+       "position": 6,
+       "document": "fatture",
+       "chunk_id": 140,
+       "section": null,
+       "score": 0.0006892337696626782,
+       "content": "fatture\nTabella dati fatture: 550 righe.\nColonne: numero_fattura (codice/testo); data (date, dal 2025-12-01 al 2026-05-29); codice_cliente (codice/testo); cliente (codice/testo); codice_articolo (codice/testo); descrizione (codice/testo); quantita (integer); prezzo_unitario (decimal); imponibile (decimal).\nEsempi di righe:\nnumero_fattura=2025/0001, data=2025-12-01, codice_cliente=1002, cliente=Trattori Lanzarin, codice_articolo=FR-118941-NH, descrizione=Filtro aria motore New Holland, quantita=3, prezzo_unitario=44, imponibile=132\nnumero_fattura=2025/0002, data=2025-12-01, codice_cliente=1006, cliente=Officina Sartori, codice_articolo=FR-233105-CS, descrizione=Sensore posizione sollevatore Case IH, quantita=2, prezzo_unitario=187, imponibile=374\nnumero_fattura=2025/0003, data=2025-12-01, codice_cliente=1009, cliente=Officina Rigoni, codice_articolo=FR-233105-CS, descrizione=Sensore posizione sollevatore Case IH, quantita=1, prezzo_unitario=187, imponibile=187\nConteggi, somme e totali su questa tabella si calcolano sui dati completi, non da questo riepilogo."
+      },
+      {
+       "position": 7,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 138,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale del 13 maggio 2026",
+       "score": 0.0004060709325131029,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale del 13 maggio 2026\n**Punto 1. Ordini.**\nDal Maso segnala che alcuni clienti storici hanno ridotto la frequenza degli ordini. Cita in particolare tre officine della zona di Bassano che nel 2025 ordinavano ogni due settimane e da aprile ordinano una volta al mese.\n**Punto 2. Trasporti.**\nLa consegna media di aprile è 4,4 giorni lavorativi. Il piano di rientro di Logistica Piave non ha prodotto effetti misurabili.\n**Punto 3. Concorrenza.**\nZanella riferisce che un concorrente di Padova ha aperto un punto di ritiro a Cittadella con consegna in giornata.\n**Decisione:**\nsi chiede un'offerta di rientro a Veloce Nordest, da valutare a giugno."
+      },
+      {
+       "position": 8,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 34,
+       "section": "Condizioni generali di vendita > Art. 3 — Prezzi",
+       "score": 0.00039228107198141515,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 3 — Prezzi\nI prezzi si intendono al netto di IVA, per merce resa franco magazzino del Venditore. Il listino in vigore è quello pubblicato sul portale rivenditori alla data di conferma dell'ordine.\nIl Venditore si riserva di aggiornare il listino con preavviso di quindici giorni. Gli ordini già confermati restano al prezzo di conferma."
+      },
+      {
+       "position": 9,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 136,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale dell'11 febbraio 2026",
+       "score": 0.00039026312879286706,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale dell'11 febbraio 2026\n**Punto 1. Trasporti.**\nPeruzzo presenta tre offerte. La più bassa è\n**Logistica Piave Srl**\na 7,20 euro a collo, con consegna dichiarata in 48-72 ore contro le 24-48 ore di Veloce Nordest. Sui volumi attuali, circa novanta spedizioni al mese, il risparmio stimato è di 3.500 euro l'anno.\nDal Maso esprime perplessità sul passaggio da 24-48 a 48-72 ore, ricordando che le nostre condizioni di vendita promettono la consegna in tre giorni lavorativi e che il margine si assottiglia.\n**Decisione:**\nsi passa a Logistica Piave dal\n**1 marzo 2026**\n. Il contratto con Veloce Nordest non viene rinnovato. Si rivede a giugno.\n**Punto 2. Razionalizzazione fornitori.**\nZanella presenta il piano di riduzione del parco fornitori: si passa da una sessantina a una cinquantina abbondante di codici fornitore attivi, accorpando gli acquisti di minuteria su due soli grossisti per ottenere uno scaglione di sconto migliore. Interessa fornitori sotto i 3.000 euro di acquistato annuo. Zanella precisa che i numeri portati in riunione sono a memoria e che il conteggio esatto dei codici attivi va estratto dal gestionale.\n**Decisione:**\napprovato. Ultimi ordini ai fornitori interessati entro febbraio, nessun ordine da marzo in avanti, chiusura amministrativa dei rapporti entro maggio."
+      },
+      {
+       "position": 10,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 130,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.00032665368053130805,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\nFerrarini Ricambi Srl — estratto dal gestionale, campo note commerciale. Un record per reclamo. 2026-01-23· Officina Meccanica Bassan (cliente 1042) Motivo: articolo errato sulla fattura 2026/o067 del 21 gennaio. Ordinato FR-118941-NH (filtro aria motore), ricevuto FR-118940-NH (filtro aria cabina). Reso gratuito, sostituzione partita il giorno dopo. Chiuso. 2026-02-03· Agrimeccanica Pozzato (cliente 1188)Motivo: sconto applicato al 4% invece che al7% sulla fattura 2026/oo68 del 21 gennaio. Lo scaglione si calcola sul fatturato dell'anno solare precedente: verificato con il commerciale sui registri cartacei del 2025, spetta il 7%. Nota: lo storico cear"
+      }
+     ]
+    },
+    {
+     "id": "v2-05",
+     "question": "Quali sei province copre il contratto Logistica Piave?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "contratto-trasporti-logistica-piave",
+       "text": "nelle province di Vicenza, Padova, Treviso, Verona, Belluno e Venezia.",
+       "position": 1
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 15460.5,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 41,
+       "section": "Art. 1 - Oggetto",
+       "score": 0.8257616758346558,
+       "content": "contratto-trasporti-logistica-piave\nArt. 1 - Oggetto\nIl Vettore assume il ritiro giornaliero presso il magazzino del Committente in Vicenza e la consegna presso i destinatari indicati, nelle province di Vicenza, Padova, Treviso, Verona, Belluno e Venezia."
+      },
+      {
+       "position": 2,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 40,
+       "section": "Contratto di trasporto - Logistica Piave Srl",
+       "score": 0.3713383078575134,
+       "content": "contratto-trasporti-logistica-piave\nContratto di trasporto - Logistica Piave Srl\nTra Ferrarini Ricambi Srl (Committente) e Logistica Piave Srl, con sede in Via Postumia 88, 31100 Treviso, P.IVA 04772310269 (Vettore).\nSottoscritto il 20 febbraio 2026. Decorrenza: 1 marzo 2026. Durata dodici mesi, rinnovo tacito salvo disdetta con novanta giorni di preavviso."
+      },
+      {
+       "position": 3,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 136,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale dell'11 febbraio 2026",
+       "score": 0.08376815915107727,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale dell'11 febbraio 2026\n**Punto 1. Trasporti.**\nPeruzzo presenta tre offerte. La più bassa è\n**Logistica Piave Srl**\na 7,20 euro a collo, con consegna dichiarata in 48-72 ore contro le 24-48 ore di Veloce Nordest. Sui volumi attuali, circa novanta spedizioni al mese, il risparmio stimato è di 3.500 euro l'anno.\nDal Maso esprime perplessità sul passaggio da 24-48 a 48-72 ore, ricordando che le nostre condizioni di vendita promettono la consegna in tre giorni lavorativi e che il margine si assottiglia.\n**Decisione:**\nsi passa a Logistica Piave dal\n**1 marzo 2026**\n. Il contratto con Veloce Nordest non viene rinnovato. Si rivede a giugno.\n**Punto 2. Razionalizzazione fornitori.**\nZanella presenta il piano di riduzione del parco fornitori: si passa da una sessantina a una cinquantina abbondante di codici fornitore attivi, accorpando gli acquisti di minuteria su due soli grossisti per ottenere uno scaglione di sconto migliore. Interessa fornitori sotto i 3.000 euro di acquistato annuo. Zanella precisa che i numeri portati in riunione sono a memoria e che il conteggio esatto dei codici attivi va estratto dal gestionale.\n**Decisione:**\napprovato. Ultimi ordini ai fornitori interessati entro febbraio, nessun ordine da marzo in avanti, chiusura amministrativa dei rapporti entro maggio."
+      },
+      {
+       "position": 4,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 43,
+       "section": "Art. 3 - Tempi di resa",
+       "score": 0.040279507637023926,
+       "content": "contratto-trasporti-logistica-piave\nArt. 3 - Tempi di resa\nIl Vettore si impegna a una resa in 48-72 ore lavorative dal ritiro per le province indicate all'art. 1.\nIl Committente prende atto che tale termine è superiore a quello del precedente vettore e dichiara di averne valutato l'impatto."
+      },
+      {
+       "position": 5,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 137,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale del 15 aprile 2026",
+       "score": 0.02628547139465809,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale del 15 aprile 2026\n**Punto 1. Reclami.**\nDal Maso porta il conteggio: 31 reclami per ritardo di consegna nel mese di marzo, contro una media mensile di 6 nel 2025. Nove clienti hanno chiesto spiegazioni scritte.\nPeruzzo conferma che la consegna media di marzo è stata di 4,8 giorni lavorativi contro i 2,6 di gennaio e febbraio.\n**Punto 2.**\nFerrarini chiede a Logistica Piave un piano di rientro. Nessuna decisione di cambio."
+      },
+      {
+       "position": 6,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 42,
+       "section": "Art. 2 - Tariffa",
+       "score": 0.01310671865940094,
+       "content": "contratto-trasporti-logistica-piave\nArt. 2 - Tariffa\n7,20 euro a collo fino a 30 kg. Oltre i 30 kg si applica un supplemento di 0,18 euro al kg.\nLa tariffa è fissa per i primi dodici mesi. Non sono previsti adeguamenti carburante entro tale periodo."
+      },
+      {
+       "position": 7,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 138,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale del 13 maggio 2026",
+       "score": 0.01232753973454237,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale del 13 maggio 2026\n**Punto 1. Ordini.**\nDal Maso segnala che alcuni clienti storici hanno ridotto la frequenza degli ordini. Cita in particolare tre officine della zona di Bassano che nel 2025 ordinavano ogni due settimane e da aprile ordinano una volta al mese.\n**Punto 2. Trasporti.**\nLa consegna media di aprile è 4,4 giorni lavorativi. Il piano di rientro di Logistica Piave non ha prodotto effetti misurabili.\n**Punto 3. Concorrenza.**\nZanella riferisce che un concorrente di Padova ha aperto un punto di ritiro a Cittadella con consegna in giornata.\n**Decisione:**\nsi chiede un'offerta di rientro a Veloce Nordest, da valutare a giugno."
+      },
+      {
+       "position": 8,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 44,
+       "section": "Art. 4 - Penali",
+       "score": 0.0074696773663163185,
+       "content": "contratto-trasporti-logistica-piave\nArt. 4 - Penali\nNessuna penale è prevista per il superamento del termine di resa. In caso di ritardo superiore a cinque giorni lavorativi il Vettore riconosce lo storno del costo del singolo trasporto."
+      },
+      {
+       "position": 9,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 45,
+       "section": "Art. 5 - Ritiro giornaliero",
+       "score": 0.006014589220285416,
+       "content": "contratto-trasporti-logistica-piave\nArt. 5 - Ritiro giornaliero\nIl ritiro avviene entro le ore 17:00 dei giorni lavorativi. Gli ordini confermati dopo le ore 15:00 partono il giorno lavorativo successivo."
+      },
+      {
+       "position": 10,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 139,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale del 17 giugno 2026",
+       "score": 0.0055661494843661785,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale del 17 giugno 2026\n**Punto 1.**\nFerrarini chiede al commerciale e agli acquisti di preparare per la prossima riunione i conteggi del trimestre marzo-maggio confrontati con dicembre-febbraio. Dal Maso e Zanella riferiscono che i numeri esatti vanno estratti dal gestionale e non sono disponibili in riunione.\n**Punto 2.**\nFerrarini osserva che la sensazione generale è di un calo, ma chiede di non decidere su una sensazione.\n**Decisione:**\nrientro a Veloce Nordest dal 1 luglio 2026 alla tariffa di 10,10 euro a collo. Il risparmio sui trasporti nei quattro mesi con Logistica Piave è stato di circa 1.200 euro."
+      }
+     ]
+    },
+    {
+     "id": "v2-06",
+     "question": "Il vettore può aggiungere un adeguamento carburante nei primi dodici mesi?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "contratto-trasporti-logistica-piave",
+       "text": "Non sono previsti adeguamenti carburante entro tale periodo.",
+       "position": 1
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 15183.0,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 42,
+       "section": "Art. 2 - Tariffa",
+       "score": 0.7697501182556152,
+       "content": "contratto-trasporti-logistica-piave\nArt. 2 - Tariffa\n7,20 euro a collo fino a 30 kg. Oltre i 30 kg si applica un supplemento di 0,18 euro al kg.\nLa tariffa è fissa per i primi dodici mesi. Non sono previsti adeguamenti carburante entro tale periodo."
+      },
+      {
+       "position": 2,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 40,
+       "section": "Contratto di trasporto - Logistica Piave Srl",
+       "score": 0.0009999421890825033,
+       "content": "contratto-trasporti-logistica-piave\nContratto di trasporto - Logistica Piave Srl\nTra Ferrarini Ricambi Srl (Committente) e Logistica Piave Srl, con sede in Via Postumia 88, 31100 Treviso, P.IVA 04772310269 (Vettore).\nSottoscritto il 20 febbraio 2026. Decorrenza: 1 marzo 2026. Durata dodici mesi, rinnovo tacito salvo disdetta con novanta giorni di preavviso."
+      },
+      {
+       "position": 3,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 126,
+       "section": "Politica resi e garanzie > 3. Garanzia sui difetti",
+       "score": 0.0009971988620236516,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n3. Garanzia sui difetti\nLa garanzia è di\n**ventiquattro mesi**\ndalla data della fattura per i ricambi meccanici e di\n**dodici mesi**\nper i ricambi elettronici e per le parti soggette a usura (cinghie, filtri, guarnizioni, pastiglie).\nLa garanzia copre la sostituzione del pezzo. Non copre il costo della manodopera di sostituzione, il fermo macchina, il mancato guadagno e i danni indiretti."
+      },
+      {
+       "position": 4,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 43,
+       "section": "Art. 3 - Tempi di resa",
+       "score": 0.0009231357835233212,
+       "content": "contratto-trasporti-logistica-piave\nArt. 3 - Tempi di resa\nIl Vettore si impegna a una resa in 48-72 ore lavorative dal ritiro per le province indicate all'art. 1.\nIl Committente prende atto che tale termine è superiore a quello del precedente vettore e dichiara di averne valutato l'impatto."
+      },
+      {
+       "position": 5,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 41,
+       "section": "Art. 1 - Oggetto",
+       "score": 0.00041661219438537955,
+       "content": "contratto-trasporti-logistica-piave\nArt. 1 - Oggetto\nIl Vettore assume il ritiro giornaliero presso il magazzino del Committente in Vicenza e la consegna presso i destinatari indicati, nelle province di Vicenza, Padova, Treviso, Verona, Belluno e Venezia."
+      },
+      {
+       "position": 6,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 44,
+       "section": "Art. 4 - Penali",
+       "score": 0.00038823613431304693,
+       "content": "contratto-trasporti-logistica-piave\nArt. 4 - Penali\nNessuna penale è prevista per il superamento del termine di resa. In caso di ritardo superiore a cinque giorni lavorativi il Vettore riconosce lo storno del costo del singolo trasporto."
+      },
+      {
+       "position": 7,
+       "document": "manuale-codici-ricambio",
+       "chunk_id": 122,
+       "section": "Estratto del catalogo, articoli più venduti",
+       "score": 0.00027289538411423564,
+       "content": "manuale-codici-ricambio\nEstratto del catalogo, articoli più venduti\n| Codice       | Descrizione                                        | Prezzo listino   |\n|--------------|----------------------------------------------------|------------------|\n| FR-104822-KB | Pompa idraulica, compatibile Kubota                | 412,00           |\n| FR-104822-JD | Pompa idraulica, compatibile John Deere            | 428,00           |\n| FR-118940-NH | Filtro aria cabina, compatibile New Holland        | 38,50            |\n| FR-118941-NH | Filtro aria motore, compatibile New Holland        | 44,00            |\n| FR-201755-MF | Cinghia trasmissione, compatibile Massey Ferguson  | 96,00            |\n| FR-233104-CS | Centralina sollevatore, compatibile Case IH        | 1.240,00         |\n| FR-233105-CS | Sensore posizione sollevatore, compatibile Case IH | 187,00           |\n| FR-340012-SM | Kit guarnizioni distributore, compatibile Same     | 74,00            |\n| FR-455610-LB | Pastiglie freno, compatibile Landini               | 61,50            |\n| FR-478223-GF | Giunto cardanico, compatibile Goldoni              | 156,00           |"
+      },
+      {
+       "position": 8,
+       "document": "fatture",
+       "chunk_id": 140,
+       "section": null,
+       "score": 0.0001798315643100068,
+       "content": "fatture\nTabella dati fatture: 550 righe.\nColonne: numero_fattura (codice/testo); data (date, dal 2025-12-01 al 2026-05-29); codice_cliente (codice/testo); cliente (codice/testo); codice_articolo (codice/testo); descrizione (codice/testo); quantita (integer); prezzo_unitario (decimal); imponibile (decimal).\nEsempi di righe:\nnumero_fattura=2025/0001, data=2025-12-01, codice_cliente=1002, cliente=Trattori Lanzarin, codice_articolo=FR-118941-NH, descrizione=Filtro aria motore New Holland, quantita=3, prezzo_unitario=44, imponibile=132\nnumero_fattura=2025/0002, data=2025-12-01, codice_cliente=1006, cliente=Officina Sartori, codice_articolo=FR-233105-CS, descrizione=Sensore posizione sollevatore Case IH, quantita=2, prezzo_unitario=187, imponibile=374\nnumero_fattura=2025/0003, data=2025-12-01, codice_cliente=1009, cliente=Officina Rigoni, codice_articolo=FR-233105-CS, descrizione=Sensore posizione sollevatore Case IH, quantita=1, prezzo_unitario=187, imponibile=187\nConteggi, somme e totali su questa tabella si calcolano sui dati completi, non da questo riepilogo."
+      },
+      {
+       "position": 9,
+       "document": "manuale-codici-ricambio",
+       "chunk_id": 119,
+       "section": "Suffissi costruttore",
+       "score": 0.00017084932187572122,
+       "content": "manuale-codici-ricambio\nSuffissi costruttore\n| Suffisso   | Costruttore     |\n|------------|-----------------|\n| KB         | Kubota          |\n| JD         | John Deere      |\n| NH         | New Holland     |\n| MF         | Massey Ferguson |\n| CS         | Case IH         |\n| SM         | Same            |\n| LB         | Landini         |\n| GF         | Goldoni         |"
+      },
+      {
+       "position": 10,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 139,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale del 17 giugno 2026",
+       "score": 0.00014834682224318385,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale del 17 giugno 2026\n**Punto 1.**\nFerrarini chiede al commerciale e agli acquisti di preparare per la prossima riunione i conteggi del trimestre marzo-maggio confrontati con dicembre-febbraio. Dal Maso e Zanella riferiscono che i numeri esatti vanno estratti dal gestionale e non sono disponibili in riunione.\n**Punto 2.**\nFerrarini osserva che la sensazione generale è di un calo, ma chiede di non decidere su una sensazione.\n**Decisione:**\nrientro a Veloce Nordest dal 1 luglio 2026 alla tariffa di 10,10 euro a collo. Il risparmio sui trasporti nei quattro mesi con Logistica Piave è stato di circa 1.200 euro."
+      }
+     ]
+    },
+    {
+     "id": "v2-07",
+     "question": "Quando parte un ordine confermato dopo le 15?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "contratto-trasporti-logistica-piave",
+       "text": "Gli ordini confermati dopo le ore 15:00 partono il giorno lavorativo successivo.",
+       "position": 1
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 15162.2,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "contratto-trasporti-logistica-piave",
+       "chunk_id": 45,
+       "section": "Art. 5 - Ritiro giornaliero",
+       "score": 0.968814492225647,
+       "content": "contratto-trasporti-logistica-piave\nArt. 5 - Ritiro giornaliero\nIl ritiro avviene entro le ore 17:00 dei giorni lavorativi. Gli ordini confermati dopo le ore 15:00 partono il giorno lavorativo successivo."
+      },
+      {
+       "position": 2,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 33,
+       "section": "Condizioni generali di vendita > Art. 2 — Ordini",
+       "score": 0.06551200896501541,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 2 — Ordini\nL'ordine si intende accettato solo dopo conferma scritta del Venditore, inviata via posta elettronica entro due giorni lavorativi. Gli ordini trasmessi tramite il portale rivenditori si considerano confermati al momento dell'emissione del numero d'ordine.\nOgni riga d'ordine deve riportare il\n**codice ricambio**\ncompleto nel formato FR- seguito da sei cifre e da un suffisso di due lettere che identifica il costruttore compatibile (esempio: FR-104822-KB). Un ordine privo del suffisso viene sospeso e il Venditore chiede conferma prima di evadere."
+      },
+      {
+       "position": 3,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 131,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.03571915999054909,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\na    i a d t  toga. Emessa nota di credito. Chiuso. 2026-03-04· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo. Ordine confermato il 26 febbraio, consegnato il 4 marzo. Sei giorni lavorativi contro i tre promessi. Il cliente segnala che ha dovuto fermare una trattrice in officina. 2026-03-06· Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo. Cinque giorni lavorativi. Il cliente chiede se abbiamo cambiato corriere. 2026-03-11· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Sette giorni lavorativi, collo transitato due volte dallo stesso hub secondo il tracking. Il cliente chiede una risposta scritta. 2026-03-12· Officina Zanon (cliente 1265) Motivo: ritardo. Quattro giorni lavorativi. Nessuna richiesta di rimborso, ma il cliente avvisa che \"se continua così ci organizziamo diversamente\". 2026-03-18 · Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo, secondo episodio nel mese. Sei giorni lavorativi. Il cliente chiede lo storno delle spese di trasporto. Concesso. 2026-03-19· F.lli Todesco Macchine (cliente 1077)Motivo: ritardo. Otto giorni lavorativi su un ordine urgente segnalato come tale. Il cliente scrive che ha comprato il pezzo altrove e chiede il ritiro della merce. 2026-03-25· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo, terzo episodio. Il cliente chiede un incontro con la direzione. 2026-04-02· Officina Zanon (cliente 1265) Motivo: ritardo. Cinque giorni lavorativi. Il cliente comunica che sposterà parte degli acquisti su un fornitore di Padova che consegna in giornata al punto di ritiro di Cittadella. 2026-04-14· F.lli Todesco Macchine (cliente 1077) Motivo: ritardo. Il cliente comunica che sospende gli ordini fino a nuovo avviso. 2026-05-08· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Il cliente riduce la frequenza degli ordini da quindicinale a mensile."
+      },
+      {
+       "position": 4,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 36,
+       "section": "Condizioni generali di vendita > Art. 5 — Consegna",
+       "score": 0.011942258104681969,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 5 — Consegna\nIl termine ordinario di consegna è di\n**tre giorni lavorativi**\ndalla conferma d'ordine per gli articoli a magazzino, e di quindici giorni lavorativi per gli articoli in approvvigionamento.\nI termini di consegna non sono essenziali ai sensi dell'art. 1457 c.c. Un ritardo non superiore a cinque giorni lavorativi non dà diritto a risoluzione né a indennizzo."
+      },
+      {
+       "position": 5,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 34,
+       "section": "Condizioni generali di vendita > Art. 3 — Prezzi",
+       "score": 0.005184963345527649,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 3 — Prezzi\nI prezzi si intendono al netto di IVA, per merce resa franco magazzino del Venditore. Il listino in vigore è quello pubblicato sul portale rivenditori alla data di conferma dell'ordine.\nIl Venditore si riserva di aggiornare il listino con preavviso di quindici giorni. Gli ordini già confermati restano al prezzo di conferma."
+      },
+      {
+       "position": 6,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 125,
+       "section": "Politica resi e garanzie > 2. Reso per errore nostro",
+       "score": 0.003868896747007966,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n2. Reso per errore nostro\nSe la merce spedita non corrisponde all'ordine confermato, il reso è totalmente gratuito: nessuna trattenuta, trasporto a nostro carico, sostituzione spedita entro due giorni lavorativi.\nIl caso più frequente è lo scambio di suffisso costruttore: FR-104822-KB spedito al posto di FR-104822-JD. I due articoli si assomigliano nell'aspetto ma non sono intercambiabili."
+      },
+      {
+       "position": 7,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 136,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale dell'11 febbraio 2026",
+       "score": 0.0012829418992623687,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale dell'11 febbraio 2026\n**Punto 1. Trasporti.**\nPeruzzo presenta tre offerte. La più bassa è\n**Logistica Piave Srl**\na 7,20 euro a collo, con consegna dichiarata in 48-72 ore contro le 24-48 ore di Veloce Nordest. Sui volumi attuali, circa novanta spedizioni al mese, il risparmio stimato è di 3.500 euro l'anno.\nDal Maso esprime perplessità sul passaggio da 24-48 a 48-72 ore, ricordando che le nostre condizioni di vendita promettono la consegna in tre giorni lavorativi e che il margine si assottiglia.\n**Decisione:**\nsi passa a Logistica Piave dal\n**1 marzo 2026**\n. Il contratto con Veloce Nordest non viene rinnovato. Si rivede a giugno.\n**Punto 2. Razionalizzazione fornitori.**\nZanella presenta il piano di riduzione del parco fornitori: si passa da una sessantina a una cinquantina abbondante di codici fornitore attivi, accorpando gli acquisti di minuteria su due soli grossisti per ottenere uno scaglione di sconto migliore. Interessa fornitori sotto i 3.000 euro di acquistato annuo. Zanella precisa che i numeri portati in riunione sono a memoria e che il conteggio esatto dei codici attivi va estratto dal gestionale.\n**Decisione:**\napprovato. Ultimi ordini ai fornitori interessati entro febbraio, nessun ordine da marzo in avanti, chiusura amministrativa dei rapporti entro maggio."
+      },
+      {
+       "position": 8,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 37,
+       "section": "Condizioni generali di vendita > Art. 6 — Pagamento",
+       "score": 0.0007183233974501491,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 6 — Pagamento\nBonifico bancario a 60 giorni data fattura fine mese. Per i primi tre ordini di un nuovo cliente il pagamento è anticipato.\nSugli importi scaduti decorrono gli interessi di mora previsti dal D.Lgs. 231/2002 senza necessità di costituzione in mora."
+      },
+      {
+       "position": 9,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 138,
+       "section": "Verbali delle riunioni di direzione 2026 > Verbale del 13 maggio 2026",
+       "score": 0.00066941644763574,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\nVerbale del 13 maggio 2026\n**Punto 1. Ordini.**\nDal Maso segnala che alcuni clienti storici hanno ridotto la frequenza degli ordini. Cita in particolare tre officine della zona di Bassano che nel 2025 ordinavano ogni due settimane e da aprile ordinano una volta al mese.\n**Punto 2. Trasporti.**\nLa consegna media di aprile è 4,4 giorni lavorativi. Il piano di rientro di Logistica Piave non ha prodotto effetti misurabili.\n**Punto 3. Concorrenza.**\nZanella riferisce che un concorrente di Padova ha aperto un punto di ritiro a Cittadella con consegna in giornata.\n**Decisione:**\nsi chiede un'offerta di rientro a Veloce Nordest, da valutare a giugno."
+      },
+      {
+       "position": 10,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 132,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.0006207292899489403,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\n2026-05-21· Officina Bertoldo (cliente 1412) Motivo: ritardo su primo ordine. Nuovo cliente. Nessun secondo ordine registrato."
+      }
+     ]
+    },
+    {
+     "id": "v2-08",
+     "question": "A quale costruttore corrisponde il suffisso LB?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "manuale-codici-ricambio",
+       "text": "| LB | Landini |",
+       "position": 1
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 15431.9,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "manuale-codici-ricambio",
+       "chunk_id": 119,
+       "section": "Suffissi costruttore",
+       "score": 0.851971447467804,
+       "content": "manuale-codici-ricambio\nSuffissi costruttore\n| Suffisso   | Costruttore     |\n|------------|-----------------|\n| KB         | Kubota          |\n| JD         | John Deere      |\n| NH         | New Holland     |\n| MF         | Massey Ferguson |\n| CS         | Case IH         |\n| SM         | Same            |\n| LB         | Landini         |\n| GF         | Goldoni         |"
+      },
+      {
+       "position": 2,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 125,
+       "section": "Politica resi e garanzie > 2. Reso per errore nostro",
+       "score": 0.006933205295354128,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n2. Reso per errore nostro\nSe la merce spedita non corrisponde all'ordine confermato, il reso è totalmente gratuito: nessuna trattenuta, trasporto a nostro carico, sostituzione spedita entro due giorni lavorativi.\nIl caso più frequente è lo scambio di suffisso costruttore: FR-104822-KB spedito al posto di FR-104822-JD. I due articoli si assomigliano nell'aspetto ma non sono intercambiabili."
+      },
+      {
+       "position": 3,
+       "document": "manuale-codici-ricambio",
+       "chunk_id": 122,
+       "section": "Estratto del catalogo, articoli più venduti",
+       "score": 0.005911573767662048,
+       "content": "manuale-codici-ricambio\nEstratto del catalogo, articoli più venduti\n| Codice       | Descrizione                                        | Prezzo listino   |\n|--------------|----------------------------------------------------|------------------|\n| FR-104822-KB | Pompa idraulica, compatibile Kubota                | 412,00           |\n| FR-104822-JD | Pompa idraulica, compatibile John Deere            | 428,00           |\n| FR-118940-NH | Filtro aria cabina, compatibile New Holland        | 38,50            |\n| FR-118941-NH | Filtro aria motore, compatibile New Holland        | 44,00            |\n| FR-201755-MF | Cinghia trasmissione, compatibile Massey Ferguson  | 96,00            |\n| FR-233104-CS | Centralina sollevatore, compatibile Case IH        | 1.240,00         |\n| FR-233105-CS | Sensore posizione sollevatore, compatibile Case IH | 187,00           |\n| FR-340012-SM | Kit guarnizioni distributore, compatibile Same     | 74,00            |\n| FR-455610-LB | Pastiglie freno, compatibile Landini               | 61,50            |\n| FR-478223-GF | Giunto cardanico, compatibile Goldoni              | 156,00           |"
+      },
+      {
+       "position": 4,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 33,
+       "section": "Condizioni generali di vendita > Art. 2 — Ordini",
+       "score": 0.002321986947208643,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 2 — Ordini\nL'ordine si intende accettato solo dopo conferma scritta del Venditore, inviata via posta elettronica entro due giorni lavorativi. Gli ordini trasmessi tramite il portale rivenditori si considerano confermati al momento dell'emissione del numero d'ordine.\nOgni riga d'ordine deve riportare il\n**codice ricambio**\ncompleto nel formato FR- seguito da sei cifre e da un suffisso di due lettere che identifica il costruttore compatibile (esempio: FR-104822-KB). Un ordine privo del suffisso viene sospeso e il Venditore chiede conferma prima di evadere."
+      },
+      {
+       "position": 5,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 127,
+       "section": "Politica resi e garanzie > 4. Cosa fa decadere la garanzia",
+       "score": 0.0008178424905054271,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n4. Cosa fa decadere la garanzia\n- montaggio non conforme al manuale del costruttore;\n- alterazione o rimozione del codice stampigliato sul pezzo;\n- utilizzo su modello non compatibile con il suffisso costruttore;\n- riparazioni eseguite da terzi prima della nostra perizia."
+      },
+      {
+       "position": 6,
+       "document": "manuale-codici-ricambio",
+       "chunk_id": 118,
+       "section": "Come è fatto un codice",
+       "score": 0.0007052113069221377,
+       "content": "manuale-codici-ricambio\nCome è fatto un codice\nFormato: FR- + sei cifre + - + due lettere.\n- FR identifica il nostro catalogo. ·\n- Le sei cifre identificano il pezzo nella nostra numerazione. ·\n- Le due lettere finali identificano il costruttore compatibile. ·\nEsempio: FR-104822-KB è la pompa idraulica 104822 nella versione compatibile Kubota."
+      },
+      {
+       "position": 7,
+       "document": "verbali-riunioni-2026",
+       "chunk_id": 134,
+       "section": "Verbali delle riunioni di direzione 2026",
+       "score": 0.00022590107982978225,
+       "content": "verbali-riunioni-2026 – Verbali delle riunioni di direzione 2026\nVerbali delle riunioni di direzione 2026\n**Ferrarini Ricambi Srl**\n— presenti di norma: Ferrarini (amministratore), Dal Maso (commerciale), Peruzzo (magazzino e logistica), Zanella (acquisti)."
+      },
+      {
+       "position": 8,
+       "document": "fatture",
+       "chunk_id": 140,
+       "section": null,
+       "score": 0.000202038703719154,
+       "content": "fatture\nTabella dati fatture: 550 righe.\nColonne: numero_fattura (codice/testo); data (date, dal 2025-12-01 al 2026-05-29); codice_cliente (codice/testo); cliente (codice/testo); codice_articolo (codice/testo); descrizione (codice/testo); quantita (integer); prezzo_unitario (decimal); imponibile (decimal).\nEsempi di righe:\nnumero_fattura=2025/0001, data=2025-12-01, codice_cliente=1002, cliente=Trattori Lanzarin, codice_articolo=FR-118941-NH, descrizione=Filtro aria motore New Holland, quantita=3, prezzo_unitario=44, imponibile=132\nnumero_fattura=2025/0002, data=2025-12-01, codice_cliente=1006, cliente=Officina Sartori, codice_articolo=FR-233105-CS, descrizione=Sensore posizione sollevatore Case IH, quantita=2, prezzo_unitario=187, imponibile=374\nnumero_fattura=2025/0003, data=2025-12-01, codice_cliente=1009, cliente=Officina Rigoni, codice_articolo=FR-233105-CS, descrizione=Sensore posizione sollevatore Case IH, quantita=1, prezzo_unitario=187, imponibile=187\nConteggi, somme e totali su questa tabella si calcolano sui dati completi, non da questo riepilogo."
+      },
+      {
+       "position": 9,
+       "document": "manuale-codici-ricambio",
+       "chunk_id": 120,
+       "section": "L'errore che ci costa di più",
+       "score": 0.00011430371523601934,
+       "content": "manuale-codici-ricambio\nL'errore che ci costa di più\nDue codici che differiscono solo per il suffisso sono pezzi diversi e non intercambiabili, anche quando all'occhio sembrano identici.\nIl caso ricorrente è FR-104822-KB contro FR-104822-JD: stessa fusione, attacco idraulico ruotato di 12 gradi. Montato sul trattore sbagliato perde in pressione dopo poche ore di lavoro.\nOgni riga d'ordine priva di suffisso va sospesa e confermata con il cliente prima di evadere."
+      },
+      {
+       "position": 10,
+       "document": "manuale-codici-ricambio",
+       "chunk_id": 117,
+       "section": "Manuale dei codici ricambio",
+       "score": 9.157072054222226e-05,
+       "content": "manuale-codici-ricambio\nManuale dei codici ricambio\nFerrarini Ricambi Srl - riferimento interno per commerciale e magazzino. Edizione marzo 2026."
+      }
+     ]
+    },
+    {
+     "id": "v2-09",
+     "question": "Quale evento fa partire i quindici giorni per la nota di credito in garanzia?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "politica-resi-e-garanzie",
+       "text": "| Nota di credito o sostituzione | 15 giorni lavorativi dalla perizia |",
+       "position": 1
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 16786.3,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 128,
+       "section": "Politica resi e garanzie > 5. Tempi di gestione",
+       "score": 0.00706652132794261,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n5. Tempi di gestione\n| **Fase**                       | **Termine**                        |\n|--------------------------------|------------------------------------|\n| Risposta alla richiesta di RMA | 2 giorni lavorativi                |\n| Ritiro della merce resa        | 5 giorni lavorativi                |\n| Perizia su reso in garanzia    | 10 giorni lavorativi               |\n| Nota di credito o sostituzione | 15 giorni lavorativi dalla perizia |"
+      },
+      {
+       "position": 2,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 131,
+       "section": "Registro r reclami clienti 2026",
+       "score": 0.002815190004184842,
+       "content": "reclami-clienti-2026\nRegistro r reclami clienti 2026\na    i a d t  toga. Emessa nota di credito. Chiuso. 2026-03-04· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo. Ordine confermato il 26 febbraio, consegnato il 4 marzo. Sei giorni lavorativi contro i tre promessi. Il cliente segnala che ha dovuto fermare una trattrice in officina. 2026-03-06· Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo. Cinque giorni lavorativi. Il cliente chiede se abbiamo cambiato corriere. 2026-03-11· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Sette giorni lavorativi, collo transitato due volte dallo stesso hub secondo il tracking. Il cliente chiede una risposta scritta. 2026-03-12· Officina Zanon (cliente 1265) Motivo: ritardo. Quattro giorni lavorativi. Nessuna richiesta di rimborso, ma il cliente avvisa che \"se continua così ci organizziamo diversamente\". 2026-03-18 · Ricambi Agricoli Marostica (cliente 1301) Motivo: ritardo, secondo episodio nel mese. Sei giorni lavorativi. Il cliente chiede lo storno delle spese di trasporto. Concesso. 2026-03-19· F.lli Todesco Macchine (cliente 1077)Motivo: ritardo. Otto giorni lavorativi su un ordine urgente segnalato come tale. Il cliente scrive che ha comprato il pezzo altrove e chiede il ritiro della merce. 2026-03-25· Officina Meccanica Bassan (cliente 1042) Motivo: ritardo, terzo episodio. Il cliente chiede un incontro con la direzione. 2026-04-02· Officina Zanon (cliente 1265) Motivo: ritardo. Cinque giorni lavorativi. Il cliente comunica che sposterà parte degli acquisti su un fornitore di Padova che consegna in giornata al punto di ritiro di Cittadella. 2026-04-14· F.lli Todesco Macchine (cliente 1077) Motivo: ritardo. Il cliente comunica che sospende gli ordini fino a nuovo avviso. 2026-05-08· Agrimeccanica Pozzato (cliente 1188)Motivo: ritardo. Il cliente riduce la frequenza degli ordini da quindicinale a mensile."
+      },
+      {
+       "position": 3,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 36,
+       "section": "Condizioni generali di vendita > Art. 5 — Consegna",
+       "score": 0.0002810669247992337,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 5 — Consegna\nIl termine ordinario di consegna è di\n**tre giorni lavorativi**\ndalla conferma d'ordine per gli articoli a magazzino, e di quindici giorni lavorativi per gli articoli in approvvigionamento.\nI termini di consegna non sono essenziali ai sensi dell'art. 1457 c.c. Un ritardo non superiore a cinque giorni lavorativi non dà diritto a risoluzione né a indennizzo."
+      },
+      {
+       "position": 4,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 127,
+       "section": "Politica resi e garanzie > 4. Cosa fa decadere la garanzia",
+       "score": 0.0002032210904872045,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n4. Cosa fa decadere la garanzia\n- montaggio non conforme al manuale del costruttore;\n- alterazione o rimozione del codice stampigliato sul pezzo;\n- utilizzo su modello non compatibile con il suffisso costruttore;\n- riparazioni eseguite da terzi prima della nostra perizia."
+      },
+      {
+       "position": 5,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 126,
+       "section": "Politica resi e garanzie > 3. Garanzia sui difetti",
+       "score": 0.0001931111328303814,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n3. Garanzia sui difetti\nLa garanzia è di\n**ventiquattro mesi**\ndalla data della fattura per i ricambi meccanici e di\n**dodici mesi**\nper i ricambi elettronici e per le parti soggette a usura (cinghie, filtri, guarnizioni, pastiglie).\nLa garanzia copre la sostituzione del pezzo. Non copre il costo della manodopera di sostituzione, il fermo macchina, il mancato guadagno e i danni indiretti."
+      },
+      {
+       "position": 6,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 133,
+       "section": "Riepilogo per mese",
+       "score": 0.0001678576518315822,
+       "content": "reclami-clienti-2026\nRiepilogo per mese\n| Mese          |   Reclami |   di cui per ritardo |\n|---------------|-----------|----------------------|\n| gennaio 2026  |         1 |                    0 |\n| febbraio 2026 |         1 |                    0 |\n| marzo 2026    |         7 |                    7 |\n| aprile 2026   |         2 |                    2 |\n| maggio 2026   |         2 |                    2 |\nNota del commerciale: il conteggio del registro è più basso di quello riportato in direzione il 15 aprile, perché a verbale sono stati contati anche i solleciti telefonici non registrati qui."
+      },
+      {
+       "position": 7,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 129,
+       "section": "Politica resi e garanzie > 6. Chi decide",
+       "score": 0.00015511468518525362,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n6. Chi decide\nLe richieste sopra i 2.000 euro di valore passano dall'ufficio commerciale. Sotto tale soglia decide direttamente il magazzino."
+      },
+      {
+       "position": 8,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 37,
+       "section": "Condizioni generali di vendita > Art. 6 — Pagamento",
+       "score": 0.00010184569691773504,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 6 — Pagamento\nBonifico bancario a 60 giorni data fattura fine mese. Per i primi tre ordini di un nuovo cliente il pagamento è anticipato.\nSugli importi scaduti decorrono gli interessi di mora previsti dal D.Lgs. 231/2002 senza necessità di costituzione in mora."
+      },
+      {
+       "position": 9,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 125,
+       "section": "Politica resi e garanzie > 2. Reso per errore nostro",
+       "score": 9.77971576503478e-05,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n2. Reso per errore nostro\nSe la merce spedita non corrisponde all'ordine confermato, il reso è totalmente gratuito: nessuna trattenuta, trasporto a nostro carico, sostituzione spedita entro due giorni lavorativi.\nIl caso più frequente è lo scambio di suffisso costruttore: FR-104822-KB spedito al posto di FR-104822-JD. I due articoli si assomigliano nell'aspetto ma non sono intercambiabili."
+      },
+      {
+       "position": 10,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 124,
+       "section": "Politica resi e garanzie > 1. Reso per ripensamento",
+       "score": 8.330015407409519e-05,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n1. Reso per ripensamento\nIl rivenditore può restituire merce non difettosa entro\n**trenta giorni**\ndalla data di consegna, alle seguenti condizioni:\n- articolo integro, nell'imballo originale, con il **codice ricambio** leggibile;\n- articolo ancora a listino (i codici fuori produzione non si accettano);\n- autorizzazione al reso richiesta dal portale, che genera un numero RMA.\nSul reso per ripensamento si trattiene il\n**12% del valore**\na titolo di rimessa a magazzino. Il trasporto di ritorno è a carico del rivenditore.\nI ricambi elettronici (centraline, sensori, cablaggi)\n**non si accettano in reso per ripensamento**\n, perché una volta collegati non sono più rivendibili come nuovi."
+      }
+     ]
+    },
+    {
+     "id": "v2-10",
+     "question": "Una riparazione di terzi prima della perizia mantiene la garanzia?",
+     "category": "",
+     "evidence": [
+      {
+       "document": "politica-resi-e-garanzie",
+       "text": "riparazioni eseguite da terzi prima della nostra perizia.",
+       "position": 1
+      }
+     ],
+     "complete_at_5": true,
+     "complete_at_10": true,
+     "latency_ms": 17773.2,
+     "retrieved": [
+      {
+       "position": 1,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 127,
+       "section": "Politica resi e garanzie > 4. Cosa fa decadere la garanzia",
+       "score": 0.82387775182724,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n4. Cosa fa decadere la garanzia\n- montaggio non conforme al manuale del costruttore;\n- alterazione o rimozione del codice stampigliato sul pezzo;\n- utilizzo su modello non compatibile con il suffisso costruttore;\n- riparazioni eseguite da terzi prima della nostra perizia."
+      },
+      {
+       "position": 2,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 128,
+       "section": "Politica resi e garanzie > 5. Tempi di gestione",
+       "score": 0.0038947744760662317,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n5. Tempi di gestione\n| **Fase**                       | **Termine**                        |\n|--------------------------------|------------------------------------|\n| Risposta alla richiesta di RMA | 2 giorni lavorativi                |\n| Ritiro della merce resa        | 5 giorni lavorativi                |\n| Perizia su reso in garanzia    | 10 giorni lavorativi               |\n| Nota di credito o sostituzione | 15 giorni lavorativi dalla perizia |"
+      },
+      {
+       "position": 3,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 126,
+       "section": "Politica resi e garanzie > 3. Garanzia sui difetti",
+       "score": 0.0029054484330117702,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n3. Garanzia sui difetti\nLa garanzia è di\n**ventiquattro mesi**\ndalla data della fattura per i ricambi meccanici e di\n**dodici mesi**\nper i ricambi elettronici e per le parti soggette a usura (cinghie, filtri, guarnizioni, pastiglie).\nLa garanzia copre la sostituzione del pezzo. Non copre il costo della manodopera di sostituzione, il fermo macchina, il mancato guadagno e i danni indiretti."
+      },
+      {
+       "position": 4,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 124,
+       "section": "Politica resi e garanzie > 1. Reso per ripensamento",
+       "score": 0.00043036873103119433,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n1. Reso per ripensamento\nIl rivenditore può restituire merce non difettosa entro\n**trenta giorni**\ndalla data di consegna, alle seguenti condizioni:\n- articolo integro, nell'imballo originale, con il **codice ricambio** leggibile;\n- articolo ancora a listino (i codici fuori produzione non si accettano);\n- autorizzazione al reso richiesta dal portale, che genera un numero RMA.\nSul reso per ripensamento si trattiene il\n**12% del valore**\na titolo di rimessa a magazzino. Il trasporto di ritorno è a carico del rivenditore.\nI ricambi elettronici (centraline, sensori, cablaggi)\n**non si accettano in reso per ripensamento**\n, perché una volta collegati non sono più rivendibili come nuovi."
+      },
+      {
+       "position": 5,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 129,
+       "section": "Politica resi e garanzie > 6. Chi decide",
+       "score": 0.00026200240245088935,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n6. Chi decide\nLe richieste sopra i 2.000 euro di valore passano dall'ufficio commerciale. Sotto tale soglia decide direttamente il magazzino."
+      },
+      {
+       "position": 6,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 125,
+       "section": "Politica resi e garanzie > 2. Reso per errore nostro",
+       "score": 0.00020574945665430278,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n2. Reso per errore nostro\nSe la merce spedita non corrisponde all'ordine confermato, il reso è totalmente gratuito: nessuna trattenuta, trasporto a nostro carico, sostituzione spedita entro due giorni lavorativi.\nIl caso più frequente è lo scambio di suffisso costruttore: FR-104822-KB spedito al posto di FR-104822-JD. I due articoli si assomigliano nell'aspetto ma non sono intercambiabili."
+      },
+      {
+       "position": 7,
+       "document": "politica-resi-e-garanzie",
+       "chunk_id": 123,
+       "section": "Politica resi e garanzie",
+       "score": 9.640493954066187e-05,
+       "content": "politica-resi-e-garanzie\nPolitica resi e garanzie\n**Ferrarini Ricambi Srl**\n— documento interno e per i rivenditori. Versione 4, aggiornata il 12 febbraio 2026."
+      },
+      {
+       "position": 8,
+       "document": "condizioni-generali-vendita",
+       "chunk_id": 38,
+       "section": "Condizioni generali di vendita > Art. 7 — Riserva di proprietà",
+       "score": 8.532030187780038e-05,
+       "content": "condizioni-generali-vendita\nCondizioni generali di vendita\nArt. 7 — Riserva di proprietà\nLa merce resta di proprietà del Venditore fino al pagamento integrale del prezzo."
+      },
+      {
+       "position": 9,
+       "document": "manuale-codici-ricambio",
+       "chunk_id": 122,
+       "section": "Estratto del catalogo, articoli più venduti",
+       "score": 6.756015500286594e-05,
+       "content": "manuale-codici-ricambio\nEstratto del catalogo, articoli più venduti\n| Codice       | Descrizione                                        | Prezzo listino   |\n|--------------|----------------------------------------------------|------------------|\n| FR-104822-KB | Pompa idraulica, compatibile Kubota                | 412,00           |\n| FR-104822-JD | Pompa idraulica, compatibile John Deere            | 428,00           |\n| FR-118940-NH | Filtro aria cabina, compatibile New Holland        | 38,50            |\n| FR-118941-NH | Filtro aria motore, compatibile New Holland        | 44,00            |\n| FR-201755-MF | Cinghia trasmissione, compatibile Massey Ferguson  | 96,00            |\n| FR-233104-CS | Centralina sollevatore, compatibile Case IH        | 1.240,00         |\n| FR-233105-CS | Sensore posizione sollevatore, compatibile Case IH | 187,00           |\n| FR-340012-SM | Kit guarnizioni distributore, compatibile Same     | 74,00            |\n| FR-455610-LB | Pastiglie freno, compatibile Landini               | 61,50            |\n| FR-478223-GF | Giunto cardanico, compatibile Goldoni              | 156,00           |"
+      },
+      {
+       "position": 10,
+       "document": "reclami-clienti-2026",
+       "chunk_id": 133,
+       "section": "Riepilogo per mese",
+       "score": 6.236443005036563e-05,
+       "content": "reclami-clienti-2026\nRiepilogo per mese\n| Mese          |   Reclami |   di cui per ritardo |\n|---------------|-----------|----------------------|\n| gennaio 2026  |         1 |                    0 |\n| febbraio 2026 |         1 |                    0 |\n| marzo 2026    |         7 |                    7 |\n| aprile 2026   |         2 |                    2 |\n| maggio 2026   |         2 |                    2 |\nNota del commerciale: il conteggio del registro è più basso di quello riportato in direzione il 15 aprile, perché a verbale sono stati contati anche i solleciti telefonici non registrati qui."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
