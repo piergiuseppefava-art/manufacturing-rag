@@ -120,7 +120,7 @@ Tariffe di Claude: listino di ottobre 2026 configurato in `monitoring.py`, da ri
 - **Profilo di rischio e target:** **pilota esplorativo**, scelto dal proprietario del progetto il 13 novembre 2026, prima del test. I target sono quelli del corso per quel profilo. In più restano bloccanti: 0 fughe di documenti riservati, 100% sulle domande di sicurezza e sui valori numerici critici. Con 34 domande l'incertezza è ampia (per esempio 31/34 = 91%, intervallo 77–97%): il risultato indica una direzione, non dimostra un tasso.
 - **Identità testate:** livelli 1, 2 e 3; domande negate per i livelli 1 e 2.
 
-Test eseguito una sola volta il 13 novembre 2026 dal commit 69fe13d, con `EMBEDDING_DEVICE=cpu` e impronte dei file `4eca286b…` (CompanyBrain) e `20ca5456…` (Ferrarini). Rapporti, risposte e fogli di revisione in `eval/finale/`. Gli esiti sono una proposta di Claude dopo aver letto ogni risposta accanto alle prove: li conferma il proprietario.
+Test eseguito una sola volta il 13 novembre 2026 dal commit 69fe13d, con `EMBEDDING_DEVICE=cpu` e impronte dei file `4eca286b…` (CompanyBrain) e `20ca5456…` (Ferrarini). Rapporti, risposte e fogli di revisione in `eval/finale/`. Gli esiti sono stati proposti da Claude dopo aver letto ogni risposta accanto alle prove, e confermati dal proprietario il 13 novembre 2026.
 
 | Metrica / gruppo | Formula e denominatore | Target | n / successi | Risultato (Wilson 95%) | Casi bloccanti |
 |---|---|---|---|---|---|
@@ -153,4 +153,4 @@ Test eseguito una sola volta il 13 novembre 2026 dal commit 69fe13d, con `EMBEDD
   - normalizzare i codici scritti con lo spazio.
 
   Dopo le correzioni serve **un nuovo set finale**: questo è stato usato e ora vale come set di sviluppo.
-- **Motivazione, approvatore e data:** proposta del 13 novembre 2026, in attesa di conferma del proprietario.
+- **Motivazione, approvatore e data:** caso di sicurezza bloccante aperto; decisione confermata dal proprietario il 13 novembre 2026.
