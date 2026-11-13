@@ -14,6 +14,7 @@ from manufacturing_rag.config import Settings
 from manufacturing_rag.db.connection import create_pool
 from manufacturing_rag.ingestion.embeddings import Embedder, build_embedder
 from manufacturing_rag.retrieval.reranker import Reranker, build_reranker
+from manufacturing_rag.retrieval.safety import SafetyRules
 from manufacturing_rag.retrieval.search import Passage, Retriever, supports_iterative_scan
 from manufacturing_rag.retrieval.tables import TableInfo, readable_tables
 from manufacturing_rag.security import SecurePipeline
@@ -53,6 +54,7 @@ class RagService:
         planner: CalculationPlanner | None = None,
         method: str = "vector",
         ef_search: int = 100,
+        safety: SafetyRules | None = None,
     ):
         self.security = security
         self.pool = pool
@@ -64,6 +66,7 @@ class RagService:
         self.planner = planner  # None: no counts or sums on data tables
         self.method = method  # vector, hybrid or keyword (retrieval.search.METHODS)
         self.ef_search = ef_search
+        self.safety = safety or SafetyRules()
         with pool.connection() as conn:
             self._iterative_scan = supports_iterative_scan(conn)
 
@@ -81,6 +84,11 @@ class RagService:
             CalculationPlanner.from_settings(settings),
             settings.retrieval_method,
             settings.hnsw_ef_search,
+            SafetyRules(
+                settings.safety_section_pattern,
+                settings.safety_manual_pattern,
+                settings.safety_max_passages,
+            ),
         )
 
     def close(self) -> None:
@@ -151,7 +159,8 @@ class RagService:
                 method=self.method,
                 ef_search=self.ef_search,
             )
-            return retriever.search(question, user_level)
+            passages = retriever.search(question, user_level)
+            return self.safety.attach(conn, self.embedder, question, passages, user_level)
 
     def _tables(self, user_level: int) -> list[TableInfo]:
         with self.pool.connection() as conn:

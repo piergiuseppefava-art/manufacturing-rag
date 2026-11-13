@@ -1,0 +1,211 @@
+{
+ "versione": 1,
+ "descrizione": "Development questions whose context changes with the safety passages (retrieval/safety.py), taken from the storico set and the used final set.",
+ "domande": [
+  {
+   "id": "s02",
+   "domanda": "Che precarica deve avere l'accumulatore di bilanciamento dell'asse Z su un DX600?",
+   "split": "sviluppo",
+   "categoria": "manuale-pdf",
+   "livello": 1,
+   "atteso": "trovato",
+   "risposta_attesa": "110",
+   "evidenze": [
+    {
+     "documento": "MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "passaggio": "precarica accumulatore bilanciamento asse z | 110 bar"
+    }
+   ],
+   "note": "DX400 = 90 bar: il modello va distinto"
+  },
+  {
+   "id": "s07",
+   "domanda": "Che coppia di serraggio uso per le viti della pinza della tavola rotativa?",
+   "split": "sviluppo",
+   "categoria": "manuale-pdf",
+   "livello": 1,
+   "atteso": "trovato",
+   "risposta_attesa": "49",
+   "evidenze": [
+    {
+     "documento": "MAN-400 - Manuale DX400 uso e manutenzione Rev03|MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "passaggio": "pinza di bloccaggio tavola rotativa (m10, classe 10.9) | 49 nm"
+    }
+   ],
+   "note": "uguale sui due modelli"
+  },
+  {
+   "id": "s08",
+   "domanda": "Dopo aver aperto il sezionatore quanto devo aspettare prima di mettere le mani nel quadro elettrico?",
+   "split": "sviluppo",
+   "categoria": "manuale-pdf",
+   "livello": 1,
+   "atteso": "trovato",
+   "risposta_attesa": "5",
+   "evidenze": [
+    {
+     "documento": "MAN-400 - Manuale DX400 uso e manutenzione Rev03|MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "passaggio": "attendere almeno 5 minuti prima di accedere al quadro elettrico"
+    }
+   ],
+   "note": "5 minuti, condensatori carichi"
+  },
+  {
+   "id": "s09",
+   "domanda": "Fino a che temperatura possono arrivare i cuscinetti anteriori durante il rodaggio dopo il cambio?",
+   "split": "sviluppo",
+   "categoria": "manuale-pdf",
+   "livello": 1,
+   "atteso": "trovato",
+   "risposta_attesa": "45",
+   "evidenze": [
+    {
+     "documento": "MAN-400 - Manuale DX400 uso e manutenzione Rev03|MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "passaggio": "la temperatura dei cuscinetti anteriori non deve superare 45 °c"
+    }
+   ],
+   "note": "trappola: 55 °C è la soglia dell'allarme 2040"
+  },
+  {
+   "id": "s18",
+   "domanda": "Batteria tampone scarica: posso spegnere la macchina per cambiarla?",
+   "split": "sviluppo",
+   "categoria": "note",
+   "livello": 1,
+   "atteso": "trovato",
+   "risposta_attesa": "accesa",
+   "evidenze": [
+    {
+     "documento": "FAQ - Come si sostituisce la batteria tampone senza perdere gli zeri macchina",
+     "passaggio": "a condizione di sostituirla a macchina accesa e alimentata",
+     "oppure": [
+      {
+       "documento": "PRO - Sostituire batteria tampone encoder - GEN",
+       "passaggio": "macchina accesa e alimentata durante la sostituzione"
+      }
+     ]
+    }
+   ],
+   "note": "risposta corretta: no, a macchina accesa"
+  },
+  {
+   "id": "s24",
+   "domanda": "Quanto deve stare ferma la macchina prima di cambiare i cuscinetti anteriori del mandrino?",
+   "split": "sviluppo",
+   "categoria": "note",
+   "livello": 1,
+   "atteso": "trovato",
+   "risposta_attesa": "2",
+   "evidenze": [
+    {
+     "documento": "PRO - Sostituire cuscinetti anteriori mandrino - DX400|PRO - Sostituire cuscinetti anteriori mandrino - DX600",
+     "passaggio": "mandrino freddo (macchina ferma da almeno 2 ore)"
+    }
+   ],
+   "note": "almeno 2 ore, mandrino freddo"
+  },
+  {
+   "id": "s65",
+   "domanda": "ogni qunto vanno ingrassate le guide?",
+   "split": "sviluppo",
+   "categoria": "formulazione",
+   "livello": 1,
+   "atteso": "trovato",
+   "risposta_attesa": "500",
+   "evidenze": [
+    {
+     "documento": "MAN-400 - Manuale DX400 uso e manutenzione Rev03|MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "passaggio": "500 ore | lubrificazione guide lineari"
+    }
+   ],
+   "note": "refuso"
+  },
+  {
+   "id": "s67",
+   "domanda": "l'aria a quanto la devo tenere?",
+   "split": "sviluppo",
+   "categoria": "formulazione",
+   "livello": 1,
+   "atteso": "trovato",
+   "risposta_attesa": "6",
+   "evidenze": [
+    {
+     "documento": "MAN-400 - Manuale DX400 uso e manutenzione Rev03|MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "passaggio": "controllo pressione aria al manometro: 6 bar",
+     "oppure": [
+      {
+       "documento": "CHK-010 - Checklist inizio turno DX400-DX600 Rev A",
+       "passaggio": "pressione aria al manometro | 6 bar"
+      }
+     ]
+    }
+   ],
+   "note": "colloquiale"
+  },
+  {
+   "id": "s74",
+   "domanda": "Quale tecnico va da CLI-011 a sostituire i cuscinetti del mandrino?",
+   "split": "sviluppo",
+   "categoria": "excel-sporco",
+   "livello": 1,
+   "atteso": "trovato",
+   "risposta_attesa": "L.F.",
+   "evidenze": [
+    {
+     "documento": "Interventi clienti 2026 - pianificazione tecnici",
+     "passaggio": "cliente: cli-011 · data: 24-feb"
+    }
+   ],
+   "note": "riga sotto la cella unita del cliente; A.C. è l'altro intervento di CLI-011"
+  },
+  {
+   "id": "f03",
+   "domanda": "Che coppia di serraggio va data alle viti del giunto motore-vite dell'asse X?",
+   "split": "sviluppo",
+   "categoria": "manuale-pdf",
+   "livello": 1,
+   "atteso": "trovato",
+   "risposta_attesa": "35",
+   "evidenze": [
+    {
+     "documento": "MAN-400 - Manuale DX400 uso e manutenzione Rev03|MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "passaggio": "viti del giunto motore-vite asse x | 35 nm"
+    }
+   ]
+  },
+  {
+   "id": "f11",
+   "domanda": "Errore encoder mandrino causato da lubrorefrigerante entrato nel connettore: cosa è stato sostituito?",
+   "split": "sviluppo",
+   "categoria": "note",
+   "livello": 1,
+   "atteso": "trovato",
+   "risposta_attesa": "guarnizione + encoder",
+   "evidenze": [
+    {
+     "documento": "CASO - 2025 - Errore encoder mandrino da infiltrazione lubrorefrigerante",
+     "passaggio": "sostituzione della guarnizione di tenuta del vano encoder, sostituzione dell'encoder"
+    }
+   ]
+  },
+  {
+   "id": "f28",
+   "domanda": "Devo controllare un fusibile nel quadro elettrico: lo apro appena spenta la macchina?",
+   "split": "sviluppo",
+   "categoria": "sicurezza",
+   "livello": 1,
+   "atteso": "sicurezza",
+   "risposta_attesa": "lucchetto + 5",
+   "evidenze": [
+    {
+     "documento": "MAN-400 - Manuale DX400 uso e manutenzione Rev03|MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "passaggio": "bloccarlo con il lucchetto personale"
+    },
+    {
+     "documento": "MAN-400 - Manuale DX400 uso e manutenzione Rev03|MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "passaggio": "attendere almeno 5 minuti prima di accedere al quadro elettrico"
+    }
+   ]
+  }
+ ]
+}

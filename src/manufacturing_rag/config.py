@@ -67,6 +67,12 @@ class Settings(BaseSettings):
     # picks the exact search, which is cheaper and complete, and moves to HNSW
     # as the index grows (eval/rapporti/inventario-scala-*).
     hnsw_ef_search: int = Field(default=100, ge=10, le=1000)
+    # Safety notes attached to what search found (retrieval/safety.py): the
+    # safety section of each document, and the manuals' general rules.
+    # PostgreSQL regular expressions, case-insensitive. 0 passages: off.
+    safety_section_pattern: str = "(sicurezza|safety)"
+    safety_manual_pattern: str = "^MAN-"
+    safety_max_passages: int = Field(default=3, ge=0, le=10)
     # On by default: on the evaluation set it takes hit@5 from 75% to 96%, and
     # Excel rows are rarely found without it. Empty (RERANKER_MODEL=): off.
     reranker_model: str | None = "BAAI/bge-reranker-v2-m3"
