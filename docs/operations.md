@@ -115,6 +115,8 @@ uv run manufacturing-rag-ingest <folder or file> --levels 1|2|1,2|3 [--no-prune]
 - **Unchanged files** are skipped (`--force` reads them again, for example after a change in how documents are read).
 - **Changed files** become a new version, and the previous one is no longer used.
 - **Files removed from the folder** are archived (`--no-prune` prevents it).
+- **Renamed or moved files** (same content under a new name in the same folder tree) keep their document and passages: only the first line of each passage, which names the file, is rewritten and embedded again. Code and revision are read from the new name. Status `renamed`.
+- **Restored files:** a file put back, or brought back to an earlier content, makes its stored version active again without reading the file. Status `restored`, or `updated` for an earlier content. `--force` reads such files again instead.
 - **Running again with other `--levels`** reclassifies the documents.
 - **Formats:** PDF (also scanned), Word, Excel, PowerPoint, HTML, Markdown, CSV, images.
 - **Code and revision** are read from the file name, for example `SOP-012_rev C.pdf`, `CMP - PD-10012 - Motore.md` or `Distinta ricambi Rev2026-01.xlsx`. The code must be at the start of the name, possibly after a prefix such as `CMP - `: a code merely mentioned in the title is not the document's code. The formats can be configured with `DOC_CODE_PATTERN` and `REVISION_PATTERN`.

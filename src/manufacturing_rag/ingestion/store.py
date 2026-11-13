@@ -87,8 +87,9 @@ def save_version(
     if len(chunks) != len(embeddings):
         raise ValueError(f"{len(chunks)} chunks but {len(embeddings)} embeddings")
     with conn.transaction():
-        # The same content stored before (an older version, or the active one
-        # embedded with another model) is replaced rather than reactivated.
+        # The same content stored before (an older version read again with
+        # --force, or the active one embedded with another model) is replaced
+        # rather than reactivated; see reactivate() for the cheap path.
         conn.execute(
             "delete from documents where source = %s and source_id = %s and content_hash = %s",
             (version.source, version.source_id, version.content_hash),
@@ -177,6 +178,175 @@ def active_holder_of_code(
         (doc_code, language),
     ).fetchone()
     return row[0] if row else None
+
+
+def has_active(conn: psycopg.Connection, source: str, source_id: str) -> bool:
+    row = conn.execute(
+        "select exists (select from documents"
+        " where source = %s and source_id = %s and status = 'active')",
+        (source, source_id),
+    ).fetchone()
+    return row[0]
+
+
+@dataclass(frozen=True)
+class MissingDocument:
+    id: int
+    source_id: str
+    content_hash: str
+    title: str
+
+
+def missing_active(
+    conn: psycopg.Connection, source: str, prefix: str, seen: Sequence[str], embedding_model: str
+) -> list[MissingDocument]:
+    """Active documents under `prefix` whose file was not seen in this run and
+    whose chunks were all embedded with `embedding_model`: candidates for a
+    rename, which keeps their chunks."""
+    rows = conn.execute(
+        """
+        select d.id, d.source_id, d.content_hash, d.title from documents d
+        where d.source = %s and d.status = 'active'
+          and starts_with(d.source_id, %s) and not (d.source_id = any(%s))
+          and not exists (select from chunks c
+                          where c.document_id = d.id and c.embedding_model <> %s)
+        order by d.id
+        """,
+        (source, prefix, list(seen), embedding_model),
+    ).fetchall()
+    return [MissingDocument(*row) for row in rows]
+
+
+def load_chunks(conn: psycopg.Connection, document_id: int) -> list[tuple[int, Chunk]]:
+    """(chunk id, chunk) of a document, in order."""
+    rows = conn.execute(
+        "select id, content, section, page_start, page_end, token_count from chunks"
+        " where document_id = %s order by chunk_index",
+        (document_id,),
+    ).fetchall()
+    return [(row[0], Chunk(*row[1:])) for row in rows]
+
+
+@dataclass(frozen=True)
+class ChunkUpdate:
+    id: int
+    content: str
+    token_count: int
+    embedding: Sequence[float]
+
+
+def rename(
+    conn: psycopg.Connection,
+    document_id: int,
+    version: DocumentVersion,
+    chunks: Sequence[ChunkUpdate],
+    table_name: str | None,
+) -> None:
+    """Move a document to a new file name, keeping its id and its chunks.
+
+    Only what depends on the name changes: source_id, title, code, revision,
+    levels, the first line of each chunk (which names the file) with its
+    embedding, and the data table name. Raises
+    psycopg.errors.UniqueViolation if the new name carries a document code
+    another active file already holds. Earlier versions of the file move with
+    it, so its history stays in one place.
+    """
+    with conn.transaction():
+        old_source_id = conn.execute(
+            "select source_id from documents where id = %s", (document_id,)
+        ).fetchone()[0]
+        # A stored copy at the new name with the same content as a version
+        # being moved would break unique (source, source_id, content_hash).
+        conn.execute(
+            """
+            delete from documents
+            where source = %s and source_id = %s and status <> 'active'
+              and content_hash in (select content_hash from documents
+                                   where source = %s and source_id = %s)
+            """,
+            (version.source, version.source_id, version.source, old_source_id),
+        )
+        conn.execute(
+            "update documents set source_id = %s"
+            " where source = %s and source_id = %s and status <> 'active'",
+            (version.source_id, version.source, old_source_id),
+        )
+        conn.execute(
+            """
+            update documents set source_id = %s, title = %s, doc_code = %s, revision = %s,
+                                 allowed_levels = %s, source_url = %s
+            where id = %s
+            """,
+            (
+                version.source_id,
+                version.title,
+                version.doc_code,
+                version.revision,
+                version.allowed_levels,
+                version.source_url,
+                document_id,
+            ),
+        )
+        with conn.cursor() as cursor:
+            cursor.executemany(
+                "update chunks set content = %s, token_count = %s, embedding = %s::vector"
+                " where id = %s",
+                [(c.content, c.token_count, vector_literal(c.embedding), c.id) for c in chunks],
+            )
+        if table_name is not None:
+            conn.execute(
+                "update data_tables set name = %s where document_id = %s",
+                (table_name, document_id),
+            )
+
+
+def reactivate(
+    conn: psycopg.Connection,
+    source: str,
+    source_id: str,
+    content_hash: str,
+    embedding_model: str,
+    allowed_levels: list[int],
+    file_stem: str,
+) -> int | None:
+    """Make an archived or superseded version with this exact content active
+    again, without reading the file: a restored file, or one reverted to an
+    earlier content. Returns its id, or None if there is no such version, or
+    it was embedded with another model, or its chunks name the file
+    differently (a version stored before a rename).
+
+    Raises psycopg.errors.UniqueViolation if its document code is held by
+    another active file.
+    """
+    with conn.transaction():
+        row = conn.execute(
+            """
+            select d.id from documents d
+            where d.source = %s and d.source_id = %s and d.content_hash = %s
+              and d.status <> 'active'
+              and not exists (select from chunks c
+                              where c.document_id = d.id
+                                and (c.embedding_model <> %s
+                                     or not (starts_with(c.content, %s || E'\n')
+                                             or starts_with(c.content, %s || ' – '))))
+            """,
+            (source, source_id, content_hash, embedding_model, file_stem, file_stem),
+        ).fetchone()
+        if row is None:
+            return None
+        conn.execute(
+            """
+            update documents set status = 'superseded', superseded_at = now()
+            where source = %s and source_id = %s and status = 'active'
+            """,
+            (source, source_id),
+        )
+        conn.execute(
+            "update documents set status = 'active', superseded_at = null, allowed_levels = %s"
+            " where id = %s",
+            (allowed_levels, row[0]),
+        )
+    return row[0]
 
 
 def archive_missing(

@@ -169,6 +169,197 @@ def test_pruning_does_not_touch_sibling_folders(conn, make_ingestor, docs, tmp_p
     assert [row[1] for row in documents(conn)] == ["active", "active"]
 
 
+# === Renamed and restored files (course lessons 3.5, 3.6) ===
+
+
+def no_reading(monkeypatch, parser):
+    def fail(path):
+        raise AssertionError(f"{path.name} was read again")
+
+    monkeypatch.setattr(parser, "parse", fail)
+
+
+def ids_and_status(conn):
+    return conn.execute("select id, status from documents order by id").fetchall()
+
+
+def test_renamed_file_keeps_its_document_and_chunks(conn, make_ingestor, docs, parser, monkeypatch):
+    make_ingestor().ingest(docs, [1])
+    [(document_id, _)] = ids_and_status(conn)
+    chunk_ids = conn.execute("select id from chunks order by id").fetchall()
+    (docs / "SOP-012_rev C.md").rename(docs / "SOP-012_rev D.md")
+    no_reading(monkeypatch, parser)
+    embedder = FakeEmbedder()
+
+    results = make_ingestor(embedder).ingest(docs, [1, 2])
+
+    assert statuses(results) == {"SOP-012_rev D.md": "renamed"}
+    assert results[0].detail == "from SOP-012_rev C.md, not read again"
+    assert ids_and_status(conn) == [(document_id, "active")]
+    assert documents(conn) == [("Manutenzione pressa 3", "active", [1, 2], "SOP-012", "D", "it")]
+    assert conn.execute("select id from chunks order by id").fetchall() == chunk_ids
+    content = conn.execute("select content from chunks").fetchone()[0]
+    assert content.startswith("SOP-012_rev D – Manutenzione pressa 3\n")
+    assert embedder.calls == 1  # only the chunks' first line changed
+
+
+def test_renamed_file_takes_its_history_along(conn, make_ingestor, docs):
+    make_ingestor().ingest(docs, [1])
+    (docs / "SOP-012_rev C.md").write_text(LUBRIFICAZIONE.replace("500", "400"))
+    make_ingestor().ingest(docs, [1])
+    (docs / "SOP-012_rev C.md").rename(docs / "SOP-012_rev D.md")
+    make_ingestor().ingest(docs, [1])
+    rows = conn.execute("select source_id, status from documents order by id").fetchall()
+    assert [(source.rsplit("/", 1)[-1], status) for source, status in rows] == [
+        ("SOP-012_rev D.md", "superseded"),
+        ("SOP-012_rev D.md", "active"),
+    ]
+
+    # Its first content again: the stored version still names rev C in its
+    # chunks, so the file is read again instead of reactivated.
+    (docs / "SOP-012_rev D.md").write_text(LUBRIFICAZIONE)
+    results = make_ingestor().ingest(docs, [1])
+
+    assert statuses(results) == {"SOP-012_rev D.md": "updated"}
+    active = conn.execute(
+        "select c.content from chunks c join documents d on d.id = c.document_id"
+        " where d.status = 'active'"
+    ).fetchone()[0]
+    assert active.startswith("SOP-012_rev D – ") and "500 ore" in active
+
+
+def test_file_moved_to_a_subfolder_is_a_rename(conn, make_ingestor, docs):
+    make_ingestor().ingest(docs, [1])
+    (docs / "archivio").mkdir()
+    (docs / "SOP-012_rev C.md").rename(docs / "archivio" / "SOP-012_rev C.md")
+
+    results = make_ingestor().ingest(docs, [1])
+
+    assert statuses(results) == {"SOP-012_rev C.md": "renamed"}
+    assert results[0].path.endswith("/archivio/SOP-012_rev C.md")
+    assert len(documents(conn)) == 1
+
+
+def test_renamed_table_keeps_its_rows_under_the_new_name(conn, make_ingestor, docs):
+    (docs / "fatture.csv").write_text("data,codice_cliente\n2026-03-02,C001\n2026-03-05,C002\n")
+    make_ingestor().ingest(docs, [1])
+    (docs / "fatture.csv").rename(docs / "fatture-2026.csv")
+
+    results = make_ingestor().ingest(docs, [1])
+
+    assert statuses(results)["fatture-2026.csv"] == "renamed"
+    assert conn.execute("select name, row_count from data_tables").fetchall() == [
+        ("fatture-2026", 2)
+    ]
+    assert conn.execute("select title from documents where title like 'fatture%'").fetchall() == [
+        ("fatture-2026",)
+    ]
+
+
+def test_rename_onto_a_code_in_use_is_a_conflict(conn, make_ingestor, docs):
+    (docs / "SOP-013.md").write_text(LUBRIFICAZIONE.replace("pressa 3", "pressa 4"))
+    make_ingestor().ingest(docs, [1])
+    (docs / "SOP-012_rev C.md").rename(docs / "SOP-013 copia.md")
+
+    results = make_ingestor().ingest(docs, [1])
+
+    assert statuses(results) == {
+        "SOP-013 copia.md": "conflict",
+        "SOP-013.md": "unchanged",
+        "SOP-012_rev C.md": "archived",
+    }
+    assert [row[1] for row in documents(conn)] == ["archived", "active"]
+
+
+def test_restored_file_is_active_again_without_reading_it(
+    conn, make_ingestor, docs, parser, monkeypatch
+):
+    make_ingestor().ingest(docs, [1])
+    [(document_id, _)] = ids_and_status(conn)
+    (docs / "SOP-012_rev C.md").unlink()
+    make_ingestor().ingest(docs, [1])
+    (docs / "SOP-012_rev C.md").write_text(LUBRIFICAZIONE)
+    no_reading(monkeypatch, parser)
+    embedder = FakeEmbedder()
+
+    results = make_ingestor(embedder).ingest(docs, [1])
+
+    assert statuses(results) == {"SOP-012_rev C.md": "restored"}
+    assert ids_and_status(conn) == [(document_id, "active")]
+    assert embedder.calls == 0
+
+
+def test_file_brought_back_to_earlier_content_reactivates_that_version(conn, make_ingestor, docs):
+    make_ingestor().ingest(docs, [1])
+    (docs / "SOP-012_rev C.md").write_text(LUBRIFICAZIONE.replace("500", "400"))
+    make_ingestor().ingest(docs, [1])
+    (docs / "SOP-012_rev C.md").write_text(LUBRIFICAZIONE)
+    embedder = FakeEmbedder()
+
+    results = make_ingestor(embedder).ingest(docs, [1])
+
+    assert statuses(results) == {"SOP-012_rev C.md": "updated"}
+    assert [status for _, status in ids_and_status(conn)] == ["active", "superseded"]
+    assert embedder.calls == 0
+
+
+def test_force_reads_a_restored_or_renamed_file_again(conn, make_ingestor, docs):
+    make_ingestor().ingest(docs, [1])
+    (docs / "SOP-012_rev C.md").unlink()
+    make_ingestor().ingest(docs, [1])
+    (docs / "SOP-012_rev C.md").write_text(LUBRIFICAZIONE)
+    assert statuses(make_ingestor().ingest(docs, [1], force=True)) == {"SOP-012_rev C.md": "added"}
+
+    (docs / "SOP-012_rev C.md").rename(docs / "SOP-012_rev D.md")
+    results = make_ingestor().ingest(docs, [1], force=True)
+
+    assert statuses(results) == {"SOP-012_rev D.md": "added", "SOP-012_rev C.md": "archived"}
+
+
+def test_source_lifecycle_as_search_sees_it(conn, make_ingestor, docs):
+    """Course lesson 3.6: add, modify, remove, restore, rename; after each step
+    search must return the current text only, once."""
+    from manufacturing_rag.retrieval.search import Retriever
+    from tests.fakes import BagOfWordsEmbedder
+
+    embedder = BagOfWordsEmbedder()
+    ingestor = make_ingestor(embedder)
+    retriever = Retriever(conn, embedder, top_k=10, method="hybrid")
+    manual = docs / "SOP-012_rev C.md"
+
+    def found():
+        passages = retriever.search("ogni quante ore lubrificare le guide della pressa", 1)
+        return [(p.source_id.rsplit("/", 1)[-1], p.content) for p in passages]
+
+    def active_files():
+        return conn.execute("select source_id from documents where status = 'active'").fetchall()
+
+    ingestor.ingest(docs, [1])
+    [(name, text)] = found()
+    assert name == "SOP-012_rev C.md" and "500 ore" in text
+
+    manual.write_text(LUBRIFICAZIONE.replace("500", "400"))
+    ingestor.ingest(docs, [1])
+    [(_, text)] = found()
+    assert "400 ore" in text and "500 ore" not in text
+
+    manual.unlink()
+    ingestor.ingest(docs, [1])
+    assert found() == [] and active_files() == []
+
+    manual.write_text(LUBRIFICAZIONE.replace("500", "400"))
+    assert statuses(ingestor.ingest(docs, [1])) == {"SOP-012_rev C.md": "restored"}
+    [(name, text)] = found()
+    assert name == "SOP-012_rev C.md" and "400 ore" in text
+    assert len(active_files()) == 1
+
+    manual.rename(docs / "SOP-012_rev D.md")
+    assert statuses(ingestor.ingest(docs, [1])) == {"SOP-012_rev D.md": "renamed"}
+    [(name, text)] = found()
+    assert name == "SOP-012_rev D.md" and text.startswith("SOP-012_rev D")
+    assert len(active_files()) == 1
+
+
 # === Skipped files and failures ===
 
 

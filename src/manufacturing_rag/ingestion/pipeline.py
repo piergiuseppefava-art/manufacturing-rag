@@ -22,7 +22,8 @@ SOURCE = "filesystem"
 @dataclass(frozen=True)
 class FileResult:
     path: str
-    # added | updated | unchanged | reclassified | skipped | conflict | error | archived
+    # added | updated | unchanged | reclassified | renamed | restored | skipped
+    # | conflict | error | archived
     status: str
     detail: str = ""
     warning: str | None = None  # e.g. the document seems to contain passwords
@@ -65,16 +66,115 @@ class Ingestor:
             if p.is_file()
             and not any(part.startswith((".", "~$")) for part in p.relative_to(path).parts)
         )
-        # Archive removed files first: a new revision that replaces a removed
-        # file (same document code, new file name) must not conflict with it.
+        # A file with the content of a vanished one was renamed or moved: it
+        # keeps its document and chunks. The other vanished files are archived
+        # before the rest is read, so a new revision that replaces a removed
+        # file (same document code, new file name) does not conflict with it.
+        renamed: dict[Path, FileResult] = {}
         archived = []
         if prune:
             seen = [str(p) for p in files]
+            if not force:
+                renamed = self._renames(path, files, seen, allowed_levels)
             archived = store.archive_missing(self.conn, SOURCE, f"{path}/", seen)
-        results = [self.ingest_file(p, allowed_levels, force) for p in files]
+        results = [renamed.get(p) or self.ingest_file(p, allowed_levels, force) for p in files]
         return results + [
             FileResult(source_id, "archived", "file no longer present") for source_id in archived
         ]
+
+    def _renames(
+        self, folder: Path, files: list[Path], seen: list[str], allowed_levels: list[int]
+    ) -> dict[Path, FileResult]:
+        missing = store.missing_active(
+            self.conn, SOURCE, f"{folder}/", seen, self.embedder.model_name
+        )
+        if not missing:
+            return {}
+        results = {}
+        for path in files:
+            if path.suffix.lower() not in SUPPORTED_SUFFIXES or store.has_active(
+                self.conn, SOURCE, str(path)
+            ):
+                continue
+            content_hash = _sha256(path)
+            old = next(
+                (
+                    m
+                    for m in missing
+                    if m.content_hash == content_hash
+                    and Path(m.source_id).suffix.lower() == path.suffix.lower()
+                ),
+                None,
+            )
+            if old is None:
+                continue
+            missing.remove(old)
+            try:
+                results[path] = self._rename(old, path, content_hash, allowed_levels)
+            except Exception as exc:  # noqa: BLE001 - one bad file must not stop the run
+                results[path] = FileResult(str(path), "error", f"{type(exc).__name__}: {exc}")
+        return results
+
+    def _rename(
+        self,
+        old: store.MissingDocument,
+        path: Path,
+        content_hash: str,
+        allowed_levels: list[int],
+    ) -> FileResult:
+        """Point the document at its new file name without reading the file.
+
+        Each chunk starts with the file name (see DocumentParser.parse), so
+        that first line is rewritten and the chunk embedded again: cheap next
+        to reading the file, which for a scanned PDF means OCR.
+        """
+        old_stem, new_stem = Path(old.source_id).stem, path.stem
+        updates = []
+        stored = store.load_chunks(self.conn, old.id)
+        renamed = [
+            (chunk_id, new_stem + chunk.content[len(old_stem) :])
+            for chunk_id, chunk in stored
+            if chunk.content.startswith(old_stem)
+        ]
+        if renamed:
+            embeddings = self.embedder.embed_documents([content for _, content in renamed])
+            updates = [
+                store.ChunkUpdate(chunk_id, content, self.parser.count_tokens(content), embedding)
+                for (chunk_id, content), embedding in zip(renamed, embeddings, strict=True)
+            ]
+        language = self.conn.execute(
+            "select language from documents where id = %s", (old.id,)
+        ).fetchone()[0]
+        version = store.DocumentVersion(
+            source=SOURCE,
+            source_id=str(path),
+            title=new_stem if old.title == old_stem else old.title,
+            content_hash=content_hash,
+            allowed_levels=allowed_levels,
+            doc_code=match_group(self.doc_code_pattern, new_stem),
+            revision=match_group(self.revision_pattern, new_stem),
+            language=language,
+        )
+        has_table = self.conn.execute(
+            "select exists (select from data_tables where document_id = %s)", (old.id,)
+        ).fetchone()[0]
+        try:
+            store.rename(self.conn, old.id, version, updates, new_stem if has_table else None)
+        except psycopg.errors.UniqueViolation:
+            holder = store.active_holder_of_code(self.conn, version.doc_code, language)
+            return FileResult(
+                str(path),
+                "conflict",
+                f"{version.doc_code} ({language}) is already active from {holder}; "
+                "archive or rename one of the two files",
+            )
+        chunks = [chunk for _, chunk in store.load_chunks(self.conn, old.id)]
+        return FileResult(
+            str(path),
+            "renamed",
+            f"from {Path(old.source_id).name}, not read again",
+            _credentials_warning(chunks),
+        )
 
     def ingest_file(self, path: Path, allowed_levels: list[int], force: bool = False) -> FileResult:
         source_id = str(path)
@@ -96,6 +196,10 @@ class Ingestor:
             if store.update_levels(self.conn, SOURCE, source_id, allowed_levels):
                 return FileResult(source_id, "reclassified", f"levels {allowed_levels}")
             return FileResult(source_id, "unchanged")
+        if not force:
+            restored = self._reactivate(source_id, content_hash, allowed_levels, state)
+            if restored is not None:
+                return restored
 
         parsed = self.parser.parse(path)
         if not parsed.chunks:
@@ -141,19 +245,56 @@ class Ingestor:
                 "archive or rename one of the two files",
             )
         status = "added" if state is store.StoredState.NEW else "updated"
-        locations = credential_locations(parsed.chunks)
         warnings = list(parsed.warnings)
-        if locations:
-            warnings.append(
-                f"possible credentials ({', '.join(locations)}): anyone allowed to read "
-                "this document can get them as an answer; remove them from the source"
-            )
+        credentials = _credentials_warning(parsed.chunks)
+        if credentials:
+            warnings.append(credentials)
         if parsed.table is not None:
             columns = ", ".join(f"{c.name}:{c.type}" for c in parsed.table.columns)
             detail = f"table, {len(parsed.table.rows)} rows ({columns})"
         else:
             detail = f"{len(parsed.chunks)} chunks"
         return FileResult(source_id, status, detail, "; ".join(warnings) or None)
+
+    def _reactivate(
+        self,
+        source_id: str,
+        content_hash: str,
+        allowed_levels: list[int],
+        state: store.StoredState,
+    ) -> FileResult | None:
+        """A file put back, or brought back to an earlier content: its stored
+        version becomes active again, without reading the file."""
+        try:
+            document_id = store.reactivate(
+                self.conn,
+                SOURCE,
+                source_id,
+                content_hash,
+                self.embedder.model_name,
+                allowed_levels,
+                Path(source_id).stem,
+            )
+        except psycopg.errors.UniqueViolation:
+            return None  # read it normally: that path reports the conflict
+        if document_id is None:
+            return None
+        chunks = [chunk for _, chunk in store.load_chunks(self.conn, document_id)]
+        if state is store.StoredState.NEW:
+            status, detail = "restored", "stored version active again, not read again"
+        else:
+            status, detail = "updated", "earlier stored version active again, not read again"
+        return FileResult(source_id, status, detail, _credentials_warning(chunks))
+
+
+def _credentials_warning(chunks) -> str | None:
+    locations = credential_locations(chunks)
+    if not locations:
+        return None
+    return (
+        f"possible credentials ({', '.join(locations)}): anyone allowed to read "
+        "this document can get them as an answer; remove them from the source"
+    )
 
 
 def _sha256(path: Path) -> str:

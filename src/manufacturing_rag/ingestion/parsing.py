@@ -83,6 +83,9 @@ class DocumentParser:
         )
         return cls(tokenizer)
 
+    def count_tokens(self, text: str) -> int:
+        return self._tokenizer.count_tokens(text)
+
     def parse(self, path: Path) -> ParsedDocument:
         if path.suffix.lower() == ".xlsx":
             return self._parse_spreadsheet(path)
