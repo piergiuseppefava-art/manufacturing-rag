@@ -1,0 +1,235 @@
+{
+ "setup": {
+  "vectors": "random, unit length, seed 42; queries seed 4242",
+  "hnsw": {
+   "m": 16,
+   "ef_construction": 64,
+   "ef_search": [
+    40,
+    200
+   ]
+  },
+  "top_k": 10,
+  "repeats": {
+   "exact": 3,
+   "hnsw_ef40": 3,
+   "hnsw_ef200": 1
+  },
+  "times": "client side, network included; database_execution_ms from EXPLAIN ANALYZE"
+ },
+ "groups": [
+  {
+   "vectors": 1000,
+   "dimensions": 384,
+   "queries": 10,
+   "load_s": 1.12,
+   "index_build_s": 0.61,
+   "table_bytes": 2129920,
+   "index_bytes": 2056192,
+   "methods": {
+    "exact": {
+     "samples": 30,
+     "p50_ms": 28.7,
+     "p95_ms": 29.2,
+     "recall_at_10": 1.0,
+     "index_used": false,
+     "database_execution_ms": 0.97
+    },
+    "hnsw_ef40": {
+     "samples": 30,
+     "p50_ms": 28.2,
+     "p95_ms": 29.0,
+     "recall_at_10": 0.91,
+     "index_used": true,
+     "database_execution_ms": 1.08
+    },
+    "hnsw_ef200": {
+     "samples": 10,
+     "p50_ms": 29.2,
+     "p95_ms": 35.8,
+     "recall_at_10": 1.0,
+     "index_used": true,
+     "database_execution_ms": 1.51
+    }
+   },
+   "five_at_once_hnsw_ef40": {
+    "samples": 50,
+    "p50_ms": 28.7,
+    "p95_ms": 33.4,
+    "clients": 5
+   }
+  },
+  {
+   "vectors": 10000,
+   "dimensions": 384,
+   "queries": 10,
+   "load_s": 6.67,
+   "index_build_s": 12.17,
+   "table_bytes": 16818176,
+   "index_bytes": 20488192,
+   "methods": {
+    "exact": {
+     "samples": 30,
+     "p50_ms": 36.4,
+     "p95_ms": 42.4,
+     "recall_at_10": 1.0,
+     "index_used": false,
+     "database_execution_ms": 9.17
+    },
+    "hnsw_ef40": {
+     "samples": 30,
+     "p50_ms": 29.7,
+     "p95_ms": 33.1,
+     "recall_at_10": 0.39,
+     "index_used": true,
+     "database_execution_ms": 1.61
+    },
+    "hnsw_ef200": {
+     "samples": 10,
+     "p50_ms": 32.8,
+     "p95_ms": 37.0,
+     "recall_at_10": 0.73,
+     "index_used": true,
+     "database_execution_ms": 4.62
+    }
+   },
+   "five_at_once_hnsw_ef40": {
+    "samples": 50,
+    "p50_ms": 25.1,
+    "p95_ms": 28.7,
+    "clients": 5
+   }
+  },
+  {
+   "vectors": 50000,
+   "dimensions": 384,
+   "queries": 10,
+   "load_s": 34.78,
+   "index_build_s": 250.12,
+   "table_bytes": 82370560,
+   "index_bytes": 102408192,
+   "methods": {
+    "exact": {
+     "samples": 30,
+     "p50_ms": 409.7,
+     "p95_ms": 511.9,
+     "recall_at_10": 1.0,
+     "index_used": false,
+     "database_execution_ms": 294.07
+    },
+    "hnsw_ef40": {
+     "samples": 30,
+     "p50_ms": 36.9,
+     "p95_ms": 1229.7,
+     "recall_at_10": 0.05,
+     "index_used": true,
+     "database_execution_ms": 7.26
+    },
+    "hnsw_ef200": {
+     "samples": 10,
+     "p50_ms": 358.9,
+     "p95_ms": 1000.3,
+     "recall_at_10": 0.31,
+     "index_used": true,
+     "database_execution_ms": 10.47
+    }
+   },
+   "five_at_once_hnsw_ef40": {
+    "samples": 50,
+    "p50_ms": 28.9,
+    "p95_ms": 43.4,
+    "clients": 5
+   }
+  },
+  {
+   "vectors": 1000,
+   "dimensions": 1024,
+   "queries": 10,
+   "load_s": 2.21,
+   "index_build_s": 0.9,
+   "table_bytes": 5660672,
+   "index_bytes": 8200192,
+   "methods": {
+    "exact": {
+     "samples": 30,
+     "p50_ms": 36.0,
+     "p95_ms": 37.7,
+     "recall_at_10": 1.0,
+     "index_used": false,
+     "database_execution_ms": 7.32
+    },
+    "hnsw_ef40": {
+     "samples": 30,
+     "p50_ms": 30.1,
+     "p95_ms": 34.2,
+     "recall_at_10": 0.88,
+     "index_used": true,
+     "database_execution_ms": 1.16
+    },
+    "hnsw_ef200": {
+     "samples": 10,
+     "p50_ms": 30.8,
+     "p95_ms": 33.3,
+     "recall_at_10": 1.0,
+     "index_used": true,
+     "database_execution_ms": 1.84
+    }
+   },
+   "five_at_once_hnsw_ef40": {
+    "samples": 50,
+    "p50_ms": 32.0,
+    "p95_ms": 36.6,
+    "clients": 5
+   }
+  },
+  {
+   "vectors": 10000,
+   "dimensions": 1024,
+   "queries": 10,
+   "load_s": 18.21,
+   "index_build_s": 49.77,
+   "table_bytes": 56287232,
+   "index_bytes": 81928192,
+   "methods": {
+    "exact": {
+     "samples": 30,
+     "p50_ms": 99.6,
+     "p95_ms": 211.7,
+     "recall_at_10": 1.0,
+     "index_used": false,
+     "database_execution_ms": 70.89
+    },
+    "hnsw_ef40": {
+     "samples": 30,
+     "p50_ms": 31.0,
+     "p95_ms": 186.9,
+     "recall_at_10": 0.2,
+     "index_used": true,
+     "database_execution_ms": 2.24
+    },
+    "hnsw_ef200": {
+     "samples": 10,
+     "p50_ms": 39.1,
+     "p95_ms": 83.4,
+     "recall_at_10": 0.61,
+     "index_used": true,
+     "database_execution_ms": 9.0
+    }
+   },
+   "five_at_once_hnsw_ef40": {
+    "samples": 50,
+    "p50_ms": 32.0,
+    "p95_ms": 54.2,
+    "clients": 5
+   }
+  }
+ ],
+ "skipped": [
+  {
+   "vectors": 50000,
+   "dimensions": 1024,
+   "reason": "needs about 513 MB; 35 MB used, limit 400 MB"
+  }
+ ],
+ "run": "2026-11-13 13:57"
+}
