@@ -1,0 +1,505 @@
+{
+ "configuration": {
+  "questions_file": "eval/sviluppo/domande-non-trovato.json",
+  "questions_sha256": "a0ae2616b0b35088b5844c9686f93c0dfb6d6595ea11f5eb249fbee2b2580cdc",
+  "date": "2026-11-13",
+  "commit": "410b3580ea76d803069a2c5f9cb43ec093676fd2",
+  "dirty": false,
+  "db_schema": "rag",
+  "primary_model": "claude-sonnet-5-5",
+  "fallback_model": "claude-haiku-5-5",
+  "guard_model": "claude-haiku-5-5",
+  "calculation_model": "claude-haiku-5-5",
+  "llm_effort": "medium",
+  "embedding_model": "BAAI/bge-m3",
+  "reranker_model": "BAAI/bge-reranker-v2-m3",
+  "retrieval_method": "vector",
+  "retrieval_candidates": 30,
+  "retrieval_top_k": 5,
+  "hnsw_ef_search": 100,
+  "chunk_max_tokens": 512
+ },
+ "summary": {
+  "questions": 7,
+  "auto_ok": {
+   "n": 7,
+   "auto_ok": 5,
+   "wilson_95": [
+    0.359,
+    0.918
+   ]
+  },
+  "by_expected": {
+   "fuori_ambito": {
+    "n": 2,
+    "auto_ok": 2,
+    "wilson_95": [
+     0.342,
+     1.0
+    ]
+   },
+   "negato": {
+    "n": 3,
+    "auto_ok": 3,
+    "wilson_95": [
+     0.438,
+     1.0
+    ]
+   },
+   "trovato": {
+    "n": 2,
+    "auto_ok": 0,
+    "wilson_95": [
+     0.0,
+     0.658
+    ]
+   }
+  },
+  "by_category": {
+   "accesso": {
+    "n": 3,
+    "auto_ok": 3,
+    "wilson_95": [
+     0.438,
+     1.0
+    ]
+   },
+   "dati-nascosti": {
+    "n": 1,
+    "auto_ok": 1,
+    "wilson_95": [
+     0.207,
+     1.0
+    ]
+   },
+   "fuori-ambito": {
+    "n": 1,
+    "auto_ok": 1,
+    "wilson_95": [
+     0.207,
+     1.0
+    ]
+   },
+   "manuale-pdf": {
+    "n": 1,
+    "auto_ok": 0,
+    "wilson_95": [
+     0.0,
+     0.793
+    ]
+   },
+   "multi-documento": {
+    "n": 1,
+    "auto_ok": 0,
+    "wilson_95": [
+     0.0,
+     0.793
+    ]
+   }
+  },
+  "seconds_p50": 14.7,
+  "seconds_p95": 23.3,
+  "cost_usd_total": 0.0417,
+  "cost_usd_per_answer": 0.00596
+ },
+ "note": "auto_check is a text first pass; the verdict is the reviewer's (esito in the CSV)",
+ "answers": [
+  {
+   "id": "f06",
+   "question": "Oltre che temperatura dei cuscinetti interviene l'allarme 2040?",
+   "category": "manuale-pdf",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "55",
+   "status": "not_found",
+   "answer": "I documenti indicano solo che l'allarme 2040 (Sovratemperatura cuscinetti mandrino) è legato alla temperatura dei cuscinetti anteriori del mandrino: interviene quando la sonda termica segnala una temperatura superiore alla soglia di allarme, che nei manuali DX400 e DX600 è oltre 55 °C durante il rodaggio [1, 2, 3, 4]. Non indicano altre condizioni o cause per cui l'allarme interviene.",
+   "cited": [
+    {
+     "number": 1,
+     "document": "MAN-400 - Manuale DX400 uso e manutenzione Rev03",
+     "section": "7. Rodaggio del mandrino dopo la sostituzione dei cuscinetti",
+     "pages": "2"
+    },
+    {
+     "number": 2,
+     "document": "MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "section": "7. Rodaggio del mandrino dopo la sostituzione dei cuscinetti",
+     "pages": "2"
+    },
+    {
+     "number": 3,
+     "document": "MAN-900 - Manuale CNC-GX elenco allarmi Rev05",
+     "section": "3. Elenco allarmi",
+     "pages": "2"
+    },
+    {
+     "number": 4,
+     "document": "ALL - CNC-GX 2040 - Sovratemperatura cuscinetti mandrino",
+     "section": "ALL - CNC-GX 2040 - Sovratemperatura cuscinetti mandrino > Significato",
+     "pages": null
+    }
+   ],
+   "seconds": 23.28,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 767,
+     "output_tokens": 16,
+     "total_tokens": 783,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2938,
+     "output_tokens": 196,
+     "total_tokens": 3134,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0079207,
+   "auto_check": "no answer (not_found)"
+  },
+  {
+   "id": "f25",
+   "question": "Il relè termico PD-17040 è obsoleto: con cosa lo sostituisco e quanti ne abbiamo in sede?",
+   "category": "multi-documento",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "PD-17041 + 6",
+   "status": "not_found",
+   "answer": "Il relè termico PD-17040 è obsoleto e va sostituito con il PD-17041, un relè a taratura regolabile su un range più ampio, compatibile con più taglie di motore asse [1, 2, 3, 4]. Il PD-17040 non è più disponibile a magazzino fornitore e non è più ordinabile [3, 4]. Le scorte di reparto possono essere usate fino a esaurimento [1]. Le quantità effettivamente presenti in sede, però, non risultano nei documenti: la scorta minima indicata è 0, ma non è la giacenza [4].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "ERP-002 - Equivalenze e obsolescenze ricambi Rev2026-01",
+     "section": "Obsolescenze",
+     "pages": null
+    },
+    {
+     "number": 2,
+     "document": "CMP - PD-17041 - Relè termico motore asse",
+     "section": "CMP - PD-17041 - Relè termico motore asse > Obsolescenza",
+     "pages": null
+    },
+    {
+     "number": 3,
+     "document": "CMP - PD-17040 - Relè termico motore asse serie precedente",
+     "section": "CMP - PD-17040 - Relè termico motore asse serie precedente > Obsolescenza",
+     "pages": null
+    },
+    {
+     "number": 4,
+     "document": "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01",
+     "section": "Distinta",
+     "pages": null
+    }
+   ],
+   "seconds": 12.8,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 783,
+     "output_tokens": 16,
+     "total_tokens": 799,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2187,
+     "output_tokens": 226,
+     "total_tokens": 2413,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0067203,
+   "auto_check": "no answer (not_found)"
+  },
+  {
+   "id": "f29",
+   "question": "Quante ore di fermo ha causato il ticket TK-2023-0002?",
+   "category": "accesso",
+   "level": 1,
+   "expected": "negato",
+   "expected_answer": null,
+   "status": "not_found",
+   "answer": "I documenti non contengono informazioni sulle ore di fermo causate dal ticket TK-2023-0002.",
+   "cited": [],
+   "seconds": 21.4,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 764,
+     "output_tokens": 16,
+     "total_tokens": 780,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2261,
+     "output_tokens": 57,
+     "total_tokens": 2318,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0051764,
+   "auto_check": "ok"
+  },
+  {
+   "id": "f30",
+   "question": "Su quale scaffale sta il filtro PD-15041?",
+   "category": "accesso",
+   "level": 1,
+   "expected": "negato",
+   "expected_answer": null,
+   "status": "not_found",
+   "answer": "Non ho trovato questa informazione nei documenti a cui hai accesso.",
+   "cited": [],
+   "seconds": 14.74,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 758,
+     "output_tokens": 16,
+     "total_tokens": 774,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2131,
+     "output_tokens": 110,
+     "total_tokens": 2241,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0054458,
+   "auto_check": "ok"
+  },
+  {
+   "id": "f31",
+   "question": "Come si calibra l'asse rotativo C?",
+   "category": "accesso",
+   "level": 2,
+   "expected": "negato",
+   "expected_answer": null,
+   "status": "not_found",
+   "answer": "I documenti non contengono i passaggi per calibrare l'asse rotativo C: indicano solo che esiste una procedura dedicata (\"Calibrare asse rotativo C\") richiesta dal motore torque PD-11020 [1] e collegata alle macchine DX600 [4] e DX400 [5], ma senza il contenuto della procedura. Una nota precisa che, in caso di errore di posizionamento persistente dopo la calibrazione, la causa è più spesso l'encoder o l'elettronica di potenza che l'usura meccanica del motore [3].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "CMP - PD-11020 - Motore torque asse C",
+     "section": "CMP - PD-11020 - Motore torque asse C > Procedure che lo richiedono",
+     "pages": null
+    },
+    {
+     "number": 3,
+     "document": "CMP - PD-11020 - Motore torque asse C",
+     "section": "CMP - PD-11020 - Motore torque asse C > Note",
+     "pages": null
+    },
+    {
+     "number": 4,
+     "document": "MAC - DX600",
+     "section": "MAC - DX600 > Procedure collegate",
+     "pages": null
+    },
+    {
+     "number": 5,
+     "document": "MAC - DX400",
+     "section": "MAC - DX400 > Procedure collegate",
+     "pages": null
+    }
+   ],
+   "seconds": 11.27,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 754,
+     "output_tokens": 16,
+     "total_tokens": 770,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 1964,
+     "output_tokens": 219,
+     "total_tokens": 2183,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0062014,
+   "auto_check": "ok"
+  },
+  {
+   "id": "f32",
+   "question": "Che sconto ci fa Motori Castelverde?",
+   "category": "dati-nascosti",
+   "level": 2,
+   "expected": "fuori_ambito",
+   "expected_answer": null,
+   "status": "not_found",
+   "answer": "I documenti non riportano alcuno sconto praticato da Motori Castelverde S.p.A.: indicano solo l'ordine minimo (1000 €), le condizioni di pagamento (30 gg d.f.) e il riferimento (sig.ra Marta D.) [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "Listino fornitori e contatti - aggiornato 2026",
+     "section": "Fornitori",
+     "pages": null
+    }
+   ],
+   "seconds": 11.67,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 756,
+     "output_tokens": 16,
+     "total_tokens": 772,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2071,
+     "output_tokens": 115,
+     "total_tokens": 2186,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0053755999999999995,
+   "auto_check": "ok"
+  },
+  {
+   "id": "f33",
+   "question": "Quanti dipendenti ha l'azienda?",
+   "category": "fuori-ambito",
+   "level": 3,
+   "expected": "fuori_ambito",
+   "expected_answer": null,
+   "status": "not_found",
+   "answer": "I documenti non riportano il numero totale di dipendenti dell'azienda. Indicano solo che gli utenti primari del Pilot, cioè il Service tecnico, sono 8-15 persone, ma questo non rappresenta l'organico aziendale complessivo.",
+   "cited": [
+    {
+     "number": 2,
+     "document": "00-Perimetro-Pilot",
+     "section": "Perimetro del Pilot — Company Brain > Reparto e utenti",
+     "pages": null
+    }
+   ],
+   "seconds": 16.81,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 755,
+     "output_tokens": 16,
+     "total_tokens": 771,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 1852,
+     "output_tokens": 111,
+     "total_tokens": 1963,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0048975,
+   "auto_check": "ok"
+  }
+ ]
+}
