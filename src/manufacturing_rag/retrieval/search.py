@@ -30,6 +30,26 @@ STOPWORDS = sorted(
     )
 )
 
+# Whether search uses document d on day %(on)s (course lesson 4.1). Documents
+# without a code, and documents valid that day, are used. A document outside
+# its period is left out only when another active version of the same code is
+# valid that day; otherwise it is used and the answer says it has expired or
+# is not yet in force. Written into the query, not as a database function: the
+# planner cannot expand a function with a subquery, and then gives up the HNSW
+# index for an exact scan of every chunk (eval/rapporti/inventario-scala-*).
+IN_FORCE = """(
+    d.doc_code is null
+    or daterange(d.valid_from, d.valid_to, '[)') @> %(on)s::date
+    or not exists (
+        select from documents o
+        where o.status = 'active'
+          and o.doc_code = d.doc_code
+          and o.language is not distinct from d.language
+          and o.id <> d.id
+          and daterange(o.valid_from, o.valid_to, '[)') @> %(on)s::date
+    )
+)"""
+
 _SEARCH_SQL = """
 with
 query_terms as (
@@ -45,7 +65,7 @@ vector_hits as (
         join documents d on d.id = c.document_id
         where d.status = 'active'
           and can_read(d.allowed_levels, %(user_level)s::smallint)
-          and used_on(d, %(on)s::date)
+          and {in_force}
           and c.embedding_model = %(model)s
         order by distance
         limit %(candidates)s
@@ -59,7 +79,7 @@ keyword_hits as (
     where c.fts @@ t.q
       and d.status = 'active'
       and can_read(d.allowed_levels, %(user_level)s::smallint)
-      and used_on(d, %(on)s::date)
+      and {in_force}
       and c.embedding_model = %(model)s
     order by ts_rank_cd(c.fts, t.q) desc, c.id
     limit %(candidates)s
@@ -82,7 +102,7 @@ join documents d on d.id = c.document_id
 -- On equal scores, the exact word/code match wins (e.g. alarm E-4621 over E-4521).
 order by f.score desc, f.keyword_rank nulls last, c.id
 limit %(candidates)s
-"""
+""".replace("{in_force}", IN_FORCE)
 
 
 @dataclass(frozen=True)
@@ -127,6 +147,7 @@ class Retriever:
         top_k: int = 5,
         iterative_scan: bool | None = None,
         method: str = "hybrid",
+        ef_search: int = 100,
     ):
         if method not in METHODS:
             raise ValueError(f"method must be one of {', '.join(METHODS)}")
@@ -136,6 +157,7 @@ class Retriever:
         self.candidates = candidates
         self.top_k = top_k
         self.method = method
+        self.ef_search = ef_search
         # None: detect now. Pass it when creating many retrievers.
         self._iterative_scan = (
             supports_iterative_scan(conn) if iterative_scan is None else iterative_scan
@@ -158,7 +180,9 @@ class Retriever:
             "use_vector": self.method in ("hybrid", "vector"),
             "use_keyword": self.method in ("hybrid", "keyword"),
         }
-        settings = {"hnsw.iterative_scan": "relaxed_order"} if self._iterative_scan else None
+        settings = {"hnsw.ef_search": str(self.ef_search)}
+        if self._iterative_scan:
+            settings["hnsw.iterative_scan"] = "relaxed_order"
         with as_level(self.conn, user_level, settings):
             rows = self.conn.execute(_SEARCH_SQL, params).fetchall()
         passages = [Passage(*row) for row in rows]

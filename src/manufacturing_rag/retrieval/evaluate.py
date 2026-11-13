@@ -265,6 +265,7 @@ def main(argv: list[str] | None = None) -> None:
                 settings.retrieval_candidates,
                 args.top_k,
                 method=settings.retrieval_method,
+                ef_search=settings.hnsw_ef_search,
             )
         }
         if args.reranker:
@@ -276,6 +277,7 @@ def main(argv: list[str] | None = None) -> None:
                 settings.retrieval_candidates,
                 args.top_k,
                 method=settings.retrieval_method,
+                ef_search=settings.hnsw_ef_search,
             )
         reports = {}
         for name, retriever in configurations.items():

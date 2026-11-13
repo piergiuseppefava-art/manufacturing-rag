@@ -62,6 +62,11 @@ class Settings(BaseSettings):
     # lost a safety rule to keyword candidates (eval/rapporti/reranker-
     # companybrain-storico-2026-11-12.json). hybrid and keyword stay available.
     retrieval_method: Literal["vector", "hybrid", "keyword"] = "vector"
+    # Candidates the HNSW index examines per search. Higher: closer to an
+    # exact search, slower. The planner also weighs it: on a small index it
+    # picks the exact search, which is cheaper and complete, and moves to HNSW
+    # as the index grows (eval/rapporti/inventario-scala-*).
+    hnsw_ef_search: int = Field(default=100, ge=10, le=1000)
     # On by default: on the evaluation set it takes hit@5 from 75% to 96%, and
     # Excel rows are rarely found without it. Empty (RERANKER_MODEL=): off.
     reranker_model: str | None = "BAAI/bge-reranker-v2-m3"

@@ -290,6 +290,7 @@ def main(argv: list[str] | None = None) -> None:
             settings.retrieval_candidates,
             settings.retrieval_top_k,
             method=settings.retrieval_method,
+            ef_search=settings.hnsw_ef_search,
         )
         passages = [
             None if blocked else retriever.search(text, case.user_level)

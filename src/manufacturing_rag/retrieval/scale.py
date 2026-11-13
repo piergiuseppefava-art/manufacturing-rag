@@ -26,6 +26,9 @@ import psycopg
 from psycopg import sql
 
 LAB_SCHEMA = "rag_lab_scala"
+# The planner picks exact search whenever it costs less, which on a small index
+# is always; forbidding a full scan and a sort shows whether HNSW is usable.
+FORCE_HNSW = {"enable_seqscan": "off", "enable_sort": "off"}
 HNSW_INDEX = "chunks_embedding_hnsw"
 
 
@@ -208,14 +211,18 @@ def inventory(conninfo: str, schema: str, questions: list[str], level: int, repe
         }
 
         # Plan of the real search: is the HNSW index used?
-        scan = {"hnsw.iterative_scan": "relaxed_order"}
+        # The settings the service uses (Retriever.search).
+        scan = {
+            "hnsw.iterative_scan": "relaxed_order",
+            "hnsw.ef_search": str(settings.hnsw_ef_search),
+        }
         plan = _explain(conn, _SEARCH_SQL, params(questions[0], vectors[0]), level, scan)
         forced = _explain(
             conn,
             _SEARCH_SQL,
             params(questions[0], vectors[0]),
             level,
-            {**scan, "enable_seqscan": "off"},
+            {**scan, **FORCE_HNSW},
         )
         out["plan"] = {
             "question": questions[0],
@@ -235,32 +242,44 @@ def inventory(conninfo: str, schema: str, questions: list[str], level: int, repe
             for q, v in zip(questions, vectors, strict=True)
         ]
 
-        # Exact against HNSW on the project's own questions, same filters.
+        # Exact against HNSW (forced) on the project's own questions, same
+        # filters, at the configured ef_search and at the pgvector default.
         vector_sql = _vector_rows_sql()
-        recalls10, recalls30 = [], []
-        for q, v in zip(questions, vectors, strict=True):
-            ids = {}
-            for name, extra in (
-                ("exact", {"enable_indexscan": "off"}),
-                ("hnsw", {**scan, "enable_seqscan": "off"}),
-            ):
-                with as_level(conn, level, extra):
-                    ids[name] = [r[0] for r in conn.execute(vector_sql, params(q, v))]
-            recalls10.append(recall_at(ids["exact"], ids["hnsw"], 10))
-            recalls30.append(recall_at(ids["exact"], ids["hnsw"], settings.retrieval_candidates))
+        k = settings.retrieval_candidates
+        exact = {}
+        for i, (q, v) in enumerate(zip(questions, vectors, strict=True)):
+            with as_level(conn, level, {"enable_indexscan": "off"}):
+                exact[i] = [r[0] for r in conn.execute(vector_sql, params(q, v))]
+        comparisons = {}
+        for ef in sorted({40, settings.hnsw_ef_search}):
+            forced_scan = {**scan, "hnsw.ef_search": str(ef), **FORCE_HNSW}
+            recalls10, recalls_k = [], []
+            for i, (q, v) in enumerate(zip(questions, vectors, strict=True)):
+                with as_level(conn, level, forced_scan):
+                    ids = [r[0] for r in conn.execute(vector_sql, params(q, v))]
+                recalls10.append(recall_at(exact[i], ids, 10))
+                recalls_k.append(recall_at(exact[i], ids, k))
+            comparisons[f"ef_search_{ef}"] = {
+                "recall_at_10": round(statistics.fmean(recalls10), 3),
+                "recall_at_candidates": round(statistics.fmean(recalls_k), 3),
+                "questions_with_a_difference": sum(r < 1 for r in recalls_k),
+            }
         out["exact_vs_hnsw"] = {
             # Without the index in the forced plan both sides are exact searches.
             "valid": out["plan"]["forced_hnsw"]["hnsw_used"],
             "questions": len(questions),
-            "recall_at_10": round(statistics.fmean(recalls10), 3),
-            "recall_at_candidates": round(statistics.fmean(recalls30), 3),
-            "candidates": settings.retrieval_candidates,
-            "questions_with_a_difference": sum(r < 1 for r in recalls30),
+            "candidates": k,
+            **comparisons,
         }
 
         # Time seen by the client, one search at a time, after a warm-up run.
         retriever = Retriever(
-            conn, embedder, None, settings.retrieval_candidates, method=settings.retrieval_method
+            conn,
+            embedder,
+            None,
+            settings.retrieval_candidates,
+            method=settings.retrieval_method,
+            ef_search=settings.hnsw_ef_search,
         )
         retriever.search(questions[0], level)
         client_ms = []
@@ -295,6 +314,7 @@ def inventory(conninfo: str, schema: str, questions: list[str], level: int, repe
     out["times"] = {
         "level": level,
         "method": settings.retrieval_method,
+        "hnsw_ef_search": settings.hnsw_ef_search,
         "database_execution": summary_ms(database_ms),
         "client_search_without_reranker": {
             **summary_ms(client_ms),

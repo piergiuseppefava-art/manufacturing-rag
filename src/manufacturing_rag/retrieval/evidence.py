@@ -557,7 +557,13 @@ def main(argv: list[str] | None = None) -> None:
     for name, (reranker_, method) in configurations.items():
         search = ReconnectingSearch(
             lambda c, r=reranker_, m=method: Retriever(
-                c, embedder, r, settings.retrieval_candidates, top, method=m
+                c,
+                embedder,
+                r,
+                settings.retrieval_candidates,
+                top,
+                method=m,
+                ef_search=settings.hnsw_ef_search,
             ),
             lambda: connect(settings.supabase_db_url.get_secret_value(), settings.db_schema),
             label=name,
@@ -577,6 +583,7 @@ def main(argv: list[str] | None = None) -> None:
         "chunk_tokenizer": settings.chunk_tokenizer,
         "chunk_max_tokens": settings.chunk_max_tokens,
         "candidates_per_method": settings.retrieval_candidates,
+        "hnsw_ef_search": settings.hnsw_ef_search,
         "methods": args.methods,
         "reranker_model": args.reranker or None,
         "rerank_methods": args.rerank_methods if args.reranker else [],

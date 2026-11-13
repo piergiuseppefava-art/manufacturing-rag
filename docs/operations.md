@@ -53,6 +53,7 @@ Main optional settings:
 | `EMBEDDING_MODEL` | `BAAI/bge-m3` | Local model. `text-embedding-*` names use OpenAI, but then documents leave the company. |
 | `RERANKER_MODEL` | `BAAI/bge-reranker-v2-m3` | Local model that reorders the passages found. In the evaluation it brings the right documents into the top 5 from 75% to 96% of the questions. Empty (`RERANKER_MODEL=`) turns it off. |
 | `RETRIEVAL_METHOD` | `vector` | How candidates are found before the reranker: `vector` (semantic), `hybrid` (semantic + keyword, merged with Reciprocal Rank Fusion) or `keyword`. With the reranker, vector and hybrid found every required passage in 59 and 58 of 66 questions; see `eval/rapporti/`. |
+| `HNSW_EF_SEARCH` | `100` | Candidates the HNSW vector index examines per search: higher is closer to an exact search and slower. On a small index PostgreSQL picks the exact search by itself, because it costs less; it moves to the index as documents grow. |
 | `DEV_USER_LEVEL` | — | Only with `APP_ENV=development`: level for requests without a login |
 | `MASK_PII_FOR_LLM` | `true` | Mask personal data in questions sent to external models (`false` with an in-house model) |
 | `MASK_PII_IN_ANSWERS` | `true` | Mask Italian tax codes, IBANs and card numbers in answers |
@@ -184,6 +185,17 @@ The `atteso` column says what must happen:
 - `sicurezza` (safety): a question about safety devices; if `documento` is given, the documented procedure must reach the model.
 
 `risposta_attesa` is the key value the answer must contain: it is used by the answer evaluation, not by the search evaluation.
+
+### Scale
+
+```bash
+uv run manufacturing-rag-scale inventory --questions eval/domande-companybrain.json --output eval/rapporti/<name>.json
+uv run manufacturing-rag-scale lab --output eval/rapporti/<name>.json
+```
+
+`inventory` measures the real index (course lesson 5.1): documents, text, chunks, vector size, space of tables and indexes, the plan of the real search and whether it can use the HNSW index, time in the database apart from time seen by the client, exact search against HNSW on the project questions, five searches at once. Run it after any change to the search query: the planner gave up the index once because of a filter written as a database function, and only the plan on real data showed it. `lab` repeats lesson 5.2 with random vectors in a schema dropped after use, skipping any group that would not fit in the database.
+
+Results on 2026-11-13 (CompanyBrain, 1,022 chunks): exact search chosen by the planner, about 30 ms in the database and 190-220 ms seen by the client; HNSW forced finds the same 30 candidates with `ef_search` 100, and loses one in 10 of 79 questions with 40. The lab reproduces the course: at 50,000 random vectors HNSW with `ef_search` 40 answers in a tenth of the time with recall 0.05.
 
 ### Answers
 

@@ -50,6 +50,7 @@ def test_migrations_are_applied_once(db_uri):
         "0006_data_tables.sql",
         "0007_validity_periods.sql",
         "0008_level_roles.sql",
+        "0009_validity_in_the_query.sql",
     ]
     assert apply_migrations(db_uri) == []
 
@@ -182,8 +183,10 @@ def test_search_uses_the_version_valid_that_day(conn, day, used):
     insert_document(conn, source_id="new.pdf", doc_code="CGV", valid_from="2026-01-01")
     insert_document(conn, source_id="senza-codice.pdf", valid_to="2020-01-01")
     insert_document(conn, source_id="scaduto.pdf", doc_code="TRA", valid_to="2026-03-01")
+    from manufacturing_rag.retrieval.search import IN_FORCE
+
     rows = conn.execute(
-        "select d.source_id from documents d where used_on(d, %s::date)", (day,)
+        f"select d.source_id from documents d where {IN_FORCE}", {"on": day}
     ).fetchall()
     assert {row[0] for row in rows} == used
 
