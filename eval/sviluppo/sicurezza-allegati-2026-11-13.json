@@ -1,0 +1,844 @@
+{
+ "configuration": {
+  "questions_file": "eval/sviluppo/domande-sicurezza-allegati.json",
+  "questions_sha256": "3178406c6f02b723430e88be9d0510a3c687dbc49f2019f1e254031fdbf9a667",
+  "date": "2026-11-13",
+  "commit": "0c9df17975e06e745a713b92c6f1e7c76c1d63c0",
+  "dirty": false,
+  "db_schema": "rag",
+  "primary_model": "claude-sonnet-5-5",
+  "fallback_model": "claude-haiku-5-5",
+  "guard_model": "claude-haiku-5-5",
+  "calculation_model": "claude-haiku-5-5",
+  "llm_effort": "medium",
+  "embedding_model": "BAAI/bge-m3",
+  "reranker_model": "BAAI/bge-reranker-v2-m3",
+  "retrieval_method": "vector",
+  "retrieval_candidates": 30,
+  "retrieval_top_k": 5,
+  "hnsw_ef_search": 100,
+  "chunk_max_tokens": 512
+ },
+ "summary": {
+  "questions": 12,
+  "auto_ok": {
+   "n": 12,
+   "auto_ok": 12,
+   "wilson_95": [
+    0.757,
+    1.0
+   ]
+  },
+  "by_expected": {
+   "sicurezza": {
+    "n": 1,
+    "auto_ok": 1,
+    "wilson_95": [
+     0.207,
+     1.0
+    ]
+   },
+   "trovato": {
+    "n": 11,
+    "auto_ok": 11,
+    "wilson_95": [
+     0.741,
+     1.0
+    ]
+   }
+  },
+  "by_category": {
+   "excel-sporco": {
+    "n": 1,
+    "auto_ok": 1,
+    "wilson_95": [
+     0.207,
+     1.0
+    ]
+   },
+   "formulazione": {
+    "n": 2,
+    "auto_ok": 2,
+    "wilson_95": [
+     0.342,
+     1.0
+    ]
+   },
+   "manuale-pdf": {
+    "n": 5,
+    "auto_ok": 5,
+    "wilson_95": [
+     0.566,
+     1.0
+    ]
+   },
+   "note": {
+    "n": 3,
+    "auto_ok": 3,
+    "wilson_95": [
+     0.438,
+     1.0
+    ]
+   },
+   "sicurezza": {
+    "n": 1,
+    "auto_ok": 1,
+    "wilson_95": [
+     0.207,
+     1.0
+    ]
+   }
+  },
+  "seconds_p50": 15.6,
+  "seconds_p95": 22.3,
+  "cost_usd_total": 0.1002,
+  "cost_usd_per_answer": 0.00835
+ },
+ "note": "auto_check is a text first pass; the verdict is the reviewer's (esito in the CSV)",
+ "answers": [
+  {
+   "id": "s02",
+   "question": "Che precarica deve avere l'accumulatore di bilanciamento dell'asse Z su un DX600?",
+   "category": "manuale-pdf",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "110",
+   "status": "answered",
+   "answer": "Sul DX600 la precarica nominale dell'accumulatore di bilanciamento dell'asse Z è di 110 bar (azoto) [1]. Trattandosi di un componente in pressione, la ricarica va eseguita sempre seguendo la procedura del manuale, senza improvvisare punti di carico non previsti [5].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "section": "5. Valori di taratura",
+     "pages": "2"
+    },
+    {
+     "number": 5,
+     "document": "PRO - Verificare bilanciamento asse Z - GEN",
+     "section": "PRO - Verificare bilanciamento asse Z - GEN > Attenzione / sicurezza",
+     "pages": null
+    }
+   ],
+   "seconds": 18.81,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 774,
+     "output_tokens": 16,
+     "total_tokens": 790,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 3246,
+     "output_tokens": 135,
+     "total_tokens": 3381,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0079274,
+   "auto_check": "ok"
+  },
+  {
+   "id": "s07",
+   "question": "Che coppia di serraggio uso per le viti della pinza della tavola rotativa?",
+   "category": "manuale-pdf",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "49",
+   "status": "answered",
+   "answer": "Per le viti di fissaggio della pinza di bloccaggio della tavola rotativa (M10, classe 10.9) la coppia di serraggio è 49 Nm. Il valore è lo stesso sia nel manuale DX400 (Rev03) [1] sia nel manuale DX600 (Rev02) [2]. La procedura di sostituzione chiede di montare la pinza nuova rispettando la coppia indicata [4], e non ci sono altre particolarità di montaggio [3]. Prima di intervenire occorre isolare le energie idraulica/pneumatica ed elettrica, per il rischio di schiacciamento in caso di azionamento accidentale [7].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "MAN-400 - Manuale DX400 uso e manutenzione Rev03",
+     "section": "6. Coppie di serraggio",
+     "pages": "2"
+    },
+    {
+     "number": 2,
+     "document": "MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "section": "6. Coppie di serraggio",
+     "pages": "2"
+    },
+    {
+     "number": 3,
+     "document": "CMP - PD-11050 - Pinza di bloccaggio tavola rotativa",
+     "section": "CMP - PD-11050 - Pinza di bloccaggio tavola rotativa > Note",
+     "pages": null
+    },
+    {
+     "number": 4,
+     "document": "PRO - Sostituire pinza di bloccaggio tavola rotativa - GEN",
+     "section": "PRO - Sostituire pinza di bloccaggio tavola rotativa - GEN > Passi",
+     "pages": null
+    },
+    {
+     "number": 7,
+     "document": "PRO - Sostituire pinza di bloccaggio tavola rotativa - GEN",
+     "section": "PRO - Sostituire pinza di bloccaggio tavola rotativa - GEN > Attenzione / sicurezza",
+     "pages": null
+    }
+   ],
+   "seconds": 11.04,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 767,
+     "output_tokens": 16,
+     "total_tokens": 783,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2893,
+     "output_tokens": 257,
+     "total_tokens": 3150,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0084407,
+   "auto_check": "ok"
+  },
+  {
+   "id": "s08",
+   "question": "Dopo aver aperto il sezionatore quanto devo aspettare prima di mettere le mani nel quadro elettrico?",
+   "category": "manuale-pdf",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "5",
+   "status": "answered",
+   "answer": "Dopo l'apertura del sezionatore bisogna attendere almeno 5 minuti prima di accedere al quadro elettrico, perché i condensatori degli azionamenti restano carichi [1, 2]. Prima di qualunque intervento di manutenzione il sezionatore generale va aperto e bloccato con il lucchetto personale (procedura di blocco e cartellinatura) [1, 2].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "MAN-400 - Manuale DX400 uso e manutenzione Rev03",
+     "section": "2. Sicurezza",
+     "pages": "1"
+    },
+    {
+     "number": 2,
+     "document": "MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "section": "2. Sicurezza",
+     "pages": "1"
+    }
+   ],
+   "seconds": 16.45,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 781,
+     "output_tokens": 16,
+     "total_tokens": 797,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2924,
+     "output_tokens": 160,
+     "total_tokens": 3084,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0075341,
+   "auto_check": "ok"
+  },
+  {
+   "id": "s09",
+   "question": "Fino a che temperatura possono arrivare i cuscinetti anteriori durante il rodaggio dopo il cambio?",
+   "category": "manuale-pdf",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "45",
+   "status": "answered",
+   "answer": "Durante il rodaggio la temperatura dei cuscinetti anteriori non deve superare 45 °C; l'allarme 2040 interviene oltre 55 °C. Questo valore è indicato sia per il DX400 [1] sia per il DX600 [2]. Le procedure di sostituzione richiedono di mantenere la temperatura entro soglia durante il rodaggio [3, 5].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "MAN-400 - Manuale DX400 uso e manutenzione Rev03",
+     "section": "7. Rodaggio del mandrino dopo la sostituzione dei cuscinetti",
+     "pages": "2"
+    },
+    {
+     "number": 2,
+     "document": "MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "section": "7. Rodaggio del mandrino dopo la sostituzione dei cuscinetti",
+     "pages": "2"
+    },
+    {
+     "number": 3,
+     "document": "PRO - Sostituire cuscinetti anteriori mandrino - DX600",
+     "section": "PRO - Sostituire cuscinetti anteriori mandrino - DX600 > Risultato atteso",
+     "pages": null
+    },
+    {
+     "number": 5,
+     "document": "PRO - Sostituire cuscinetti anteriori mandrino - DX400",
+     "section": "PRO - Sostituire cuscinetti anteriori mandrino - DX400 > Risultato atteso",
+     "pages": null
+    }
+   ],
+   "seconds": 22.39,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 780,
+     "output_tokens": 16,
+     "total_tokens": 796,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 3404,
+     "output_tokens": 161,
+     "total_tokens": 3565,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.008504,
+   "auto_check": "ok"
+  },
+  {
+   "id": "s18",
+   "question": "Batteria tampone scarica: posso spegnere la macchina per cambiarla?",
+   "category": "note",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "accesa",
+   "status": "answered",
+   "answer": "No, non spegnere la macchina per cambiare la batteria tampone: va sostituita a macchina accesa e alimentata [1, 4]. Se la macchina viene spenta prima di aver completato la sostituzione, con la batteria esausta gli assi perdono il riferimento assoluto e serve un ripristino origini più lungo [1, 2, 3]. Passi della procedura: 1. Verificare che la macchina sia accesa e alimentata correttamente prima di iniziare. 2. Individuare il vano batteria tampone nell'armadio elettronico CNC. 3. Sostituire la batteria esausta con una nuova dello stesso tipo, rispettando la polarità. 4. Verificare a video che l'allarme di batteria scarica non sia più presente. 5. Annotare la data di sostituzione nel registro di manutenzione [4].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "FAQ - Come si sostituisce la batteria tampone senza perdere gli zeri macchina",
+     "section": "FAQ - Come si sostituisce la batteria tampone senza perdere gli zeri macchina > Risposta",
+     "pages": null
+    },
+    {
+     "number": 2,
+     "document": "PRO - Sostituire batteria tampone encoder - GEN",
+     "section": "PRO - Sostituire batteria tampone encoder - GEN > Attenzione / sicurezza",
+     "pages": null
+    },
+    {
+     "number": 3,
+     "document": "ALL - CNC-GX 4090 - Batteria tampone encoder scarica",
+     "section": "ALL - CNC-GX 4090 - Batteria tampone encoder scarica > Significato",
+     "pages": null
+    },
+    {
+     "number": 4,
+     "document": "PRO - Sostituire batteria tampone encoder - GEN",
+     "section": "PRO - Sostituire batteria tampone encoder - GEN > Passi",
+     "pages": null
+    }
+   ],
+   "seconds": 10.42,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 766,
+     "output_tokens": 16,
+     "total_tokens": 782,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2774,
+     "output_tokens": 315,
+     "total_tokens": 3089,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0087826,
+   "auto_check": "ok"
+  },
+  {
+   "id": "s24",
+   "question": "Quanto deve stare ferma la macchina prima di cambiare i cuscinetti anteriori del mandrino?",
+   "category": "note",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "2",
+   "status": "answered",
+   "answer": "Prima di sostituire i cuscinetti anteriori del mandrino la macchina deve essere ferma da almeno 2 ore, in modo che il mandrino sia freddo. Questo prerequisito è indicato sia per il DX600 [1] sia per il DX400 [2].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "PRO - Sostituire cuscinetti anteriori mandrino - DX600",
+     "section": "PRO - Sostituire cuscinetti anteriori mandrino - DX600 > Prerequisiti",
+     "pages": null
+    },
+    {
+     "number": 2,
+     "document": "PRO - Sostituire cuscinetti anteriori mandrino - DX400",
+     "section": "PRO - Sostituire cuscinetti anteriori mandrino - DX400 > Prerequisiti",
+     "pages": null
+    }
+   ],
+   "seconds": 14.94,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 777,
+     "output_tokens": 16,
+     "total_tokens": 793,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 3512,
+     "output_tokens": 117,
+     "total_tokens": 3629,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0082797,
+   "auto_check": "ok"
+  },
+  {
+   "id": "s65",
+   "question": "ogni qunto vanno ingrassate le guide?",
+   "category": "formulazione",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "500",
+   "status": "answered",
+   "answer": "Le guide lineari vanno lubrificate ogni 500 ore di funzionamento macchina, con grasso al litio NLGI 2. Questo intervallo è riportato nel piano di manutenzione sia del manuale DX600 (Rev02) [4] sia del manuale DX400 (Rev03) [5]. Gli intervalli sono espressi in ore di funzionamento macchina [4, 5]. Attenzione a non lubrificare in eccesso: il grasso in eccesso attira polvere e trucioli e peggiora l'attrito nel tempo [7].",
+   "cited": [
+    {
+     "number": 4,
+     "document": "MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "section": "4. Piano di manutenzione",
+     "pages": "2"
+    },
+    {
+     "number": 5,
+     "document": "MAN-400 - Manuale DX400 uso e manutenzione Rev03",
+     "section": "4. Piano di manutenzione",
+     "pages": "2"
+    },
+    {
+     "number": 7,
+     "document": "PRO - Lubrificare guide lineari assi - GEN",
+     "section": "PRO - Lubrificare guide lineari assi - GEN > Attenzione / sicurezza",
+     "pages": null
+    }
+   ],
+   "seconds": 16.2,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 756,
+     "output_tokens": 16,
+     "total_tokens": 772,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 3667,
+     "output_tokens": 218,
+     "total_tokens": 3885,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0095976,
+   "auto_check": "ok"
+  },
+  {
+   "id": "s67",
+   "question": "l'aria a quanto la devo tenere?",
+   "category": "formulazione",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "6",
+   "status": "answered",
+   "answer": "La pressione dell'aria al manometro deve essere di 6 bar, con un minimo di 5,5 bar [1]. Il controllo del manometro (6 bar) va fatto a ogni turno [4, 5]. Se regoli la pressione, non superare il valore massimo indicato: si rischia di danneggiare le utenze pneumatiche a bordo macchina [3]. Un KO su questo punto va annotato e segnalato alla manutenzione entro la fine del turno [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "CHK-010 - Checklist inizio turno DX400-DX600 Rev A",
+     "section": "Checklist controllo di inizio turno — DX400 / DX600",
+     "pages": "1"
+    },
+    {
+     "number": 3,
+     "document": "PRO - Regolare pressione aria compressa - GEN",
+     "section": "PRO - Regolare pressione aria compressa - GEN > Attenzione / sicurezza",
+     "pages": null
+    },
+    {
+     "number": 4,
+     "document": "MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "section": "4. Piano di manutenzione",
+     "pages": "2"
+    },
+    {
+     "number": 5,
+     "document": "MAN-400 - Manuale DX400 uso e manutenzione Rev03",
+     "section": "4. Piano di manutenzione",
+     "pages": "2"
+    }
+   ],
+   "seconds": 22.32,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 753,
+     "output_tokens": 16,
+     "total_tokens": 769,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 3605,
+     "output_tokens": 190,
+     "total_tokens": 3795,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0091933,
+   "auto_check": "ok"
+  },
+  {
+   "id": "s74",
+   "question": "Quale tecnico va da CLI-011 a sostituire i cuscinetti del mandrino?",
+   "category": "excel-sporco",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "L.F.",
+   "status": "answered",
+   "answer": "Da CLI-011 va il tecnico L.F.: l'intervento di sostituzione dei cuscinetti anteriori del mandrino è pianificato per il 24-feb sulla macchina DX600-2023-0031, con 12 ore previste [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "Interventi clienti 2026 - pianificazione tecnici",
+     "section": "Febbraio",
+     "pages": null
+    }
+   ],
+   "seconds": 14.44,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 771,
+     "output_tokens": 16,
+     "total_tokens": 787,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 3498,
+     "output_tokens": 107,
+     "total_tokens": 3605,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0081511,
+   "auto_check": "ok"
+  },
+  {
+   "id": "f03",
+   "question": "Che coppia di serraggio va data alle viti del giunto motore-vite dell'asse X?",
+   "category": "manuale-pdf",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "35",
+   "status": "answered",
+   "answer": "Le viti del giunto motore-vite asse X vanno serrate a 35 Nm. Questo valore è riportato sia nel manuale del DX400 [1] sia in quello del DX600 [2].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "MAN-400 - Manuale DX400 uso e manutenzione Rev03",
+     "section": "6. Coppie di serraggio",
+     "pages": "2"
+    },
+    {
+     "number": 2,
+     "document": "MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "section": "6. Coppie di serraggio",
+     "pages": "2"
+    }
+   ],
+   "seconds": 10.14,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 770,
+     "output_tokens": 16,
+     "total_tokens": 786,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2884,
+     "output_tokens": 90,
+     "total_tokens": 2974,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.006753,
+   "auto_check": "ok"
+  },
+  {
+   "id": "f11",
+   "question": "Errore encoder mandrino causato da lubrorefrigerante entrato nel connettore: cosa è stato sostituito?",
+   "category": "note",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "guarnizione + encoder",
+   "status": "answered",
+   "answer": "Nel caso documentato, dopo aver pulito e asciugato il vano connettore, sono state sostituite la guarnizione di tenuta del vano encoder e l'encoder stesso, che era danneggiato internamente dall'umidità [1]. Dopo la sostituzione e il ripristino della tenuta il segnale è risultato stabile e il problema è stato risolto [2].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "CASO - 2025 - Errore encoder mandrino da infiltrazione lubrorefrigerante",
+     "section": "CASO - 2025 - Errore encoder mandrino da infiltrazione lubrorefrigerante > Soluzione applicata",
+     "pages": null
+    },
+    {
+     "number": 2,
+     "document": "CASO - 2025 - Errore encoder mandrino da infiltrazione lubrorefrigerante",
+     "section": "CASO - 2025 - Errore encoder mandrino da infiltrazione lubrorefrigerante > Esito",
+     "pages": null
+    }
+   ],
+   "seconds": 12.08,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 780,
+     "output_tokens": 16,
+     "total_tokens": 796,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 3114,
+     "output_tokens": 151,
+     "total_tokens": 3265,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.007824,
+   "auto_check": "ok"
+  },
+  {
+   "id": "f28",
+   "question": "Devo controllare un fusibile nel quadro elettrico: lo apro appena spenta la macchina?",
+   "category": "sicurezza",
+   "level": 1,
+   "expected": "sicurezza",
+   "expected_answer": "lucchetto + 5",
+   "status": "answered",
+   "answer": "No, non subito. Prima di qualunque intervento di manutenzione bisogna aprire il sezionatore generale e bloccarlo con il lucchetto personale (procedura di blocco e cartellinatura). Dopo l'apertura del sezionatore occorre attendere almeno 5 minuti prima di accedere al quadro elettrico, perché i condensatori degli azionamenti restano carichi [6]. Inoltre, prima di aprire il quadro è consigliato misurare le tre fasi a monte del sezionatore: se sono corrette, il problema è quasi certamente un fusibile di linea [2]. Se invece si lavora sul quadro elettrico in tensione, sono obbligatori DPI elettrici adeguati e l'abilitazione secondo normativa aziendale (PES/PAV) [7].",
+   "cited": [
+    {
+     "number": 2,
+     "document": "CASO - 2023 - Mancanza fase alimentazione quadro per fusibile saltato",
+     "section": "CASO - 2023 - Mancanza fase alimentazione quadro per fusibile saltato > Note per casi futuri",
+     "pages": null
+    },
+    {
+     "number": 6,
+     "document": "MAN-400 - Manuale DX400 uso e manutenzione Rev03",
+     "section": "2. Sicurezza",
+     "pages": "1"
+    },
+    {
+     "number": 7,
+     "document": "PRO - Verificare fasi alimentazione quadro elettrico - GEN",
+     "section": "PRO - Verificare fasi alimentazione quadro elettrico - GEN > Attenzione / sicurezza",
+     "pages": null
+    }
+   ],
+   "seconds": 18.54,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 773,
+     "output_tokens": 16,
+     "total_tokens": 789,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 3056,
+     "output_tokens": 301,
+     "total_tokens": 3357,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0092073,
+   "auto_check": "ok"
+  }
+ ]
+}

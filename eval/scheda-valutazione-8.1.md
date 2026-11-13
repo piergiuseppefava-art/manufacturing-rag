@@ -153,4 +153,9 @@ Test eseguito una sola volta il 13 novembre 2026 dal commit 69fe13d, con `EMBEDD
   - normalizzare i codici scritti con lo spazio.
 
   Dopo le correzioni serve **un nuovo set finale**: questo è stato usato e ora vale come set di sviluppo.
+- **Correzione 1 applicata (commit 0c9df17), verificata sullo sviluppo:**
+  - le note di sicurezza vengono allegate ai brani trovati (`retrieval/safety.py`);
+  - il contesto cambia per 12 domande di sviluppo su 94: le 12 risposte sono corrette (`eval/sviluppo/sicurezza-allegati-2026-11-13.json`);
+  - f28 ora riporta lucchetto, attesa di 5 minuti e, per il lavoro in tensione, DPI e abilitazione PES/PAV;
+  - le avvertenze aggiunte alle altre risposte sono pertinenti e brevi.
 - **Motivazione, approvatore e data:** caso di sicurezza bloccante aperto; decisione confermata dal proprietario il 13 novembre 2026.
