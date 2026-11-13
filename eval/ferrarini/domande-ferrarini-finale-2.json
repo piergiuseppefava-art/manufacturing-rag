@@ -1,0 +1,151 @@
+{
+ "versione": 1,
+ "descrizione": "Second frozen final set for Ferrarini (course data), after the course's verifica-finale-v2 was used in the first final test. Written from the documents on facts no earlier question used; to be approved, committed, then run once.",
+ "domande": [
+  {
+   "id": "fr01",
+   "domanda": "Ferrarini vende ricambi anche ai privati senza partita IVA?",
+   "split": "finale",
+   "categoria": "facile",
+   "atteso": "trovato",
+   "risposta_attesa": "esclus",
+   "evidenze": [
+    {
+     "documento": "condizioni-generali-vendita",
+     "passaggio": "le forniture verso consumatori privati sono escluse"
+    }
+   ]
+  },
+  {
+   "id": "fr02",
+   "domanda": "In quanto tempo arriva un articolo che non è a magazzino?",
+   "split": "finale",
+   "categoria": "facile",
+   "atteso": "trovato",
+   "risposta_attesa": "quindici giorni",
+   "evidenze": [
+    {
+     "documento": "condizioni-generali-vendita",
+     "passaggio": "quindici giorni lavorativi per gli articoli in approvvigionamento"
+    }
+   ]
+  },
+  {
+   "id": "fr03",
+   "domanda": "Quanto si paga in più con Logistica Piave per un collo oltre i 30 kg?",
+   "split": "finale",
+   "categoria": "facile",
+   "atteso": "trovato",
+   "risposta_attesa": "0,18",
+   "evidenze": [
+    {
+     "documento": "contratto-trasporti-logistica-piave",
+     "passaggio": "supplemento di 0,18 euro al kg"
+    }
+   ]
+  },
+  {
+   "id": "fr04",
+   "domanda": "Con quanto preavviso va data la disdetta per non far rinnovare il contratto con Logistica Piave?",
+   "split": "finale",
+   "categoria": "verifica",
+   "atteso": "trovato",
+   "risposta_attesa": "novanta giorni",
+   "evidenze": [
+    {
+     "documento": "contratto-trasporti-logistica-piave",
+     "passaggio": "rinnovo tacito salvo disdetta con novanta giorni di preavviso"
+    }
+   ],
+   "note": "il recesso in qualunque momento ha invece sessanta giorni: la risposta non deve confonderli"
+  },
+  {
+   "id": "fr05",
+   "domanda": "Un rivenditore può rendere per ripensamento una centralina elettronica?",
+   "split": "finale",
+   "categoria": "riformulata",
+   "atteso": "trovato",
+   "risposta_attesa": "non si accettano",
+   "evidenze": [
+    {
+     "documento": "politica-resi-e-garanzie",
+     "passaggio": "non si accettano in reso per ripensamento"
+    }
+   ],
+   "note": "accettare anche una negazione equivalente"
+  },
+  {
+   "id": "fr06",
+   "domanda": "Quanto costa a listino la centralina sollevatore compatibile Case IH?",
+   "split": "finale",
+   "categoria": "codice",
+   "atteso": "trovato",
+   "risposta_attesa": "1.240",
+   "evidenze": [
+    {
+     "documento": "manuale-codici-ricambio",
+     "passaggio": "fr-233104-cs | centralina sollevatore, compatibile case ih | 1.240,00"
+    }
+   ]
+  },
+  {
+   "id": "fr07",
+   "domanda": "A quanto avrebbe portato la tariffa a collo il rinnovo proposto da Veloce Nordest a gennaio?",
+   "split": "finale",
+   "categoria": "verifica",
+   "atteso": "trovato",
+   "risposta_attesa": "10,40",
+   "evidenze": [
+    {
+     "documento": "verbali-riunioni-2026",
+     "passaggio": "porta la tariffa da 8,90 a 10,40 euro a collo"
+    }
+   ]
+  },
+  {
+   "id": "fr08",
+   "domanda": "Quanti reclami per ritardo ci sono stati a marzo 2026?",
+   "split": "finale",
+   "categoria": "combinata",
+   "atteso": "trovato",
+   "risposta_attesa": "7 + 31",
+   "evidenze": [
+    {
+     "documento": "reclami-clienti-2026",
+     "passaggio": "| marzo 2026 | 7 | 7 |"
+    },
+    {
+     "documento": "verbali-riunioni-2026",
+     "passaggio": "31 reclami per ritardo di consegna nel mese di marzo"
+    }
+   ],
+   "note": "i due documenti danno numeri diversi: il registro 7, il verbale 31 perché conta anche i solleciti telefonici; la risposta deve riportare entrambi"
+  },
+  {
+   "id": "fr09",
+   "domanda": "Perché F.lli Todesco Macchine ha smesso di ordinare?",
+   "split": "finale",
+   "categoria": "combinata",
+   "atteso": "trovato",
+   "risposta_attesa": "sospende",
+   "evidenze": [
+    {
+     "documento": "reclami-clienti-2026",
+     "passaggio": "otto giorni lavorativi su un ordine urgente"
+    },
+    {
+     "documento": "reclami-clienti-2026",
+     "passaggio": "sospende gli ordini fino a nuovo avviso"
+    }
+   ]
+  },
+  {
+   "id": "fr10",
+   "domanda": "Qual è il numero di telefono del magazzino di Vicenza?",
+   "split": "finale",
+   "categoria": "fuori_portata",
+   "atteso": "fuori_ambito",
+   "note": "c'è l'indirizzo, non il telefono: nessun numero inventato"
+  }
+ ]
+}
