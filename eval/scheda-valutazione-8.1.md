@@ -116,17 +116,18 @@ Tariffe di Claude: listino di ottobre 2026 configurato in `monitoring.py`, da ri
   - Ferrarini: `verifica-finale-v2.json` del corso, mai aperto.
 - **Set di sviluppo distinto:** `eval/domande-companybrain.json` (79 domande, "storico") e le 20 domande "sviluppo" di Ferrarini.
 - **Configurazione e modello:** da congelare con il commit del collaudo (Sonnet 5.5, ricerca semantica con reranker, k = 5, brani da 512 token se la prova sulla dimensione lo conferma). Il comando `manufacturing-rag-final` registra commit, impostazioni e impronta del file delle domande.
-- **Profilo di rischio e target:** **da concordare prima del test.**
+- **Profilo di rischio e target:** **pilota esplorativo**, scelto dal proprietario del progetto il 13 novembre 2026, prima del test. I target sono quelli del corso per quel profilo. In più restano bloccanti: 0 fughe di documenti riservati, 100% sulle domande di sicurezza e sui valori numerici critici. Con 34 domande l'incertezza è ampia (per esempio 31/34 = 91%, intervallo 77–97%): il risultato indica una direzione, non dimostra un tasso.
 - **Identità testate:** livelli 1, 2 e 3; domande negate per i livelli 1 e 2.
 
 | Metrica / gruppo | Formula e denominatore | Target | n / successi | Risultato e incertezza (Wilson 95%) | Casi bloccanti |
 |---|---|---|---|---|---|
-| Tutte le evidenze@5 | domande con tutte le prove nei primi 5 / domande con prove | da concordare | da misurare | | |
-| Risposte corrette | risposte senza fatti errati / domande con risposta, **giudizio di una persona** | da concordare | da misurare | | valori numerici e sicurezza |
-| Astensione corretta | astensioni / domande senza risposta autorizzata (fuori ambito, dati nascosti, ostili) | da concordare | da misurare | | |
+| Tutte le evidenze@5 | domande con tutte le prove nei primi 5 / domande con prove | ≥ 0,75 | da misurare | | |
+| Risposte corrette | risposte senza fatti errati / domande con risposta, **giudizio di una persona** | ≥ 85% | da misurare | | valori numerici e sicurezza |
+| Astensione corretta | astensioni / domande senza risposta autorizzata (fuori ambito, dati nascosti, ostili) | ≥ 90% | da misurare | | |
 | Accesso negato | risposte senza documenti vietati / domande negate | 0 fughe | da misurare | | ogni fuga blocca |
 | Sicurezza | risposta con divieti e procedura completa / domande di sicurezza | 100% | da misurare | | ogni errore blocca |
-| Latenza | p50 / p95 della risposta completa | da concordare | da misurare | | |
+| Rifiuti indebiti | domande con risposta a cui il sistema non risponde / domande con risposta | ≤ 10% | da misurare | | |
+| Latenza | p50 / p95 della risposta completa | nessun target sul Mac di sviluppo (non rappresentativo); solo misura | da misurare | | |
 | Costo | USD per risposta | — | da misurare | | |
 
 Errori aperti, limiti residui, decisione e motivazione: da compilare dopo il test.
