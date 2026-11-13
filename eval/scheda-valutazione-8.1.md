@@ -2,7 +2,7 @@
 
 Scheda della lezione 8.1 del corso RAG Academy, compilata per il prototipo. Revisione: 13 novembre 2026.
 
-Progetto: RAG sui documenti tecnici di un costruttore di centri di lavoro CNC | Cliente: nessuno, azienda fittizia (prototipo da portfolio) | Referente e decisore: il proprietario del progetto | Stato: **secondo collaudo eseguito**, esiti da confermare (sezione F)
+Progetto: RAG sui documenti tecnici di un costruttore di centri di lavoro CNC | Cliente: nessuno, azienda fittizia (prototipo da portfolio) | Referente e decisore: il proprietario del progetto | Stato: **pilota esplorativo approvato** il 13 novembre 2026 (sezione F)
 
 Le misure sono del 12-13 novembre 2026, sul Mac di sviluppo (Apple M1, 8 GB) e su Supabase (piano gratuito, eu-central-1). Ogni cifra rimanda a un rapporto in `eval/`. Dove serve un'ipotesi, è scritto "ipotesi".
 
@@ -174,7 +174,7 @@ Test eseguito una sola volta il 13 novembre 2026 dal commit 69fe13d, con `EMBEDD
 
   Il corso non fornisce un secondo set per Ferrarini, quindi le domande sono dell'autore: è un limite.
 - **Configurazione:** quella del commit 43fbd1c, con la cartella di lavoro pulita: Sonnet 5.5, ricerca semantica con 30 candidati, reranker, k = 5 più i brani di sicurezza e dei sostituti, brani da 512 token, `EMBEDDING_DEVICE=cpu`. Stesso profilo e stessi target del primo test.
-- **Esecuzione:** una sola, il 13 novembre 2026. Rapporti, risposte e fogli di revisione in `eval/finale/*-finale2-*`. Gli esiti sono **proposti da Claude** dopo aver letto ogni risposta accanto alle prove, **da confermare dal proprietario**.
+- **Esecuzione:** una sola, il 13 novembre 2026. Rapporti, risposte e fogli di revisione in `eval/finale/*-finale2-*`. Gli esiti sono stati proposti da Claude dopo aver letto ogni risposta accanto alle prove, e confermati dal proprietario il 13 novembre 2026.
 
 | Metrica / gruppo | Formula e denominatore | Target | n / successi | Risultato (Wilson 95%) | Casi bloccanti |
 |---|---|---|---|---|---|
@@ -198,8 +198,8 @@ Test eseguito una sola volta il 13 novembre 2026 dal commit 69fe13d, con `EMBEDD
   - nessun documento lungo;
   - latenza del Mac di sviluppo, non di un server.
 - **Prove non eseguite:** carico al picco, revoca, ripristino da backup.
-- **Decisione proposta: avviare il pilota esplorativo.** Tutti i target del profilo sono raggiunti, nessun caso bloccante, 0 fughe. Da fare durante il pilota:
+- **Decisione: avviare il pilota esplorativo.** Tutti i target del profilo sono raggiunti, nessun caso bloccante, 0 fughe. Da fare durante il pilota:
   - correggere g11, per esempio unendo in un solo brano diagnosi e soluzione dei casi risolti, da provare sullo sviluppo;
   - misurare la latenza su un server;
   - provare il ripristino da backup.
-- **Motivazione, approvatore e data:** da confermare dal proprietario.
+- **Motivazione, approvatore e data:** tutti i target del profilo raggiunti e nessun caso bloccante aperto; decisione confermata dal proprietario il 13 novembre 2026.
