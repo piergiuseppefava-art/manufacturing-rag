@@ -131,6 +131,19 @@ def source_label(passage: Passage) -> str:
     return " | ".join(parts)
 
 
+def _not_found_checks(
+    text: str, cited: set[int], passages: list[Passage], blocks: list[str], question: str
+) -> str | None:
+    """Why a "not found" text cannot be shown as written, or None."""
+    invalid = sorted(n for n in cited if not 1 <= n <= len(passages))
+    if invalid:
+        return f"invalid citations {invalid}"
+    numbers = unsupported_numbers(text, [question] + [blocks[n - 1] for n in cited])
+    if numbers:
+        return f"numbers not in cited passages: {numbers}"
+    return None
+
+
 def validity_note(passage: Passage, today: date) -> str | None:
     """The validity period and whether it covers today, for the model."""
     if passage.valid_from is None and passage.valid_to is None:
@@ -196,6 +209,23 @@ class AnswerGenerator:
         model must show instead of being answered by another one."""
         return cls(_structured(build_chat_model(model, settings)) | RunnableLambda(_checked))
 
+    @staticmethod
+    def _not_found(result, passages, blocks, question, model, fixed) -> GeneratedAnswer:
+        """The model found no full answer. Its text often says what the
+        documents do contain (the replacement part, but not the stock): it is
+        shown with the passages it cites, checked like an answer. A text that
+        fails the checks gives way to the standard message."""
+        text = result.answer
+        if not text:
+            return fixed("not_found", model=model)
+        cited = set(result.citations) | citation_numbers(text)
+        problem = _not_found_checks(text, cited, passages, blocks, question)
+        if problem:
+            return fixed("not_found", model=model, detail=problem)
+        return GeneratedAnswer(
+            "not_found", text, [Citation(n, passages[n - 1]) for n in sorted(cited)], model
+        )
+
     async def answer(
         self, question: str, passages: list[Passage], today: date | None = None
     ) -> GeneratedAnswer:
@@ -230,9 +260,7 @@ class AnswerGenerator:
             return fixed("failed", detail=f"malformed output: {exc}")
 
         if not result.found:
-            return GeneratedAnswer(
-                "not_found", result.answer or _MESSAGES["not_found"][language], [], model
-            )
+            return self._not_found(result, passages, blocks, question, model, fixed)
 
         all_citations = [Citation(i, p) for i, p in enumerate(passages, start=1)]
         cited = set(result.citations) | citation_numbers(result.answer)

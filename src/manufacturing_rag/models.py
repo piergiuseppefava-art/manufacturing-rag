@@ -40,7 +40,8 @@ class ChatResponse(BaseModel):
 
     response: str
     # answered: verified answer with sources; not_found: the documents the
-    # user may read do not contain it; unverified: withheld, check `sources`;
+    # user may read do not contain it (sources, if any, back what the text
+    # says they do contain); unverified: withheld, check `sources`;
     # refused / failed: no answer could be produced.
     status: Literal["answered", "not_found", "unverified", "refused", "failed"]
     sources: list[Source] = Field(default_factory=list)

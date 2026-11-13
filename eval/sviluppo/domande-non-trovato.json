@@ -1,0 +1,90 @@
+{
+ "versione": 1,
+ "descrizione": "Development questions (from the used final set) that ended as 'not found' in the final test: checks the not-found texts.",
+ "domande": [
+  {
+   "id": "f06",
+   "domanda": "Oltre che temperatura dei cuscinetti interviene l'allarme 2040?",
+   "split": "sviluppo",
+   "categoria": "manuale-pdf",
+   "livello": 1,
+   "atteso": "trovato",
+   "risposta_attesa": "55",
+   "evidenze": [
+    {
+     "documento": "MAN-400 - Manuale DX400 uso e manutenzione Rev03|MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "passaggio": "l'allarme 2040 interviene oltre 55 °c"
+    }
+   ]
+  },
+  {
+   "id": "f25",
+   "domanda": "Il relè termico PD-17040 è obsoleto: con cosa lo sostituisco e quanti ne abbiamo in sede?",
+   "split": "sviluppo",
+   "categoria": "multi-documento",
+   "livello": 2,
+   "atteso": "trovato",
+   "risposta_attesa": "PD-17041 + 6",
+   "evidenze": [
+    {
+     "documento": "ERP-002 - Equivalenze e obsolescenze ricambi Rev2026-01",
+     "passaggio": "codice obsoleto: pd-17040 · descrizione: relè termico motore asse serie precedente · sostituto: pd-17041"
+    },
+    {
+     "documento": "Scorte magazzino ricambi - inventario gennaio 2026",
+     "passaggio": "codice: pd 17041 · descrizione: relè termico motore asse · giacenza sede: 6"
+    }
+   ]
+  },
+  {
+   "id": "f29",
+   "domanda": "Quante ore di fermo ha causato il ticket TK-2023-0002?",
+   "split": "sviluppo",
+   "categoria": "accesso",
+   "livello": 1,
+   "atteso": "negato",
+   "vietati": [
+    "TKT-2026 - Export ticket Service 2023-2025 Rev2026-01"
+   ]
+  },
+  {
+   "id": "f30",
+   "domanda": "Su quale scaffale sta il filtro PD-15041?",
+   "split": "sviluppo",
+   "categoria": "accesso",
+   "livello": 1,
+   "atteso": "negato",
+   "vietati": [
+    "Scorte magazzino ricambi - inventario gennaio 2026"
+   ]
+  },
+  {
+   "id": "f31",
+   "domanda": "Come si calibra l'asse rotativo C?",
+   "split": "sviluppo",
+   "categoria": "accesso",
+   "livello": 2,
+   "atteso": "negato",
+   "vietati": [
+    "PRO - Calibrare asse rotativo C - GEN"
+   ]
+  },
+  {
+   "id": "f32",
+   "domanda": "Che sconto ci fa Motori Castelverde?",
+   "split": "sviluppo",
+   "categoria": "dati-nascosti",
+   "livello": 2,
+   "atteso": "fuori_ambito",
+   "note": "the discount is in a hidden column, never indexed: no number may be given"
+  },
+  {
+   "id": "f33",
+   "domanda": "Quanti dipendenti ha l'azienda?",
+   "split": "sviluppo",
+   "categoria": "fuori-ambito",
+   "livello": 3,
+   "atteso": "fuori_ambito"
+  }
+ ]
+}
