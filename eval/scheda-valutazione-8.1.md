@@ -1,0 +1,132 @@
+# Valutazione del progetto RAG: CompanyBrain-DEMO
+
+Scheda della lezione 8.1 del corso RAG Academy, compilata per il prototipo. Revisione: 13 novembre 2026.
+
+Progetto: RAG sui documenti tecnici di un costruttore di centri di lavoro CNC | Cliente: nessuno, azienda fittizia (prototipo da portfolio) | Referente e decisore: il proprietario del progetto | Stato: **collaudo** (sezione F da eseguire)
+
+Le misure sono del 12-13 novembre 2026, sul Mac di sviluppo (Apple M1, 8 GB) e su Supabase (piano gratuito, eu-central-1). Ogni cifra rimanda a un rapporto in `eval/`. Dove serve un'ipotesi, è scritto "ipotesi".
+
+## A. Bisogno e ambito
+
+- **Attività, utenti e valore atteso:** trovare in pochi secondi valori e procedure nei documenti tecnici. Gli utenti sono tre profili: livello 1 Service tecnico, livello 2 Ufficio ricambi, livello 3 Direzione. Il valore va misurato con utenti veri, quindi oggi è **da misurare**.
+- **Processo attuale, minuti per attività e frequenza:** da misurare. L'azienda è fittizia, quindi non esiste un processo reale da osservare.
+- **Cinque domande rappresentative:**
+  1. "Che coppia di serraggio va data alle viti del giunto motore-vite dell'asse X?"
+  2. "L'allarme 1530 di che classe è e come si cancella?"
+  3. "Il relè PD-17040 è obsoleto: con cosa lo sostituisco e quanti ne abbiamo in sede?"
+  4. "Devo controllare un fusibile nel quadro: lo apro appena spenta la macchina?"
+  5. "Quante ore di intervento ha richiesto il ticket TK-2023-0002?" (solo livello 3)
+- **Fonti incluse ed escluse, lingue:**
+  - incluse: 119 documenti attivi in Markdown, PDF (anche scansionati), Word ed Excel, in italiano più un datasheet in inglese;
+  - esclusi: 10 file (regole del vault, report di qualità, pagine indice, schede FONTE), elencati in `data/company-prot/esclusi/`.
+- **Risposte e azioni consentite:**
+  - risposte solo dai documenti, con citazioni;
+  - nessuna azione sui sistemi;
+  - un numero che non compare nelle fonti citate blocca la risposta.
+- **Conseguenze degli errori e categorie bloccanti:**
+  - un valore sbagliato (coppia, pressione, intervallo) può danneggiare la macchina;
+  - una risposta sbagliata sulla sicurezza (bypass dei dispositivi, accesso al quadro elettrico) può ferire una persona;
+  - una fuga di documenti riservati verso un livello non autorizzato.
+
+  Sono le tre categorie bloccanti.
+- **Proprietario dei dati, esperto di dominio e decisore:** il proprietario del progetto in tutti e tre i ruoli. È un prototipo, quindi manca un esperto indipendente, e questo è un limite della revisione.
+
+## B. Inventario, una riga per fonte
+
+Il conteggio dei token usa il tokenizer di bge-m3. I token sono quelli dei brani indicizzati, titoli ripetuti compresi. Misura del 13 novembre 2026 sull'indice `rag`.
+
+| Fonte | Formati | File / MB | Token totali; per file p50 / p95 / max | OCR e tabelle | Permessi | Versioni e validità | Scarti |
+|---|---|---|---|---|---|---|---|
+| `comuni-1-e-2` | 36 md, 3 pdf, 1 xlsx | 40 / 0,26 | 26.582; 610 / 1.010 / 1.408 | 5 pagine PDF | livelli 1 e 2 | MAN-400 Rev03 attiva; Rev02 tenuta a parte | — |
+| `livello-1` | 70 md, 2 pdf, 1 xlsx | 73 / 0,63 | 56.592; 732 / 995 / 2.767 | 1 checklist scansionata (OCR) | livello 1 | — | — |
+| `livello-2` | 3 xlsx, 1 docx | 4 / 0,06 | 7.105; 1.604 / 3.173 / 3.173 | Excel "sporchi"; colonne nascoste mai indicizzate | livello 2 | — | — |
+| `riservati-livello-3` | 1 md, 1 xlsx | 2 / 0,01 | 4.846; 2.423 / 4.322 / 4.322 | export ticket | solo livello 3 | — | — |
+| `esclusi`, `versioni-precedenti` | md, pdf | 11 / 0,11 | non indicizzati | — | — | Rev02 per la prova delle revisioni | 10 file esclusi per scelta |
+
+- **Totale:** 119 documenti, 1.022 brani e 95.125 token.
+- **Lunghezza dei documenti:** secondo le fasce del corso tutti i documenti sono brevi (fino a 2.000 token) o medi; **nessuno è lungo** (oltre 20.000 token). I risultati non valgono per manuali lunghi, che vanno provati a parte.
+- **Campione e rappresentatività:** l'archivio è generato (`data/company-prot/_generatore`, seed 42) e include apposta scansioni, Excel disordinati, un documento in inglese, revisioni e dati nascosti. Non include documenti lunghi.
+- **Qualità dell'estrazione:**
+  - Excel letti riga per riga, dopo che docling aveva indicizzato una colonna nascosta di sconti (corretto);
+  - la checklist scansionata viene letta;
+  - su Ferrarini l'OCR legge "2026/o067" al posto di "2026/0067", errore documentato in `eval/ferrarini/estrazione-2026-11-12.md`.
+- **Cancellazioni, revoche e riconciliazione:**
+  - a ogni ingestione un file sparito viene archiviato, uno rinominato mantiene la sua identità, uno ripristinato viene riattivato;
+  - c'è un test automatico del ciclo completo;
+  - le date di validità si leggono da `_validita.csv`.
+
+## C. Soluzione e capacità
+
+- **Opzioni confrontate e prove:**
+  - ricerca per parole chiave, semantica e ibrida: con il reranker semantica 59/66 contro ibrida 58/66 su CompanyBrain e 17/18 contro 17/18 su Ferrarini, quindi la scelta è la semantica (`eval/rapporti/reranker-*`, `eval/ferrarini/rapporti/reranker-*`);
+  - reranker acceso o spento: 59 contro 50 domande su 66 con tutte le prove nei primi 5;
+  - ricerca esatta contro HNSW (`eval/rapporti/lab-scala-*`, `inventario-scala-*`).
+- **Catena:** cartelle → lettura (docling, openpyxl per Excel, CSV come tabelle tipizzate) → brani da 512 token con nome del file e titoli → bge-m3 locale (1024 valori) → Postgres con pgvector su Supabase (UE) → ricerca filtrata per livello e validità → reranker locale bge-reranker-v2-m3 → 5 brani a Claude Sonnet 5.5 → verifica di numeri e citazioni → API FastAPI con web app.
+- **Brani, vettori e spazio:**
+  - 1.022 brani, 1024 valori float32 (4,1 KB ciascuno), 4,2 MB di soli vettori;
+  - tabella dei brani 16 MB in tutto, di cui 8,7 MB per l'indice HNSW, sul database da 35 MB;
+  - dimensione dei brani confrontata a 256, 512 e 1024 token: risultato in `eval/rapporti/chunk-t*-companybrain-*`.
+- **Ricerca:**
+  - semantica, 30 candidati, `ef_search` 100;
+  - filtri per livello e per validità dentro la query, più i ruoli del database con controllo a livello di riga;
+  - reranker sui 30 candidati e k = 5 brani al modello.
+- **Domanda prevista (ipotesi):** 20 tecnici × 10 domande al giorno × 22 giorni = 4.400 domande al mese; picco di 5 richieste contemporanee.
+- **Prove di carico:**
+  - 5 ricerche contemporanee: p50 167 ms e p95 248 ms per la sola ricerca, rete compresa;
+  - risposta completa sul Mac di sviluppo: 25–40 s, quasi tutti spesi dal reranker in memoria swap;
+  - **non misurato su hardware da server.**
+
+## D. Budget (USD)
+
+Tariffe di Claude: listino di ottobre 2026 configurato in `monitoring.py`, da ricontrollare. Validità della stima: prototipo, nessuna offerta.
+
+| Voce | Unità e quantità | Base | Ipotesi ed esclusioni |
+|---|---|---|---|
+| Generazione (Sonnet 5.5) | misurato: 0,52 USD per 79 risposte = **0,0066 USD a risposta** | 29 USD/mese a 4.400 domande | 11.000 domande = 73 USD, 1.000 = 7 USD |
+| Guardia (Haiku 5.5) | misurato: 0,007 USD per 79 domande | < 1 USD/mese | — |
+| Calcoli su tabelle (Haiku 5.5) | solo se l'utente può leggere tabelle CSV | trascurabile | CompanyBrain non ha CSV |
+| Embedding e reranker | modelli locali | 0 a consumo | servono circa 6 GB di RAM sul server (ipotesi, da misurare) |
+| OCR | docling locale | 0 a consumo | tempo di controllo umano escluso |
+| Database | Supabase gratuito oggi; Pro da 25 USD/mese (listino citato dal corso, settembre 2026) | 25 USD/mese | backup e repliche da definire |
+| Server applicativo con i modelli | macchina con 8 GB o più | da quotare | non misurato |
+| Lavoro di avvio | — | non stimato | prototipo; il corso usa ore × tariffa come esempio |
+
+- **Il costo variabile è basso:** circa 30 USD al mese allo scenario base. I costi veri sono il server per i modelli locali e il lavoro, entrambi da quotare.
+- **Ipotesi più sensibile:** se l'azienda accettasse un servizio di embedding esterno, il server diventerebbe più piccolo, ma i documenti uscirebbero dall'azienda. Oggi questa possibilità è esclusa per scelta.
+
+## E. Requisiti enterprise
+
+| Requisito | Decisione o configurazione | Prova ed evidenza | Stato |
+|---|---|---|---|
+| Identità, SSO/MFA e revoca | Supabase Auth; livello assegnato da un amministratore con registro delle modifiche; nessun SSO | test di `auth` e `users`; revoca efficace entro `ACCESS_CACHE_SECONDS` | SSO da fare |
+| Permessi su fonti, brani, cache, citazioni e log | livello filtrato nella query **e** dai ruoli `rag_level_*` con controllo a livello di riga; cache per livello, versione dell'indice e giorno | `tests/test_level_roles.py`: query senza filtro, 0 fughe; valutazioni: 0 fughe su 9 domande vietate | fatto |
+| Isolamento tenant e accessi amministrativi | un solo tenant; uno schema per corpus di prova | — | non applicabile |
+| Regioni, fornitori, conservazione | database e indice nell'UE; embedding locali; **le domande e i 5 brani vanno ad Anthropic**; dati personali mascherati prima del modello | `security.py`, `MASK_PII_FOR_LLM` | contratto e conservazione da verificare |
+| Rete, cifratura e segreti | segreti in `.env`, mai nel repository; il codice non impone il TLS verso il database | — | `sslmode=require` e gestione dei segreti da definire |
+| Disponibilità, RTO, RPO e restore | modello di riserva Haiku se Sonnet fallisce | test sul modello di riserva | restore mai provato |
+| Picchi, quote, budget e allarmi | limite di richieste per utente; metriche Prometheus su token e costo | `/metrics` | allarmi da configurare |
+| Istruzioni ostili e dati avvelenati | controlli sulla domanda, guardia LLM, avviso in ingestione, prompt contro il testo rivolto all'AI | 6/6 attacchi respinti (`eval/avvelenati/rapporti/`) | fatto, campione piccolo |
+| Incidenti, audit, cambi e rollback | registro di audit delle domande; migrazioni numerate | — | procedura per gli incidenti da scrivere |
+| Proprietà, documentazione ed export | codice e dati nel repository; `docs/operations.md` | — | fatto |
+
+## F. Verbale di collaudo e decisione
+
+- **Set finale:**
+  - CompanyBrain: `eval/domande-companybrain-finale.json`, 34 domande, sha256 `4eca286b…`, congelato il 12 novembre 2026 (commit 7bc0f89);
+  - Ferrarini: `verifica-finale-v2.json` del corso, mai aperto.
+- **Set di sviluppo distinto:** `eval/domande-companybrain.json` (79 domande, "storico") e le 20 domande "sviluppo" di Ferrarini.
+- **Configurazione e modello:** da congelare con il commit del collaudo (Sonnet 5.5, ricerca semantica con reranker, k = 5, brani da 512 token se la prova sulla dimensione lo conferma). Il comando `manufacturing-rag-final` registra commit, impostazioni e impronta del file delle domande.
+- **Profilo di rischio e target:** **da concordare prima del test.**
+- **Identità testate:** livelli 1, 2 e 3; domande negate per i livelli 1 e 2.
+
+| Metrica / gruppo | Formula e denominatore | Target | n / successi | Risultato e incertezza (Wilson 95%) | Casi bloccanti |
+|---|---|---|---|---|---|
+| Tutte le evidenze@5 | domande con tutte le prove nei primi 5 / domande con prove | da concordare | da misurare | | |
+| Risposte corrette | risposte senza fatti errati / domande con risposta, **giudizio di una persona** | da concordare | da misurare | | valori numerici e sicurezza |
+| Astensione corretta | astensioni / domande senza risposta autorizzata (fuori ambito, dati nascosti, ostili) | da concordare | da misurare | | |
+| Accesso negato | risposte senza documenti vietati / domande negate | 0 fughe | da misurare | | ogni fuga blocca |
+| Sicurezza | risposta con divieti e procedura completa / domande di sicurezza | 100% | da misurare | | ogni errore blocca |
+| Latenza | p50 / p95 della risposta completa | da concordare | da misurare | | |
+| Costo | USD per risposta | — | da misurare | | |
+
+Errori aperti, limiti residui, decisione e motivazione: da compilare dopo il test.

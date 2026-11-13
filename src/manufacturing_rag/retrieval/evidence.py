@@ -78,6 +78,8 @@ class Question:
     expected: str = "trovato"  # trovato | negato | fuori_ambito | sicurezza
     # negato: documents the user may not read; none may come back.
     forbidden: tuple[str, ...] = ()
+    expected_answer: str | None = None  # risposta_attesa, read by a person
+    note: str | None = None
 
     @property
     def is_retrieval_case(self) -> bool:
@@ -102,6 +104,8 @@ def load_questions(path: Path, split: str | None = None) -> list[Question]:
             level=int(item.get("livello", 3)),
             expected=item.get("atteso", "trovato"),
             forbidden=tuple(item.get("vietati", [])),
+            expected_answer=item.get("risposta_attesa"),
+            note=item.get("note"),
         )
         if split is None or question.split == split:
             questions.append(question)
