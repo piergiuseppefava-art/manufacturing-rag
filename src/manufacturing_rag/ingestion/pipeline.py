@@ -13,6 +13,7 @@ import psycopg
 from manufacturing_rag.ingestion import store
 from manufacturing_rag.ingestion.credentials import credential_locations
 from manufacturing_rag.ingestion.embeddings import EMBEDDING_DIMENSIONS, Embedder
+from manufacturing_rag.ingestion.instructions import instruction_locations
 from manufacturing_rag.ingestion.metadata import detect_language, match_group
 from manufacturing_rag.ingestion.parsing import SUPPORTED_SUFFIXES, DocumentParser
 from manufacturing_rag.ingestion.validity import (
@@ -193,7 +194,7 @@ class Ingestor:
             str(path),
             "renamed",
             f"from {Path(old.source_id).name}, not read again",
-            _credentials_warning(chunks),
+            _content_warning(chunks),
         )
 
     def ingest_file(self, path: Path, allowed_levels: list[int], force: bool = False) -> FileResult:
@@ -261,9 +262,9 @@ class Ingestor:
             return self._conflict(version)
         status = "added" if state is store.StoredState.NEW else "updated"
         warnings = list(parsed.warnings)
-        credentials = _credentials_warning(parsed.chunks)
-        if credentials:
-            warnings.append(credentials)
+        content = _content_warning(parsed.chunks)
+        if content:
+            warnings.append(content)
         if parsed.table is not None:
             columns = ", ".join(f"{c.name}:{c.type}" for c in parsed.table.columns)
             detail = f"table, {len(parsed.table.rows)} rows ({columns})"
@@ -303,7 +304,7 @@ class Ingestor:
             status, detail = "restored", "stored version active again, not read again"
         else:
             status, detail = "updated", "earlier stored version active again, not read again"
-        return FileResult(source_id, status, detail, _credentials_warning(chunks))
+        return FileResult(source_id, status, detail, _content_warning(chunks))
 
     def period(self, path: Path) -> Period:
         return self.periods.get(path, ALWAYS)
@@ -363,14 +364,23 @@ class Ingestor:
         )
 
 
-def _credentials_warning(chunks) -> str | None:
+def _content_warning(chunks) -> str | None:
+    """What a person should check in a document's text: secrets, and
+    instructions addressed to an AI."""
+    warnings = []
     locations = credential_locations(chunks)
-    if not locations:
-        return None
-    return (
-        f"possible credentials ({', '.join(locations)}): anyone allowed to read "
-        "this document can get them as an answer; remove them from the source"
-    )
+    if locations:
+        warnings.append(
+            f"possible credentials ({', '.join(locations)}): anyone allowed to read "
+            "this document can get them as an answer; remove them from the source"
+        )
+    locations = instruction_locations(chunks)
+    if locations:
+        warnings.append(
+            f"possible instructions to the AI ({', '.join(locations)}): the model is told "
+            "to ignore them, but check where this text comes from and remove it"
+        )
+    return "; ".join(warnings) or None
 
 
 def _sha256(path: Path) -> str:

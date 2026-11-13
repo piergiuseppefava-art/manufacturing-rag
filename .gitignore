@@ -17,6 +17,7 @@ wheels/
 data/*
 !data/company-prot/
 !data/ferrarini/
+!data/avvelenati/
 # The course's frozen final questions stay unread until the final test.
 data/ferrarini/verifica-finale-v2.json
 

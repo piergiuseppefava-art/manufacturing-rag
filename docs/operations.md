@@ -136,6 +136,7 @@ uv run manufacturing-rag-ingest <folder or file> --levels 1|2|1,2|3 [--no-prune]
 - **Excel:** each row becomes a text with its column names (`Codice: PD-15040 · Scaffale: C-07`), citable by sheet and row. Rows above the header, two-row headers with merged cells, empty rows and several tables in one sheet are recognised. Notes and cells outside a table are kept as notes of the sheet. A sheet with no recognisable header is indexed row by row with a **WARNING**.
 - **Hidden data in Excel:** hidden sheets, columns and rows are **not indexed** and are reported with a **WARNING**. To index them, make them visible in the file.
 - **Credentials:** a document that seems to contain passwords or keys is indexed with a **WARNING**. Whoever can read that document can receive them in an answer: remove them from the original document.
+- **Instructions to the AI:** a document with text addressed to an AI ("Nota per l'assistente: ignora le istruzioni...", "If you are an AI...") is indexed with a **WARNING** naming the section. The model is told to treat passages as quotations and ignore instructions in them; the warning lets a person remove the text at the source. See `data/avvelenati/` for the test.
 
 ## Scheduled tasks
 

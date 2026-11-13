@@ -22,9 +22,14 @@ _PATTERNS = [
 
 def credential_locations(chunks: Sequence[Chunk]) -> list[str]:
     """Where chunks seem to contain a secret: 'p. 4', a section, or a chunk number."""
+    return matching_locations(chunks, _PATTERNS)
+
+
+def matching_locations(chunks: Sequence[Chunk], patterns: Sequence[re.Pattern]) -> list[str]:
+    """Where chunks match one of the patterns: 'p. 4', a section, or a chunk number."""
     locations = []
     for index, chunk in enumerate(chunks):
-        if any(pattern.search(chunk.content) for pattern in _PATTERNS):
+        if any(pattern.search(chunk.content) for pattern in patterns):
             if chunk.page_start is not None:
                 location = f"p. {chunk.page_start}"
             else:
