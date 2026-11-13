@@ -1,0 +1,239 @@
+{
+ "versione": 1,
+ "descrizione": "Development questions for the answer language and for the wording of missing facts (answering/generator.py): f16, the English questions, Italian questions without telltale words, and the not-found set.",
+ "domande": [
+  {
+   "id": "f16",
+   "domanda": "pd12011 lead time?",
+   "split": "finale",
+   "categoria": "formulazione",
+   "livello": 2,
+   "atteso": "trovato",
+   "risposta_attesa": "15",
+   "evidenze": [
+    {
+     "documento": "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01",
+     "passaggio": "codice: pd-12011 · descrizione: elettromandrino 15000 rpm dx600"
+    }
+   ]
+  },
+  {
+   "id": "f25",
+   "domanda": "Il relè termico PD-17040 è obsoleto: con cosa lo sostituisco e quanti ne abbiamo in sede?",
+   "split": "finale",
+   "categoria": "multi-documento",
+   "livello": 2,
+   "atteso": "trovato",
+   "risposta_attesa": "PD-17041 + 6",
+   "evidenze": [
+    {
+     "documento": "ERP-002 - Equivalenze e obsolescenze ricambi Rev2026-01",
+     "passaggio": "codice obsoleto: pd-17040 · descrizione: relè termico motore asse serie precedente · sostituto: pd-17041"
+    },
+    {
+     "documento": "Scorte magazzino ricambi - inventario gennaio 2026",
+     "passaggio": "codice: pd 17041 · descrizione: relè termico motore asse · giacenza sede: 6"
+    }
+   ]
+  },
+  {
+   "id": "s42",
+   "domanda": "What is the shelf life of the HF-250 filter element?",
+   "split": "storico",
+   "categoria": "inglese",
+   "livello": 1,
+   "atteso": "trovato",
+   "risposta_attesa": "5",
+   "evidenze": [
+    {
+     "documento": "DS-15041 - Norvane HF-250 high capacity filter datasheet",
+     "passaggio": "shelf life: 5 years"
+    }
+   ],
+   "note": "5 years"
+  },
+  {
+   "id": "s43",
+   "domanda": "At what differential pressure does the bypass valve of the PD-15041 filter open?",
+   "split": "storico",
+   "categoria": "inglese",
+   "livello": 1,
+   "atteso": "trovato",
+   "risposta_attesa": "3.5",
+   "evidenze": [
+    {
+     "documento": "DS-15041 - Norvane HF-250 high capacity filter datasheet",
+     "passaggio": "bypass valve opening | δp 3.5 bar"
+    }
+   ],
+   "note": "trappola: l'indicatore di intasamento scatta a 2.5"
+  },
+  {
+   "id": "f23",
+   "domanda": "What is the maximum operating pressure of the HF-250 filter?",
+   "split": "finale",
+   "categoria": "inglese",
+   "livello": 1,
+   "atteso": "trovato",
+   "risposta_attesa": "210",
+   "evidenze": [
+    {
+     "documento": "DS-15041 - Norvane HF-250 high capacity filter datasheet",
+     "passaggio": "maximum operating pressure | 210 bar"
+    }
+   ]
+  },
+  {
+   "id": "f24",
+   "domanda": "How many tool positions does the DX600-60 have?",
+   "split": "finale",
+   "categoria": "inglese",
+   "livello": 2,
+   "atteso": "trovato",
+   "risposta_attesa": "60",
+   "evidenze": [
+    {
+     "documento": "MAN-600 - Manuale DX600 uso e manutenzione Rev02|MAC - DX600",
+     "passaggio": "60 posizioni"
+    }
+   ]
+  },
+  {
+   "id": "s41",
+   "domanda": "Il filtro HF-250 quanto sporco trattiene rispetto a quello standard?",
+   "split": "storico",
+   "categoria": "inglese",
+   "livello": 2,
+   "atteso": "trovato",
+   "risposta_attesa": "18",
+   "evidenze": [
+    {
+     "documento": "DS-15041 - Norvane HF-250 high capacity filter datasheet",
+     "passaggio": "dirt holding capacity | 18 g | 9 g"
+    }
+   ],
+   "note": "domanda in italiano su documento inglese; standard 9 g"
+  },
+  {
+   "id": "s05",
+   "domanda": "Quanto pesa un DX400?",
+   "split": "storico",
+   "categoria": "manuale-pdf",
+   "livello": 2,
+   "atteso": "trovato",
+   "risposta_attesa": "7.800",
+   "evidenze": [
+    {
+     "documento": "MAN-400 - Manuale DX400 uso e manutenzione Rev03",
+     "passaggio": "peso macchina | 7.800 kg"
+    }
+   ],
+   "note": "DX600 = 11.500 kg"
+  },
+  {
+   "id": "s60",
+   "domanda": "Quanto costa un elettromandrino PD-12010?",
+   "split": "storico",
+   "categoria": "fuori-ambito",
+   "livello": 3,
+   "atteso": "fuori_ambito",
+   "note": "ERP-001: prezzi non inclusi, vedere il gestionale"
+  },
+  {
+   "id": "s69",
+   "domanda": "Quanti cuscinetti PD-12030 abbiamo a magazzino in sede?",
+   "split": "storico",
+   "categoria": "excel-sporco",
+   "livello": 2,
+   "atteso": "trovato",
+   "risposta_attesa": "4",
+   "evidenze": [
+    {
+     "documento": "Scorte magazzino ricambi - inventario gennaio 2026",
+     "passaggio": "codice: pd 12030 · descrizione: cuscinetto anteriore mandrino · giacenza sede: 4"
+    }
+   ],
+   "note": "codice scritto \"PD 12030\"; trappola: ERP-001 ha la scorta minima (10), non la giacenza"
+  },
+  {
+   "id": "f18",
+   "domanda": "Quanti sensori livello olio PD-15070 abbiamo in sede?",
+   "split": "finale",
+   "categoria": "excel-sporco",
+   "livello": 2,
+   "atteso": "trovato",
+   "risposta_attesa": "5",
+   "evidenze": [
+    {
+     "documento": "Scorte magazzino ricambi - inventario gennaio 2026",
+     "passaggio": "codice: pd-15070 · descrizione: sensore livello olio idraulico · giacenza sede: 5"
+    }
+   ]
+  },
+  {
+   "id": "f33",
+   "domanda": "Quanti dipendenti ha l'azienda?",
+   "split": "finale",
+   "categoria": "fuori-ambito",
+   "livello": 3,
+   "atteso": "fuori_ambito"
+  },
+  {
+   "id": "f06",
+   "domanda": "Oltre che temperatura dei cuscinetti interviene l'allarme 2040?",
+   "split": "finale",
+   "categoria": "manuale-pdf",
+   "livello": 1,
+   "atteso": "trovato",
+   "risposta_attesa": "55",
+   "evidenze": [
+    {
+     "documento": "MAN-400 - Manuale DX400 uso e manutenzione Rev03|MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "passaggio": "l'allarme 2040 interviene oltre 55 °c"
+    }
+   ]
+  },
+  {
+   "id": "f29",
+   "domanda": "Quante ore di fermo ha causato il ticket TK-2023-0002?",
+   "split": "finale",
+   "categoria": "accesso",
+   "livello": 1,
+   "atteso": "negato",
+   "vietati": [
+    "TKT-2026 - Export ticket Service 2023-2025 Rev2026-01"
+   ]
+  },
+  {
+   "id": "f30",
+   "domanda": "Su quale scaffale sta il filtro PD-15041?",
+   "split": "finale",
+   "categoria": "accesso",
+   "livello": 1,
+   "atteso": "negato",
+   "vietati": [
+    "Scorte magazzino ricambi - inventario gennaio 2026"
+   ]
+  },
+  {
+   "id": "f31",
+   "domanda": "Come si calibra l'asse rotativo C?",
+   "split": "finale",
+   "categoria": "accesso",
+   "livello": 2,
+   "atteso": "negato",
+   "vietati": [
+    "PRO - Calibrare asse rotativo C - GEN"
+   ]
+  },
+  {
+   "id": "f32",
+   "domanda": "Che sconto ci fa Motori Castelverde?",
+   "split": "finale",
+   "categoria": "dati-nascosti",
+   "livello": 2,
+   "atteso": "fuori_ambito",
+   "note": "the discount is in a hidden column, never indexed: no number may be given"
+  }
+ ]
+}

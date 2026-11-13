@@ -54,6 +54,10 @@ class Settings(BaseSettings):
     embedding_device: str | None = None  # None: pick cuda, mps or cpu
     embedding_batch_size: int = 16
 
+    # Language of the answers when the question has no words that tell it
+    # ("pd12011 lead time?"): the language of the company's users.
+    answer_default_language: Literal["it", "en"] = "it"
+
     # Retrieval
     retrieval_candidates: int = 30  # per search method, and passed to the reranker
     retrieval_top_k: int = 5  # passages given to the LLM

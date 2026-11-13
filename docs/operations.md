@@ -51,6 +51,7 @@ Main optional settings:
 |---|---|---|
 | `PRIMARY_MODEL` / `FALLBACK_MODEL` | `claude-sonnet-5-5` / `claude-haiku-5-5` | The model that answers and the one used on error or refusal. Same provider: one key, but no fallback if the whole provider is down. |
 | `GUARD_MODEL` | `claude-haiku-5-5` | Safety classifier |
+| `ANSWER_DEFAULT_LANGUAGE` | `it` | Language of the answer when the question has no words that tell it, e.g. "pd12011 lead time?". Otherwise the answer follows the question (Italian or English). |
 | `LLM_EFFORT` | `medium` | How much Claude reasons before answering |
 | `EMBEDDING_MODEL` | `BAAI/bge-m3` | Local model. `text-embedding-*` names use OpenAI, but then documents leave the company. |
 | `RERANKER_MODEL` | `BAAI/bge-reranker-v2-m3` | Local model that reorders the passages found. In the evaluation it brings the right documents into the top 5 from 75% to 96% of the questions. Empty (`RERANKER_MODEL=`) turns it off. |

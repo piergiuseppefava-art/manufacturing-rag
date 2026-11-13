@@ -71,6 +71,9 @@ def test_parse_levels_rejects_invalid(value):
         ("Cosa significa l'allarme E-4521?", "it"),
         ("Quale grasso devo usare?", "it"),
         ("E-4521", None),
+        ("pd12011 lead time?", None),
+        ("Quanto pesa un DX400?", "it"),
+        ("Quanti PD-15070 abbiamo in sede?", "it"),
     ],
 )
 def test_detects_language_of_short_questions(question, language):

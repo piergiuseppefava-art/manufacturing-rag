@@ -105,7 +105,10 @@ async def test_prompt_contains_numbered_passages_and_question():
     [
         ("What grease should be used on the guides?", "Answer in English."),
         ("Quale grasso devo usare?", "Answer in Italian."),
-        ("E-4521", "Answer in the same language as the question."),
+        # No telltale words: the company's language, not a guess from
+        # "lead time" (eval/finale, f16 was answered in English).
+        ("E-4521", "Answer in Italian."),
+        ("pd12011 lead time?", "Answer in Italian."),
     ],
 )
 @pytest.mark.anyio
@@ -114,6 +117,15 @@ async def test_prompt_names_the_answer_language(question, instruction):
     await generator(model).answer(question, PASSAGES)
 
     assert instruction in model.prompts[0][1].content
+
+
+@pytest.mark.anyio
+async def test_default_language_is_a_setting():
+    model = FakeModel(found("x [1]", [1]))
+    chain = answer_chain(RunnableLambda(model), RunnableLambda(model))
+    await AnswerGenerator(chain, default_language="en").answer("pd12011 lead time?", PASSAGES)
+
+    assert "Answer in English." in model.prompts[0][1].content
 
 
 @pytest.mark.anyio

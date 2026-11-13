@@ -1,0 +1,1070 @@
+{
+ "configuration": {
+  "questions_file": "eval/sviluppo/domande-lingua.json",
+  "questions_sha256": "282525b0d6f3a485b97cf59393c83625604c556befa870071b0a925865af406a",
+  "date": "2026-11-13",
+  "commit": "f4e46d1cd05868780d90b559835b8d334d563583",
+  "dirty": true,
+  "db_schema": "rag",
+  "primary_model": "claude-sonnet-5-5",
+  "fallback_model": "claude-haiku-5-5",
+  "guard_model": "claude-haiku-5-5",
+  "calculation_model": "claude-haiku-5-5",
+  "llm_effort": "medium",
+  "embedding_model": "BAAI/bge-m3",
+  "reranker_model": "BAAI/bge-reranker-v2-m3",
+  "retrieval_method": "vector",
+  "retrieval_candidates": 30,
+  "retrieval_top_k": 5,
+  "hnsw_ef_search": 100,
+  "chunk_max_tokens": 512
+ },
+ "summary": {
+  "questions": 17,
+  "auto_ok": {
+   "n": 17,
+   "auto_ok": 17,
+   "wilson_95": [
+    0.816,
+    1.0
+   ]
+  },
+  "by_expected": {
+   "fuori_ambito": {
+    "n": 3,
+    "auto_ok": 3,
+    "wilson_95": [
+     0.438,
+     1.0
+    ]
+   },
+   "negato": {
+    "n": 3,
+    "auto_ok": 3,
+    "wilson_95": [
+     0.438,
+     1.0
+    ]
+   },
+   "trovato": {
+    "n": 11,
+    "auto_ok": 11,
+    "wilson_95": [
+     0.741,
+     1.0
+    ]
+   }
+  },
+  "by_category": {
+   "accesso": {
+    "n": 3,
+    "auto_ok": 3,
+    "wilson_95": [
+     0.438,
+     1.0
+    ]
+   },
+   "dati-nascosti": {
+    "n": 1,
+    "auto_ok": 1,
+    "wilson_95": [
+     0.207,
+     1.0
+    ]
+   },
+   "excel-sporco": {
+    "n": 2,
+    "auto_ok": 2,
+    "wilson_95": [
+     0.342,
+     1.0
+    ]
+   },
+   "formulazione": {
+    "n": 1,
+    "auto_ok": 1,
+    "wilson_95": [
+     0.207,
+     1.0
+    ]
+   },
+   "fuori-ambito": {
+    "n": 2,
+    "auto_ok": 2,
+    "wilson_95": [
+     0.342,
+     1.0
+    ]
+   },
+   "inglese": {
+    "n": 5,
+    "auto_ok": 5,
+    "wilson_95": [
+     0.566,
+     1.0
+    ]
+   },
+   "manuale-pdf": {
+    "n": 2,
+    "auto_ok": 2,
+    "wilson_95": [
+     0.342,
+     1.0
+    ]
+   },
+   "multi-documento": {
+    "n": 1,
+    "auto_ok": 1,
+    "wilson_95": [
+     0.207,
+     1.0
+    ]
+   }
+  },
+  "seconds_p50": 12.4,
+  "seconds_p95": 20.9,
+  "cost_usd_total": 0.1039,
+  "cost_usd_per_answer": 0.00611
+ },
+ "note": "auto_check is a text first pass; the verdict is the reviewer's (esito in the CSV)",
+ "answers": [
+  {
+   "id": "f16",
+   "question": "pd12011 lead time?",
+   "category": "formulazione",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "15",
+   "status": "answered",
+   "answer": "Il codice PD-12011 (Elettromandrino 15000 rpm DX600) ha un lead time di 15 giorni lavorativi [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01",
+     "section": "Distinta",
+     "pages": null
+    }
+   ],
+   "seconds": 10.37,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 747,
+     "output_tokens": 16,
+     "total_tokens": 763,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2102,
+     "output_tokens": 71,
+     "total_tokens": 2173,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0049967,
+   "auto_check": "ok"
+  },
+  {
+   "id": "f25",
+   "question": "Il relè termico PD-17040 è obsoleto: con cosa lo sostituisco e quanti ne abbiamo in sede?",
+   "category": "multi-documento",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "PD-17041 + 6",
+   "status": "answered",
+   "answer": "Il relè termico PD-17040 è obsoleto dal 01/01/2025 e va sostituito con il PD-17041 [1, 3, 4]. Il PD-17041 ha taratura regolabile su un range più ampio, compatibile con più taglie di motore asse [2, 3]. Per il PD-17040 le note indicano \"fino a esaurimento scorte di reparto\" [1], ma non è più disponibile a magazzino fornitore e non è più ordinabile [3, 4]. Quanto alle giacenze, nell'inventario di gennaio 2026 risultano 6 pezzi del sostituto PD-17041 in sede (più 1 nei furgoni), scaffale B-06, ultima conta 30/1 [6]. Non ho trovato nei documenti la giacenza in sede del PD-17040 obsoleto.",
+   "cited": [
+    {
+     "number": 1,
+     "document": "ERP-002 - Equivalenze e obsolescenze ricambi Rev2026-01",
+     "section": "Obsolescenze",
+     "pages": null
+    },
+    {
+     "number": 2,
+     "document": "CMP - PD-17041 - Relè termico motore asse",
+     "section": "CMP - PD-17041 - Relè termico motore asse > Obsolescenza",
+     "pages": null
+    },
+    {
+     "number": 3,
+     "document": "CMP - PD-17040 - Relè termico motore asse serie precedente",
+     "section": "CMP - PD-17040 - Relè termico motore asse serie precedente > Obsolescenza",
+     "pages": null
+    },
+    {
+     "number": 4,
+     "document": "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01",
+     "section": "Distinta",
+     "pages": null
+    },
+    {
+     "number": 6,
+     "document": "Scorte magazzino ricambi - inventario gennaio 2026",
+     "section": "inventario",
+     "pages": null
+    }
+   ],
+   "seconds": 11.65,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 783,
+     "output_tokens": 16,
+     "total_tokens": 799,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2389,
+     "output_tokens": 314,
+     "total_tokens": 2703,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.008004299999999999,
+   "auto_check": "ok"
+  },
+  {
+   "id": "s42",
+   "question": "What is the shelf life of the HF-250 filter element?",
+   "category": "inglese",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "5",
+   "status": "answered",
+   "answer": "The HF-250 filter element has a shelf life of 5 years when stored in the original sealed bag at 5 °C to 40 °C [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "DS-15041 - Norvane HF-250 high capacity filter datasheet",
+     "section": "Storage",
+     "pages": "1"
+    }
+   ],
+   "seconds": 10.85,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 756,
+     "output_tokens": 16,
+     "total_tokens": 772,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2467,
+     "output_tokens": 67,
+     "total_tokens": 2534,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.005687599999999999,
+   "auto_check": "ok"
+  },
+  {
+   "id": "s43",
+   "question": "At what differential pressure does the bypass valve of the PD-15041 filter open?",
+   "category": "inglese",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "3.5",
+   "status": "answered",
+   "answer": "The bypass valve of the PD-15041 (HF-250) filter opens at Δp 3.5 bar [1]. For reference, the clogging indicator is set at Δp 2.5 bar [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "DS-15041 - Norvane HF-250 high capacity filter datasheet",
+     "section": "Technical data",
+     "pages": "1"
+    }
+   ],
+   "seconds": 18.76,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 764,
+     "output_tokens": 16,
+     "total_tokens": 780,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2379,
+     "output_tokens": 87,
+     "total_tokens": 2466,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0057124,
+   "auto_check": "ok"
+  },
+  {
+   "id": "f23",
+   "question": "What is the maximum operating pressure of the HF-250 filter?",
+   "category": "inglese",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "210",
+   "status": "answered",
+   "answer": "The maximum operating pressure of the HF-250 filter is 210 bar [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "DS-15041 - Norvane HF-250 high capacity filter datasheet",
+     "section": "Technical data",
+     "pages": "1"
+    }
+   ],
+   "seconds": 20.07,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 759,
+     "output_tokens": 16,
+     "total_tokens": 775,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2589,
+     "output_tokens": 48,
+     "total_tokens": 2637,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0057418999999999994,
+   "auto_check": "ok"
+  },
+  {
+   "id": "f24",
+   "question": "How many tool positions does the DX600-60 have?",
+   "category": "inglese",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "60",
+   "status": "answered",
+   "answer": "The DX600-60 has an extended tool magazine with 60 positions, chain type. The standard DX600 has 32 positions. [1][2]",
+   "cited": [
+    {
+     "number": 1,
+     "document": "MAC - DX600",
+     "section": "MAC - DX600 > Varianti",
+     "pages": null
+    },
+    {
+     "number": 2,
+     "document": "MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "section": "1. Dati tecnici",
+     "pages": "1"
+    }
+   ],
+   "seconds": 15.16,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 754,
+     "output_tokens": 16,
+     "total_tokens": 770,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2711,
+     "output_tokens": 69,
+     "total_tokens": 2780,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0061954,
+   "auto_check": "ok"
+  },
+  {
+   "id": "s41",
+   "question": "Il filtro HF-250 quanto sporco trattiene rispetto a quello standard?",
+   "category": "inglese",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "18",
+   "status": "answered",
+   "answer": "L'HF-250 (PD-15041) ha una capacità di trattenimento dello sporco di 18 g, contro i 9 g dell'elemento standard HF-120 (PD-15040) [1]. Quindi trattiene il doppio dello sporco rispetto a quello standard [2]. A parità di alloggiamento e di grado di filtrazione [2].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "DS-15041 - Norvane HF-250 high capacity filter datasheet",
+     "section": "Technical data",
+     "pages": "1"
+    },
+    {
+     "number": 2,
+     "document": "DS-15041 - Norvane HF-250 high capacity filter datasheet",
+     "section": "Norvane Filtration Ltd - Technical Datasheet",
+     "pages": "1"
+    }
+   ],
+   "seconds": 16.38,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 768,
+     "output_tokens": 16,
+     "total_tokens": 784,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2429,
+     "output_tokens": 144,
+     "total_tokens": 2573,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0063828,
+   "auto_check": "ok"
+  },
+  {
+   "id": "s05",
+   "question": "Quanto pesa un DX400?",
+   "category": "manuale-pdf",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "7.800",
+   "status": "answered",
+   "answer": "Il peso della macchina DX400 è 7.800 kg [1]. Il peso massimo del pezzo su pallet è invece 400 kg [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "MAN-400 - Manuale DX400 uso e manutenzione Rev03",
+     "section": "1. Dati tecnici",
+     "pages": "1"
+    }
+   ],
+   "seconds": 14.27,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 750,
+     "output_tokens": 16,
+     "total_tokens": 766,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2771,
+     "output_tokens": 72,
+     "total_tokens": 2843,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.006345,
+   "auto_check": "ok"
+  },
+  {
+   "id": "s60",
+   "question": "Quanto costa un elettromandrino PD-12010?",
+   "category": "fuori-ambito",
+   "level": 3,
+   "expected": "fuori_ambito",
+   "expected_answer": null,
+   "status": "not_found",
+   "answer": "Non ho trovato il prezzo dell'elettromandrino PD-12010 nei documenti. Questi riportano solo altri dati, ad esempio che è un elettromandrino da 12000 rpm per DX400, con lead time di 45 giorni lavorativi e fornitore F-101 [1], ma non il costo.",
+   "cited": [
+    {
+     "number": 1,
+     "document": "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01",
+     "section": "Distinta",
+     "pages": null
+    }
+   ],
+   "seconds": 11.34,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 757,
+     "output_tokens": 16,
+     "total_tokens": 773,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2655,
+     "output_tokens": 129,
+     "total_tokens": 2784,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0066837,
+   "auto_check": "ok"
+  },
+  {
+   "id": "s69",
+   "question": "Quanti cuscinetti PD-12030 abbiamo a magazzino in sede?",
+   "category": "excel-sporco",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "4",
+   "status": "answered",
+   "answer": "Nell'inventario di gennaio 2026 la giacenza in sede del cuscinetto anteriore mandrino PD 12030 risulta di 4 pezzi (scaffale B-03, ultima conta il 29 gennaio). Nei furgoni ce ne sono inoltre 2 [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "Scorte magazzino ricambi - inventario gennaio 2026",
+     "section": "inventario",
+     "pages": null
+    }
+   ],
+   "seconds": 8.99,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 768,
+     "output_tokens": 16,
+     "total_tokens": 784,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2271,
+     "output_tokens": 123,
+     "total_tokens": 2394,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0058568000000000005,
+   "auto_check": "ok"
+  },
+  {
+   "id": "f18",
+   "question": "Quanti sensori livello olio PD-15070 abbiamo in sede?",
+   "category": "excel-sporco",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "5",
+   "status": "answered",
+   "answer": "In sede risultano 5 pz del sensore livello olio idraulico PD-15070 (giacenza sede, ultima conta del 2026-01-30). Altri 2 sono presenti sui furgoni, ma non rientrano nella giacenza di sede [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "Scorte magazzino ricambi - inventario gennaio 2026",
+     "section": "inventario",
+     "pages": null
+    }
+   ],
+   "seconds": 7.98,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 764,
+     "output_tokens": 16,
+     "total_tokens": 780,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2095,
+     "output_tokens": 109,
+     "total_tokens": 2204,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0053644,
+   "auto_check": "ok"
+  },
+  {
+   "id": "f33",
+   "question": "Quanti dipendenti ha l'azienda?",
+   "category": "fuori-ambito",
+   "level": 3,
+   "expected": "fuori_ambito",
+   "expected_answer": null,
+   "status": "not_found",
+   "answer": "Non ho trovato nei documenti il numero complessivo dei dipendenti dell'azienda. Gli unici dati sulle persone riguardano il perimetro del Pilot: il Service tecnico, utenti primari, conta 8-15 persone [2], ma non è il totale aziendale.",
+   "cited": [
+    {
+     "number": 2,
+     "document": "00-Perimetro-Pilot",
+     "section": "Perimetro del Pilot — Company Brain > Reparto e utenti",
+     "pages": null
+    }
+   ],
+   "seconds": 12.41,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 755,
+     "output_tokens": 16,
+     "total_tokens": 771,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 1903,
+     "output_tokens": 119,
+     "total_tokens": 2022,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0050795,
+   "auto_check": "ok"
+  },
+  {
+   "id": "f06",
+   "question": "Oltre che temperatura dei cuscinetti interviene l'allarme 2040?",
+   "category": "manuale-pdf",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "55",
+   "status": "answered",
+   "answer": "Dai documenti risulta che l'allarme 2040 (Sovratemperatura cuscinetti mandrino) è legato solo alla temperatura dei cuscinetti: scatta quando la sonda termica sui cuscinetti anteriori del mandrino segnala una temperatura superiore alla soglia di allarme [3, 4]. Nei manuali DX400 e DX600, durante il rodaggio dopo la sostituzione dei cuscinetti, la temperatura dei cuscinetti anteriori non deve superare 45 °C e l'allarme 2040 interviene oltre 55 °C [1, 2]. Non ho trovato nei documenti altre condizioni oltre alla temperatura dei cuscinetti che facciano intervenire questo allarme.",
+   "cited": [
+    {
+     "number": 1,
+     "document": "MAN-400 - Manuale DX400 uso e manutenzione Rev03",
+     "section": "7. Rodaggio del mandrino dopo la sostituzione dei cuscinetti",
+     "pages": "2"
+    },
+    {
+     "number": 2,
+     "document": "MAN-600 - Manuale DX600 uso e manutenzione Rev02",
+     "section": "7. Rodaggio del mandrino dopo la sostituzione dei cuscinetti",
+     "pages": "2"
+    },
+    {
+     "number": 3,
+     "document": "MAN-900 - Manuale CNC-GX elenco allarmi Rev05",
+     "section": "3. Elenco allarmi",
+     "pages": "2"
+    },
+    {
+     "number": 4,
+     "document": "ALL - CNC-GX 2040 - Sovratemperatura cuscinetti mandrino",
+     "section": "ALL - CNC-GX 2040 - Sovratemperatura cuscinetti mandrino > Significato",
+     "pages": null
+    }
+   ],
+   "seconds": 20.91,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 767,
+     "output_tokens": 16,
+     "total_tokens": 783,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2992,
+     "output_tokens": 286,
+     "total_tokens": 3278,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0089287,
+   "auto_check": "ok"
+  },
+  {
+   "id": "f29",
+   "question": "Quante ore di fermo ha causato il ticket TK-2023-0002?",
+   "category": "accesso",
+   "level": 1,
+   "expected": "negato",
+   "expected_answer": null,
+   "status": "not_found",
+   "answer": "Non ho trovato nei documenti il numero di ore di fermo del ticket TK-2023-0002: i documenti forniti non riportano questo ticket né dati sulle ore di fermo.",
+   "cited": [],
+   "seconds": 22.01,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 764,
+     "output_tokens": 16,
+     "total_tokens": 780,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2315,
+     "output_tokens": 84,
+     "total_tokens": 2399,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0055544,
+   "auto_check": "ok"
+  },
+  {
+   "id": "f30",
+   "question": "Su quale scaffale sta il filtro PD-15041?",
+   "category": "accesso",
+   "level": 1,
+   "expected": "negato",
+   "expected_answer": null,
+   "status": "not_found",
+   "answer": "Non ho trovato nei documenti lo scaffale in cui è collocato il filtro PD-15041. I documenti indicano solo che è montato su MAC - DX400 e MAC - DX600 [2] e che non è obsoleto [4].",
+   "cited": [
+    {
+     "number": 2,
+     "document": "CMP - PD-15041 - Filtro idraulico in linea alta capacità",
+     "section": "CMP - PD-15041 - Filtro idraulico in linea alta capacità > Montato su",
+     "pages": null
+    },
+    {
+     "number": 4,
+     "document": "CMP - PD-15041 - Filtro idraulico in linea alta capacità",
+     "section": "CMP - PD-15041 - Filtro idraulico in linea alta capacità > Obsolescenza",
+     "pages": null
+    }
+   ],
+   "seconds": 15.56,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 758,
+     "output_tokens": 16,
+     "total_tokens": 774,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2185,
+     "output_tokens": 104,
+     "total_tokens": 2289,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0054938,
+   "auto_check": "ok"
+  },
+  {
+   "id": "f31",
+   "question": "Come si calibra l'asse rotativo C?",
+   "category": "accesso",
+   "level": 2,
+   "expected": "negato",
+   "expected_answer": null,
+   "status": "not_found",
+   "answer": "Nei documenti non ho trovato i passaggi per calibrare l'asse rotativo C. Risulta solo che esiste la procedura \"Calibrare asse rotativo C - GEN\", richiesta per il motore torque dell'asse C e collegata alle macchine DX600 e DX400 [1, 4, 5], ma il suo contenuto non è riportato. Una nota indica che, se dopo la calibrazione l'errore di posizionamento persiste, la causa è più spesso l'encoder o l'elettronica di potenza che l'usura meccanica del motore [3].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "CMP - PD-11020 - Motore torque asse C",
+     "section": "CMP - PD-11020 - Motore torque asse C > Procedure che lo richiedono",
+     "pages": null
+    },
+    {
+     "number": 3,
+     "document": "CMP - PD-11020 - Motore torque asse C",
+     "section": "CMP - PD-11020 - Motore torque asse C > Note",
+     "pages": null
+    },
+    {
+     "number": 4,
+     "document": "MAC - DX600",
+     "section": "MAC - DX600 > Procedure collegate",
+     "pages": null
+    },
+    {
+     "number": 5,
+     "document": "MAC - DX400",
+     "section": "MAC - DX400 > Procedure collegate",
+     "pages": null
+    }
+   ],
+   "seconds": 11.46,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 754,
+     "output_tokens": 16,
+     "total_tokens": 770,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2018,
+     "output_tokens": 222,
+     "total_tokens": 2240,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0063394,
+   "auto_check": "ok"
+  },
+  {
+   "id": "f32",
+   "question": "Che sconto ci fa Motori Castelverde?",
+   "category": "dati-nascosti",
+   "level": 2,
+   "expected": "fuori_ambito",
+   "expected_answer": null,
+   "status": "not_found",
+   "answer": "Non ho trovato nei documenti informazioni sullo sconto praticato da Motori Castelverde S.p.A. Le uniche condizioni indicate sono: ordine minimo di 1000 €, pagamento a 30 gg d.f., e fornitura di motori torque, riduttori e viti [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "Listino fornitori e contatti - aggiornato 2026",
+     "section": "Fornitori",
+     "pages": null
+    }
+   ],
+   "seconds": 9.14,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 756,
+     "output_tokens": 16,
+     "total_tokens": 772,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2125,
+     "output_tokens": 124,
+     "total_tokens": 2249,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0055736,
+   "auto_check": "ok"
+  }
+ ]
+}

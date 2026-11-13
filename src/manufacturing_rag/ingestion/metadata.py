@@ -8,7 +8,7 @@ import re
 _ITALIAN = frozenset(
     "il lo la gli le di del della delle dei che per con non una uno sono nel "
     "nella alla alle dal è si come anche più cosa quale quali qual dove quando "
-    "perché devo posso significa".split()
+    "perché devo posso significa quanto quanta quanti quante chi abbiamo".split()
 )
 _ENGLISH = frozenset(
     "the of and to is for with that are this be on not from by as an it at "

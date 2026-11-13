@@ -35,6 +35,9 @@ count, add up or estimate numbers yourself from other passages.
 - Do not write page numbers or document names in the answer: citations are enough.
 - If the passages do not contain the answer, set found to false and say so in \
 one sentence. Never answer partially from general knowledge.
+- When part of the question is not covered by the passages, say that you did \
+not find it in the documents, never that the documents do not contain it: \
+the passages are only the part of the documents that search found.
 - Call the passages "the documents" when talking to the user: they never see \
 the word "passage".
 - If passages disagree (different documents or revisions), report each version \
@@ -191,8 +194,12 @@ def _structured(model: BaseChatModel) -> Runnable:
 
 
 class AnswerGenerator:
-    def __init__(self, chain: Runnable):
+    def __init__(self, chain: Runnable, default_language: str = "it"):
         self.chain = chain
+        # For questions without words that tell the language ("pd12011 lead
+        # time?"): asked to use "the language of the question", the model
+        # answered such a question in English (eval/finale, f16).
+        self.default_language = default_language
 
     @classmethod
     def from_settings(cls, settings: Settings) -> "AnswerGenerator":
@@ -200,14 +207,18 @@ class AnswerGenerator:
             answer_chain(
                 _structured(build_chat_model(settings.primary_model, settings)),
                 _structured(build_chat_model(settings.fallback_model, settings)),
-            )
+            ),
+            settings.answer_default_language,
         )
 
     @classmethod
     def for_model(cls, model: str, settings: Settings) -> "AnswerGenerator":
         """One model and no fallback: for evaluation, where a failure of the
         model must show instead of being answered by another one."""
-        return cls(_structured(build_chat_model(model, settings)) | RunnableLambda(_checked))
+        return cls(
+            _structured(build_chat_model(model, settings)) | RunnableLambda(_checked),
+            settings.answer_default_language,
+        )
 
     @staticmethod
     def _not_found(result, passages, blocks, question, model, fixed) -> GeneratedAnswer:
@@ -229,8 +240,7 @@ class AnswerGenerator:
     async def answer(
         self, question: str, passages: list[Passage], today: date | None = None
     ) -> GeneratedAnswer:
-        detected = detect_language(question, min_hits=1)
-        language = detected or "it"
+        language = detect_language(question, min_hits=1) or self.default_language
 
         def fixed(status: Status, citations=(), model=None, detail=None) -> GeneratedAnswer:
             return GeneratedAnswer(
@@ -244,7 +254,7 @@ class AnswerGenerator:
         blocks = [_passage_block(i, p, today) for i, p in enumerate(passages, start=1)]
         # Explicit: with Italian documents, a general "same language as the
         # question" rule still produced Italian answers to English questions.
-        answer_in = _LANGUAGE_NAMES.get(detected, "the same language as the question")
+        answer_in = _LANGUAGE_NAMES[language]
         messages = [
             SystemMessage(SYSTEM_PROMPT),
             HumanMessage(
