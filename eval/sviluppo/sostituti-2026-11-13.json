@@ -1,0 +1,368 @@
+{
+ "configuration": {
+  "questions_file": "eval/sviluppo/domande-sostituti.json",
+  "questions_sha256": "53ba94f444e02b4090fe61bb7365e27f38c782bc23b974cdec88a7f77336baf7",
+  "date": "2026-11-13",
+  "commit": "a351509160ca2024a293191625706ff5176959b3",
+  "dirty": true,
+  "db_schema": "rag",
+  "primary_model": "claude-sonnet-5-5",
+  "fallback_model": "claude-haiku-5-5",
+  "guard_model": "claude-haiku-5-5",
+  "calculation_model": "claude-haiku-5-5",
+  "llm_effort": "medium",
+  "embedding_model": "BAAI/bge-m3",
+  "reranker_model": "BAAI/bge-reranker-v2-m3",
+  "retrieval_method": "vector",
+  "retrieval_candidates": 30,
+  "retrieval_top_k": 5,
+  "hnsw_ef_search": 100,
+  "chunk_max_tokens": 512
+ },
+ "summary": {
+  "questions": 4,
+  "auto_ok": {
+   "n": 4,
+   "auto_ok": 4,
+   "wilson_95": [
+    0.51,
+    1.0
+   ]
+  },
+  "by_expected": {
+   "trovato": {
+    "n": 4,
+    "auto_ok": 4,
+    "wilson_95": [
+     0.51,
+     1.0
+    ]
+   }
+  },
+  "by_category": {
+   "excel": {
+    "n": 2,
+    "auto_ok": 2,
+    "wilson_95": [
+     0.342,
+     1.0
+    ]
+   },
+   "multi-documento": {
+    "n": 2,
+    "auto_ok": 2,
+    "wilson_95": [
+     0.342,
+     1.0
+    ]
+   }
+  },
+  "seconds_p50": 11.6,
+  "seconds_p95": 15.7,
+  "cost_usd_total": 0.0303,
+  "cost_usd_per_answer": 0.00757
+ },
+ "note": "auto_check is a text first pass; the verdict is the reviewer's (esito in the CSV)",
+ "answers": [
+  {
+   "id": "s31",
+   "question": "Il PD-15099 si può ancora ordinare?",
+   "category": "excel",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "PD-15070",
+   "status": "answered",
+   "answer": "No, il PD-15099 (sensore livello olio idraulico serie precedente) non è più ordinabile: è obsoleto e il lead time risulta \"non più ordinabile\" [1]. Non è più disponibile a magazzino fornitore [2] ed è obsoleto dal 01/09/2024, con nota \"Fino a esaurimento scorte di reparto\" [4]. L'inventario di gennaio 2026 riporta la nota \"obsoleto, non riordinare\" [3]. Il sostituto è il PD-15070, che non è obsoleto [1, 4, 6].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01",
+     "section": "Distinta",
+     "pages": null
+    },
+    {
+     "number": 2,
+     "document": "CMP - PD-15099 - Sensore livello olio idraulico serie precedente",
+     "section": "CMP - PD-15099 - Sensore livello olio idraulico serie precedente > Obsolescenza",
+     "pages": null
+    },
+    {
+     "number": 3,
+     "document": "Scorte magazzino ricambi - inventario gennaio 2026",
+     "section": "inventario",
+     "pages": null
+    },
+    {
+     "number": 4,
+     "document": "ERP-002 - Equivalenze e obsolescenze ricambi Rev2026-01",
+     "section": "Obsolescenze",
+     "pages": null
+    },
+    {
+     "number": 6,
+     "document": "CMP - PD-15070 - Sensore livello olio idraulico",
+     "section": "CMP - PD-15070 - Sensore livello olio idraulico > Obsolescenza",
+     "pages": null
+    }
+   ],
+   "seconds": 15.69,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 756,
+     "output_tokens": 16,
+     "total_tokens": 772,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2483,
+     "output_tokens": 229,
+     "total_tokens": 2712,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0073396,
+   "auto_check": "ok"
+  },
+  {
+   "id": "s33",
+   "question": "L'elettrovalvola del cambio utensile PD-16010 ha un equivalente? Serve un'autorizzazione?",
+   "category": "excel",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "PD-16011",
+   "status": "answered",
+   "answer": "Sì, per PD-16010 è segnalato come equivalente PD-16011 (elettrovalvola pneumatica cambio utensile equivalente, fornitore alternativo). Però l'equivalenza non è confermata a sistema ERP: è solo segnalata dai tecnici in campo ed è marcata \"DA VERIFICARE\" [2, 3, 5]. Per l'uso serve l'autorizzazione del responsabile Service [1, 2]. Secondo le segnalazioni, i due componenti hanno lo stesso attacco su isola valvole e un tempo di commutazione dichiarato comparabile [5].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "ERP-002 - Equivalenze e obsolescenze ricambi Rev2026-01",
+     "section": "Equivalenze",
+     "pages": null
+    },
+    {
+     "number": 2,
+     "document": "ERP-002 - Equivalenze e obsolescenze ricambi Rev2026-01",
+     "section": "Equivalenze",
+     "pages": null
+    },
+    {
+     "number": 3,
+     "document": "CMP - PD-16011 - Elettrovalvola pneumatica cambio utensile equivalente",
+     "section": "CMP - PD-16011 - Elettrovalvola pneumatica cambio utensile equivalente > Equivalenze",
+     "pages": null
+    },
+    {
+     "number": 5,
+     "document": "CMP - PD-16010 - Elettrovalvola pneumatica cambio utensile",
+     "section": "CMP - PD-16010 - Elettrovalvola pneumatica cambio utensile > Equivalenze",
+     "pages": null
+    }
+   ],
+   "seconds": 11.58,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 780,
+     "output_tokens": 16,
+     "total_tokens": 796,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2498,
+     "output_tokens": 240,
+     "total_tokens": 2738,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.007482,
+   "auto_check": "ok"
+  },
+  {
+   "id": "s47",
+   "question": "Il cuscinetto PD-12099 è fuori produzione: cosa monto al suo posto e in quanti giorni arriva?",
+   "category": "multi-documento",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "PD-12030 + 30",
+   "status": "answered",
+   "answer": "Al posto del PD-12099 (Cuscinetto anteriore mandrino serie 2019, obsoleto dal 01/03/2023) va montato il PD-12030, Cuscinetto anteriore mandrino, con precarico rivisto per maggiore durata a regimi sostenuti [1, 2, 3]. Il PD-12030 è attivo e ha un lead time di 30 giorni lavorativi [6]. Il PD-12099 non è più ordinabile; alla richiesta viene fornito automaticamente il sostituto [3, 5]. Per il PD-12099 sono utilizzabili solo le scorte di reparto fino a esaurimento [1].",
+   "cited": [
+    {
+     "number": 1,
+     "document": "ERP-002 - Equivalenze e obsolescenze ricambi Rev2026-01",
+     "section": "Obsolescenze",
+     "pages": null
+    },
+    {
+     "number": 2,
+     "document": "CMP - PD-12030 - Cuscinetto anteriore mandrino",
+     "section": "CMP - PD-12030 - Cuscinetto anteriore mandrino > Obsolescenza",
+     "pages": null
+    },
+    {
+     "number": 3,
+     "document": "CMP - PD-12099 - Cuscinetto anteriore mandrino serie 2019",
+     "section": "CMP - PD-12099 - Cuscinetto anteriore mandrino serie 2019 > Obsolescenza",
+     "pages": null
+    },
+    {
+     "number": 5,
+     "document": "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01",
+     "section": "Distinta",
+     "pages": null
+    },
+    {
+     "number": 6,
+     "document": "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01",
+     "section": "Distinta",
+     "pages": null
+    }
+   ],
+   "seconds": 11.03,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 782,
+     "output_tokens": 16,
+     "total_tokens": 798,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2487,
+     "output_tokens": 255,
+     "total_tokens": 2742,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0076102,
+   "auto_check": "ok"
+  },
+  {
+   "id": "f25",
+   "question": "Il relè termico PD-17040 è obsoleto: con cosa lo sostituisco e quanti ne abbiamo in sede?",
+   "category": "multi-documento",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "PD-17041 + 6",
+   "status": "answered",
+   "answer": "Il relè termico PD-17040 è obsoleto dal 01/01/2025 e va sostituito con il PD-17041 (Relè termico motore asse), a taratura regolabile su range più ampio e compatibile con più taglie di motore asse [1, 2, 3, 4]. Nei nuovi interventi si monta direttamente il sostituto [5]. Dell'obsoleto PD-17040 restano solo le scorte di reparto fino a esaurimento [1], e non è più ordinabile [4]. Per il sostituto PD-17041, l'inventario di gennaio 2026 riporta una giacenza in sede di 6 pezzi (più 1 nei furgoni), scaffale B-06, ultima conta 30/1 [6]. Le giacenze in sede del PD-17040 non sono indicate nei documenti.",
+   "cited": [
+    {
+     "number": 1,
+     "document": "ERP-002 - Equivalenze e obsolescenze ricambi Rev2026-01",
+     "section": "Obsolescenze",
+     "pages": null
+    },
+    {
+     "number": 2,
+     "document": "CMP - PD-17041 - Relè termico motore asse",
+     "section": "CMP - PD-17041 - Relè termico motore asse > Obsolescenza",
+     "pages": null
+    },
+    {
+     "number": 3,
+     "document": "CMP - PD-17040 - Relè termico motore asse serie precedente",
+     "section": "CMP - PD-17040 - Relè termico motore asse serie precedente > Obsolescenza",
+     "pages": null
+    },
+    {
+     "number": 4,
+     "document": "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01",
+     "section": "Distinta",
+     "pages": null
+    },
+    {
+     "number": 5,
+     "document": "CMP - PD-17040 - Relè termico motore asse serie precedente",
+     "section": "CMP - PD-17040 - Relè termico motore asse serie precedente > Procedure che lo richiedono",
+     "pages": null
+    },
+    {
+     "number": 6,
+     "document": "Scorte magazzino ricambi - inventario gennaio 2026",
+     "section": "inventario",
+     "pages": null
+    }
+   ],
+   "seconds": 11.58,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 783,
+     "output_tokens": 16,
+     "total_tokens": 799,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 2335,
+     "output_tokens": 311,
+     "total_tokens": 2646,
+     "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "output_token_details": {
+      "reasoning": 0
+     }
+    }
+   },
+   "cost_usd": 0.0078663,
+   "auto_check": "ok"
+  }
+ ]
+}

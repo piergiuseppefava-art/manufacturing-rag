@@ -163,9 +163,16 @@ class Retriever:
             supports_iterative_scan(conn) if iterative_scan is None else iterative_scan
         )
 
-    def search(self, query: str, user_level: int | None, on: date | None = None) -> list[Passage]:
-        """Best passages for `query` that a user of `user_level` may read,
-        from the documents used on day `on` (default: today)."""
+    def search(
+        self,
+        query: str,
+        user_level: int | None,
+        on: date | None = None,
+        top_k: int | None = None,
+    ) -> list[Passage]:
+        """Best `top_k` (default: the retriever's) passages for `query` that a
+        user of `user_level` may read, from the documents used on day `on`
+        (default: today)."""
         if user_level not in LEVELS:  # None or unknown: reads nothing
             return []
         params = {
@@ -193,4 +200,4 @@ class Retriever:
                 replace(p, score=s)
                 for p, s in sorted(zip(passages, scores, strict=True), key=lambda ps: -ps[1])
             ]
-        return passages[: self.top_k]
+        return passages[: top_k or self.top_k]

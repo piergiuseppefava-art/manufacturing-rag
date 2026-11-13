@@ -7,6 +7,8 @@ How to configure, run and operate manufacturing-rag. For what the project is and
 1. The API checks the user's login (Supabase Auth) and reads their level (1, 2 or 3).
 2. It applies the security filters: rules against manipulation, masking of personal data sent to external models, and an LLM guard that runs in parallel with the answer.
 3. It searches the relevant passages among the documents **in force** and **visible at that level**: semantic search (bge-m3), then a reranker keeps the 5 best passages. Hybrid search (semantic + keyword) is available with `RETRIEVAL_METHOD=hybrid`.
+   - When a passage about a part code of the question names its replacement ("Sostituto: PD-17041"), the question is searched again with the new code and up to 2 passages about the replacement are added, such as its stock or lead time. A question about an obsolete part usually needs them, and a single search cannot find them because the question does not contain the new code.
+   - The safety sections of the documents found are attached, together with the most relevant general safety chapter of the manuals.
 4. An LLM generates the answer. It can use only those passages and must cite them.
 5. The answer is verified: every number (torques, pressures, intervals) must appear in the cited passages, otherwise the answer is withheld.
 6. Question, outcome and sources are written to the audit log.
@@ -54,6 +56,8 @@ Main optional settings:
 | `RERANKER_MODEL` | `BAAI/bge-reranker-v2-m3` | Local model that reorders the passages found. In the evaluation it brings the right documents into the top 5 from 75% to 96% of the questions. Empty (`RERANKER_MODEL=`) turns it off. |
 | `RETRIEVAL_METHOD` | `vector` | How candidates are found before the reranker: `vector` (semantic), `hybrid` (semantic + keyword, merged with Reciprocal Rank Fusion) or `keyword`. With the reranker, vector and hybrid found every required passage in 59 and 58 of 66 questions; see `eval/rapporti/`. |
 | `HNSW_EF_SEARCH` | `100` | Candidates the HNSW vector index examines per search: higher is closer to an exact search and slower. On a small index PostgreSQL picks the exact search by itself, because it costs less; it moves to the index as documents grow. |
+| `SAFETY_MAX_PASSAGES` | `3` | Safety passages attached to the passages found (`0`: off). `SAFETY_SECTION_PATTERN` and `SAFETY_MANUAL_PATTERN` say which section titles hold safety notes and which document codes are manuals. |
+| `REPLACEMENT_MAX_PASSAGES` | `2` | Passages added by the second search for replacement parts (`0`: off). `PART_CODE_PATTERN` (default `PD[- ]?\d{5}`) is the shape of the company's part codes. It must not match machine names or revisions. `REPLACEMENT_LABELS` lists the words that introduce a replacement code. |
 | `DEV_USER_LEVEL` | — | Only with `APP_ENV=development`: level for requests without a login |
 | `MASK_PII_FOR_LLM` | `true` | Mask personal data in questions sent to external models (`false` with an in-house model) |
 | `MASK_PII_IN_ANSWERS` | `true` | Mask Italian tax codes, IBANs and card numbers in answers |

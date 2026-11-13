@@ -1,0 +1,93 @@
+{
+ "versione": 1,
+ "descrizione": "Development questions whose context changes with the second search for replacement parts (retrieval/replacements.py), taken from the storico set and the used final set.",
+ "domande": [
+  {
+   "id": "s31",
+   "domanda": "Il PD-15099 si può ancora ordinare?",
+   "split": "storico",
+   "categoria": "excel",
+   "livello": 2,
+   "atteso": "trovato",
+   "risposta_attesa": "PD-15070",
+   "evidenze": [
+    {
+     "documento": "ERP-002 - Equivalenze e obsolescenze ricambi Rev2026-01",
+     "passaggio": "obsoleto: pd-15099 · descrizione: sensore livello olio idraulico serie precedente · sostituto: pd-15070",
+     "oppure": [
+      {
+       "documento": "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01",
+       "passaggio": "stato: obsoleto · sostituito da: pd-15070"
+      },
+      {
+       "documento": "CMP - PD-15099 - Sensore livello olio idraulico serie precedente",
+       "passaggio": "obsoleto. sostituto consigliato: [[cmp - pd-15070"
+      }
+     ]
+    }
+   ],
+   "note": "obsoleto, sostituito da PD-15070"
+  },
+  {
+   "id": "s33",
+   "domanda": "L'elettrovalvola del cambio utensile PD-16010 ha un equivalente? Serve un'autorizzazione?",
+   "split": "storico",
+   "categoria": "excel",
+   "livello": 2,
+   "atteso": "trovato",
+   "risposta_attesa": "PD-16011",
+   "evidenze": [
+    {
+     "documento": "ERP-002 - Equivalenze e obsolescenze ricambi Rev2026-01",
+     "passaggio": "codice: pd-16010 · equivalente: pd-16011 · stato equivalenza: segnalazione di campo, da verificare · uso: serve l'autorizzazione"
+    }
+   ],
+   "note": "segnalazione di campo: serve l'ok del responsabile Service"
+  },
+  {
+   "id": "s47",
+   "domanda": "Il cuscinetto PD-12099 è fuori produzione: cosa monto al suo posto e in quanti giorni arriva?",
+   "split": "storico",
+   "categoria": "multi-documento",
+   "livello": 2,
+   "atteso": "trovato",
+   "risposta_attesa": "PD-12030 + 30",
+   "evidenze": [
+    {
+     "documento": "ERP-002 - Equivalenze e obsolescenze ricambi Rev2026-01",
+     "passaggio": "obsoleto: pd-12099 · descrizione: cuscinetto anteriore mandrino serie 2019 · sostituto: pd-12030",
+     "oppure": [
+      {
+       "documento": "CMP - PD-12099 - Cuscinetto anteriore mandrino serie 2019",
+       "passaggio": "sostituto consigliato: [[cmp - pd-12030"
+      }
+     ]
+    },
+    {
+     "documento": "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01",
+     "passaggio": "codice: pd-12030 · descrizione: cuscinetto anteriore mandrino"
+    }
+   ],
+   "note": "sostituto da ERP-002 o nota, lead time da ERP-001"
+  },
+  {
+   "id": "f25",
+   "domanda": "Il relè termico PD-17040 è obsoleto: con cosa lo sostituisco e quanti ne abbiamo in sede?",
+   "split": "finale",
+   "categoria": "multi-documento",
+   "livello": 2,
+   "atteso": "trovato",
+   "risposta_attesa": "PD-17041 + 6",
+   "evidenze": [
+    {
+     "documento": "ERP-002 - Equivalenze e obsolescenze ricambi Rev2026-01",
+     "passaggio": "codice obsoleto: pd-17040 · descrizione: relè termico motore asse serie precedente · sostituto: pd-17041"
+    },
+    {
+     "documento": "Scorte magazzino ricambi - inventario gennaio 2026",
+     "passaggio": "codice: pd 17041 · descrizione: relè termico motore asse · giacenza sede: 6"
+    }
+   ]
+  }
+ ]
+}

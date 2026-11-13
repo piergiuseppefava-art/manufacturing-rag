@@ -469,6 +469,17 @@ class ReconnectingSearch:
         self._conn.close()
 
 
+def with_replacements(replacements, search, top_k: int, question: str, user_level: int):
+    """What the model receives: the first `top_k` passages, then those of the
+    second search for replacement parts (retrieval/replacements.py)."""
+    return replacements.extend(
+        search,  # 10 results; ReplacementSearch.candidates of them are looked at
+        question,
+        search(question, user_level)[:top_k],
+        user_level,
+    )
+
+
 def _methods(value: str) -> list[str]:
     from manufacturing_rag.retrieval.search import METHODS
 
@@ -483,6 +494,7 @@ def main(argv: list[str] | None = None) -> None:
     from manufacturing_rag.config import get_settings
     from manufacturing_rag.db.connection import connect
     from manufacturing_rag.ingestion.embeddings import build_embedder
+    from manufacturing_rag.retrieval.replacements import ReplacementSearch
     from manufacturing_rag.retrieval.reranker import CrossEncoderReranker
     from manufacturing_rag.retrieval.search import Retriever
 
@@ -519,6 +531,13 @@ def main(argv: list[str] | None = None) -> None:
         help="search methods whose candidates the reranker reorders (with --reranker;"
         " default: RETRIEVAL_METHOD)",
     )
+    parser.add_argument(
+        "--replacements",
+        action="store_true",
+        help="also measure each reranked method with the second search for replacement"
+        " parts: the first RETRIEVAL_TOP_K passages plus the added ones, i.e. what the"
+        " model receives (complete_at_10 counts them all)",
+    )
     args = parser.parse_args(argv)
     args.methods = args.methods or [settings.retrieval_method]
     args.rerank_methods = args.rerank_methods or [settings.retrieval_method]
@@ -552,13 +571,20 @@ def main(argv: list[str] | None = None) -> None:
 
     # (reranker, method) per configuration; each search opens its connection
     # again if the server dropped it (runs with the reranker last over an hour).
-    configurations = {method: (None, method) for method in args.methods}
+    configurations = {method: (None, method, False) for method in args.methods}
     if args.reranker:
         reranker = CrossEncoderReranker(args.reranker, settings.embedding_device)
         for method in args.rerank_methods:
-            configurations[f"{method}+rerank"] = (reranker, method)
+            configurations[f"{method}+rerank"] = (reranker, method, False)
+            if args.replacements:
+                configurations[f"{method}+rerank+sostituti"] = (reranker, method, True)
+    replacements = ReplacementSearch(
+        settings.replacement_labels,
+        settings.part_code_pattern,
+        settings.replacement_max_passages,
+    )
     reports = {}
-    for name, (reranker_, method) in configurations.items():
+    for name, (reranker_, method, second) in configurations.items():
         search = ReconnectingSearch(
             lambda c, r=reranker_, m=method: Retriever(
                 c,
@@ -575,7 +601,15 @@ def main(argv: list[str] | None = None) -> None:
         )
         try:
             search(questions[0].question, args.level)  # warm-up, not timed
-            reports[name] = evaluate(questions, search)
+            if second:
+                reports[name] = evaluate(
+                    questions,
+                    lambda q, level, s=search: with_replacements(
+                        replacements, s, settings.retrieval_top_k, q, level
+                    ),
+                )
+            else:
+                reports[name] = evaluate(questions, search)
         finally:
             search.close()
 
@@ -591,6 +625,14 @@ def main(argv: list[str] | None = None) -> None:
         "methods": args.methods,
         "reranker_model": args.reranker or None,
         "rerank_methods": args.rerank_methods if args.reranker else [],
+        "replacements": {
+            "labels": settings.replacement_labels,
+            "part_code_pattern": settings.part_code_pattern,
+            "max_passages": settings.replacement_max_passages,
+            "top_k": settings.retrieval_top_k,
+        }
+        if args.replacements
+        else None,
         "user_level": args.level,
         "retrieved_per_question": top,
     }

@@ -73,6 +73,15 @@ class Settings(BaseSettings):
     safety_section_pattern: str = "(sicurezza|safety)"
     safety_manual_pattern: str = "^MAN-"
     safety_max_passages: int = Field(default=3, ge=0, le=10)
+    # Second search for replacement parts (retrieval/replacements.py): when a
+    # passage naming a part code of the question gives its replacement
+    # ("Sostituto: PD-17041"), the question is searched again with the new
+    # code. Python regular expressions, case-insensitive. 0 passages: off.
+    replacement_labels: str = (
+        r"sostituto(?:\s+consigliato)?|sostituito\s+da|equivalente|replaced\s+by|replacement"
+    )
+    part_code_pattern: str = r"PD[- ]?\d{5}"
+    replacement_max_passages: int = Field(default=2, ge=0, le=10)
     # On by default: on the evaluation set it takes hit@5 from 75% to 96%, and
     # Excel rows are rarely found without it. Empty (RERANKER_MODEL=): off.
     reranker_model: str | None = "BAAI/bge-reranker-v2-m3"

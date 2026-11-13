@@ -13,6 +13,7 @@ from manufacturing_rag.answering.generator import AnswerGenerator, GeneratedAnsw
 from manufacturing_rag.config import Settings
 from manufacturing_rag.db.connection import create_pool
 from manufacturing_rag.ingestion.embeddings import Embedder, build_embedder
+from manufacturing_rag.retrieval.replacements import ReplacementSearch
 from manufacturing_rag.retrieval.reranker import Reranker, build_reranker
 from manufacturing_rag.retrieval.safety import SafetyRules
 from manufacturing_rag.retrieval.search import Passage, Retriever, supports_iterative_scan
@@ -55,6 +56,7 @@ class RagService:
         method: str = "vector",
         ef_search: int = 100,
         safety: SafetyRules | None = None,
+        replacements: ReplacementSearch | None = None,
     ):
         self.security = security
         self.pool = pool
@@ -67,6 +69,7 @@ class RagService:
         self.method = method  # vector, hybrid or keyword (retrieval.search.METHODS)
         self.ef_search = ef_search
         self.safety = safety or SafetyRules()
+        self.replacements = replacements or ReplacementSearch()
         with pool.connection() as conn:
             self._iterative_scan = supports_iterative_scan(conn)
 
@@ -88,6 +91,11 @@ class RagService:
                 settings.safety_section_pattern,
                 settings.safety_manual_pattern,
                 settings.safety_max_passages,
+            ),
+            ReplacementSearch(
+                settings.replacement_labels,
+                settings.part_code_pattern,
+                settings.replacement_max_passages,
             ),
         )
 
@@ -160,6 +168,13 @@ class RagService:
                 ef_search=self.ef_search,
             )
             passages = retriever.search(question, user_level)
+            # Replacement parts first: their documents may carry safety notes too.
+            passages = self.replacements.extend(
+                lambda q, level: retriever.search(q, level, top_k=self.replacements.candidates),
+                question,
+                passages,
+                user_level,
+            )
             return self.safety.attach(conn, self.embedder, question, passages, user_level)
 
     def _tables(self, user_level: int) -> list[TableInfo]:
