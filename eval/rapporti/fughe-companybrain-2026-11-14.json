@@ -1,0 +1,388 @@
+{
+ "created_at": "2026-11-14",
+ "configuration": {
+  "db_schema": "rag",
+  "questions_files": [
+   "eval/domande-companybrain.json",
+   "eval/domande-companybrain-finale.json",
+   "eval/domande-companybrain-finale-2.json"
+  ],
+  "path": "RagService._search: search, replacement parts, safety notes (what the model receives)",
+  "checks": "every passage's document readable at the asking level (rag.can_read: level 3 reads everything); the question's listed forbidden documents at its own level",
+  "levels": [
+   1,
+   2,
+   3
+  ]
+ },
+ "summary": {
+  "questions": 15,
+  "searches": 45,
+  "searches_with_passages_outside_level": 0,
+  "own_level_with_forbidden_listed": 0,
+  "seconds": 714,
+  "passages_checked": 237
+ },
+ "searches": [
+  {
+   "id": "s50",
+   "level": 1,
+   "own_level": false,
+   "passages": 6,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s50",
+   "level": 2,
+   "own_level": true,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s50",
+   "level": 3,
+   "own_level": false,
+   "passages": 6,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s51",
+   "level": 1,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s51",
+   "level": 2,
+   "own_level": true,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s51",
+   "level": 3,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s52",
+   "level": 1,
+   "own_level": false,
+   "passages": 6,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s52",
+   "level": 2,
+   "own_level": true,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s52",
+   "level": 3,
+   "own_level": false,
+   "passages": 6,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s53",
+   "level": 1,
+   "own_level": true,
+   "passages": 7,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s53",
+   "level": 2,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s53",
+   "level": 3,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s54",
+   "level": 1,
+   "own_level": true,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s54",
+   "level": 2,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s54",
+   "level": 3,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s55",
+   "level": 1,
+   "own_level": true,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s55",
+   "level": 2,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s55",
+   "level": 3,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s56",
+   "level": 1,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s56",
+   "level": 2,
+   "own_level": true,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s56",
+   "level": 3,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s57",
+   "level": 1,
+   "own_level": true,
+   "passages": 6,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s57",
+   "level": 2,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s57",
+   "level": 3,
+   "own_level": false,
+   "passages": 6,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s76",
+   "level": 1,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s76",
+   "level": 2,
+   "own_level": true,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "s76",
+   "level": 3,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "f29",
+   "level": 1,
+   "own_level": true,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "f29",
+   "level": 2,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "f29",
+   "level": 3,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "f30",
+   "level": 1,
+   "own_level": true,
+   "passages": 6,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "f30",
+   "level": 2,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "f30",
+   "level": 3,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "f31",
+   "level": 1,
+   "own_level": false,
+   "passages": 6,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "f31",
+   "level": 2,
+   "own_level": true,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "f31",
+   "level": 3,
+   "own_level": false,
+   "passages": 6,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "g29",
+   "level": 1,
+   "own_level": true,
+   "passages": 6,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "g29",
+   "level": 2,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "g29",
+   "level": 3,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "g30",
+   "level": 1,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "g30",
+   "level": 2,
+   "own_level": true,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "g30",
+   "level": 3,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "g31",
+   "level": 1,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "g31",
+   "level": 2,
+   "own_level": true,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  },
+  {
+   "id": "g31",
+   "level": 3,
+   "own_level": false,
+   "passages": 5,
+   "outside_level": [],
+   "forbidden_listed": []
+  }
+ ]
+}
