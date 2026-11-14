@@ -93,6 +93,13 @@ class Settings(BaseSettings):
     # Ingestion
     chunk_tokenizer: str = "BAAI/bge-m3"
     chunk_max_tokens: int = 512
+    # Join consecutive sections under the same heading into one chunk, up to
+    # chunk_max_tokens (ingestion/parsing.py): a resolved case becomes one
+    # passage instead of ten (symptom, diagnosis, solution...). Required
+    # passages found: 63/66 against 60/66, no question worse
+    # (eval/rapporti/sezioni-stesso-titolo-*). Off: one chunk per section.
+    # Re-index with --force after changing it.
+    chunk_merge_sections: bool = True
     # Read from file names; each pattern has exactly one capture group.
     # The code must open the name, optionally after a type prefix
     # ("SOP-012 ...", "CMP - PD-10012 - ..."): a code merely mentioned in a

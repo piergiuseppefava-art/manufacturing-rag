@@ -203,3 +203,12 @@ Test eseguito una sola volta il 13 novembre 2026 dal commit 69fe13d, con `EMBEDD
   - misurare la latenza su un server;
   - provare il ripristino da backup.
 - **Motivazione, approvatore e data:** tutti i target del profilo raggiunti e nessun caso bloccante aperto; decisione confermata dal proprietario il 13 novembre 2026.
+
+### Correzioni durante il pilota
+
+- **5, sezioni unite (14 novembre 2026), per g11.** Le sezioni consecutive sotto lo stesso titolo vengono unite in un solo brano, fino a 512 token (`CHUNK_MERGE_SECTIONS`, `ingestion/parsing.py`). Un caso risolto diventa così un brano con sintomo, diagnosi e soluzione.
+  - **Primo tentativo, scartato:** unire qualunque sezione consecutiva. g11 veniva trovata, ma i capitoli dei manuali, che non hanno un titolo sopra di loro, finivano uniti tra loro: "2. Sicurezza" e "4. Piano di manutenzione" erano trovati meno spesso e peggioravano s62, s63 e s68 (`eval/rapporti/sezioni-unite-*`).
+  - **Regola adottata:** si uniscono solo le sezioni sotto lo stesso titolo, e i capitoli dei manuali restano separati. Domande con tutte le prove tra i brani dati al modello: storico 60→63/66, finale 26→28/28, finale2 25→27/28. Nessuna domanda peggiorata (`eval/rapporti/sezioni-stesso-titolo-*`).
+  - **Verifica della risposta:** g11 riceve la risposta giusta, cioè pulizia dell'otturatore e sostituzione del filtro aria compressa, con la fonte citata.
+  - **Limite:** i set finale e finale2 erano già stati usati, e la correzione è stata scelta guardando g11. Questi numeri valgono come sviluppo e non come stima finale; per una stima imparziale serve un nuovo set congelato.
+  - **Approvazione:** adottata dal proprietario il 14 novembre 2026; indice `rag` re-indicizzato con `--force`.

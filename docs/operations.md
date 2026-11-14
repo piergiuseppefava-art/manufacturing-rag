@@ -59,6 +59,7 @@ Main optional settings:
 | `HNSW_EF_SEARCH` | `100` | Candidates the HNSW vector index examines per search: higher is closer to an exact search and slower. On a small index PostgreSQL picks the exact search by itself, because it costs less; it moves to the index as documents grow. |
 | `SAFETY_MAX_PASSAGES` | `3` | Safety passages attached to the passages found (`0`: off). `SAFETY_SECTION_PATTERN` and `SAFETY_MANUAL_PATTERN` say which section titles hold safety notes and which document codes are manuals. |
 | `REPLACEMENT_MAX_PASSAGES` | `2` | Passages added by the second search for replacement parts (`0`: off). `PART_CODE_PATTERN` (default `PD[- ]?\d{5}`) is the shape of the company's part codes. It must not match machine names or revisions. `REPLACEMENT_LABELS` lists the words that introduce a replacement code. |
+| `CHUNK_MERGE_SECTIONS` | `true` | Sections under the same heading are joined into one passage, up to `CHUNK_MAX_TOKENS` (512): a resolved case becomes one passage with its symptom, diagnosis and solution, so a question about the solution finds it. Chapters with no common heading, like a manual's, stay apart. Re-index with `--force` after changing it. |
 | `DEV_USER_LEVEL` | — | Only with `APP_ENV=development`: level for requests without a login |
 | `MASK_PII_FOR_LLM` | `true` | Mask personal data in questions sent to external models (`false` with an in-house model) |
 | `MASK_PII_IN_ANSWERS` | `true` | Mask Italian tax codes, IBANs and card numbers in answers |
