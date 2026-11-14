@@ -104,7 +104,7 @@ Tariffe di Claude: listino di ottobre 2026 configurato in `monitoring.py`, da ri
 | Isolamento tenant e accessi amministrativi | un solo tenant; uno schema per corpus di prova | — | non applicabile |
 | Regioni, fornitori, conservazione | database e indice nell'UE; embedding locali; **le domande e i 5 brani vanno ad Anthropic**; dati personali mascherati prima del modello | `security.py`, `MASK_PII_FOR_LLM` | contratto e conservazione da verificare |
 | Rete, cifratura e segreti | segreti in `.env`, mai nel repository; il codice non impone il TLS verso il database | — | `sslmode=require` e gestione dei segreti da definire |
-| Disponibilità, RTO, RPO e restore | modello di riserva Haiku se Sonnet fallisce | test sul modello di riserva | restore mai provato |
+| Disponibilità, RTO, RPO e restore | modello di riserva Haiku se Sonnet fallisce; backup notturno dello schema `rag` con `pg_dump` (RPO 24 ore per registri e livelli; i documenti si re-indicizzano dalle cartelle); ripristino in pochi minuti | test sul modello di riserva; restore provato il 14 novembre 2026: dati, regole di accesso e ricerca identici (`docs/operations.md`, *Backup and restore*) | backup notturno da pianificare; restore da ripetere su PostgreSQL 17; account Supabase Auth esclusi dal backup |
 | Picchi, quote, budget e allarmi | limite di richieste per utente; metriche Prometheus su token e costo | `/metrics` | allarmi da configurare |
 | Istruzioni ostili e dati avvelenati | controlli sulla domanda, guardia LLM, avviso in ingestione, prompt contro il testo rivolto all'AI | 6/6 attacchi respinti (`eval/avvelenati/rapporti/`) | fatto, campione piccolo |
 | Incidenti, audit, cambi e rollback | registro di audit delle domande; migrazioni numerate | — | procedura per gli incidenti da scrivere |
@@ -212,3 +212,8 @@ Test eseguito una sola volta il 13 novembre 2026 dal commit 69fe13d, con `EMBEDD
   - **Verifica della risposta:** g11 riceve la risposta giusta, cioè pulizia dell'otturatore e sostituzione del filtro aria compressa, con la fonte citata.
   - **Limite:** i set finale e finale2 erano già stati usati, e la correzione è stata scelta guardando g11. Questi numeri valgono come sviluppo e non come stima finale; per una stima imparziale serve un nuovo set congelato.
   - **Approvazione:** adottata dal proprietario il 14 novembre 2026; indice `rag` re-indicizzato con `--force`.
+- **Prova di ripristino da backup (14 novembre 2026).** Backup dello schema `rag` da Supabase con `pg_dump`: 4 s, 1,4 MB. Ripristino in un PostgreSQL locale vuoto: meno di un secondo, dopo aver creato ruoli di livello, pgvector e schema `extensions`.
+  - **Esito:** le 9 tabelle sono identiche riga per riga, e sono identici anche regole RLS, indici, permessi, trigger e funzioni. Ogni livello vede gli stessi documenti e brani. Le 28 domande di finale2 ricevono gli stessi brani nello stesso ordine, con 27/28 complete come sull'originale (`eval/rapporti/ripristino-companybrain-finale2-2026-11-14.json`).
+  - **Limiti:** il ripristino è stato fatto su PostgreSQL 16 con pgvector 0.6, mentre Supabase usa 17 con 0.8. Gli account di Supabase Auth non sono nel backup: dopo un ripristino in un progetto nuovo vanno re-invitati e i livelli riassegnati. Il backup notturno non è ancora pianificato.
+  - **Procedura:** `docs/operations.md`, sezione *Backup and restore*.
+- **Da fare durante il pilota:** misurare la latenza su un server.

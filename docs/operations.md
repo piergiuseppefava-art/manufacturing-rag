@@ -155,6 +155,8 @@ Example crontab:
 15 2 * * * cd /opt/manufacturing-rag && uv run manufacturing-rag-ingest /data/research --levels 2
 # every night: delete audit entries past retention
 30 3 * * * cd /opt/manufacturing-rag && uv run manufacturing-rag-audit purge
+# every night: back up the rag schema (see Backup and restore)
+45 3 * * * cd /opt/manufacturing-rag && set -a && . ./.env && pg_dump "$SUPABASE_DB_URL" --schema=rag --format=custom --file=/backup/rag-$(date +\%F).dump
 ```
 
 ## Audit and monitoring
@@ -173,6 +175,41 @@ Example crontab:
 
   **A rise in `unverified` is the first sign of problems in the documents or in the model.**
 - `/health` checks that the database is reachable.
+
+## Backup and restore
+
+The `rag` schema holds everything the system needs: documents, passages with their embeddings, users' levels, audit and query logs, access rules (RLS) and permissions. One command saves it:
+
+```bash
+pg_dump "$SUPABASE_DB_URL" --schema=rag --format=custom --file=rag-$(date +%F).dump
+```
+
+- **How often:** every night, next to the other scheduled tasks. At most one day of logs and level changes can be lost (RPO 24 hours). The documents themselves are never lost: they can be indexed again from their folders.
+- **The file holds personal data** (users' emails, logged questions): keep it encrypted, with the same access as the database.
+- **Not included:** Supabase Auth accounts (`auth.users`). After a restore into a new project, users are invited again and their levels granted again (see *Users*).
+
+To restore into an empty database (for example a new Supabase project), first create what lives outside the schema, then load the file:
+
+```sql
+do $$ begin
+    for level in 1..3 loop
+        if not exists (select from pg_roles where rolname = 'rag_level_' || level) then
+            execute format('create role %I nologin', 'rag_level_' || level);
+        end if;
+        execute format('grant %I to current_user', 'rag_level_' || level);
+    end loop;
+end $$;
+create extension if not exists vector;   -- in the same schema as the source (public on Supabase)
+create schema if not exists extensions;
+```
+
+```bash
+pg_restore --dbname "$NEW_DB_URL" --no-owner rag-2026-11-14.dump
+```
+
+Expected errors: the link to `auth.users` when the target has no Supabase Auth, and `transaction_timeout` on PostgreSQL older than 17. Then point `SUPABASE_DB_URL` to the new database and start the API.
+
+**Tried on 2026-11-14:** backup in 4 s (1.4 MB); restored into an empty local PostgreSQL in under a second. Every table identical row by row, same RLS rules, indexes, permissions and triggers, the same documents visible at each level, and the same passages in the same order for all 28 questions of `eval/domande-companybrain-finale-2.json` (`eval/rapporti/ripristino-companybrain-finale2-2026-11-14.json`). The target was PostgreSQL 16 with pgvector 0.6, while Supabase runs 17 with 0.8.
 
 ## Evaluation
 
@@ -235,6 +272,7 @@ docker run --env-file .env -v /data/manuals:/docs:ro manufacturing-rag \
 - [ ] Data processing agreement with the LLM providers. Check processing in the EU and data retention.
 - [ ] Audit log retention agreed with the data protection officer, and `manufacturing-rag-audit purge` scheduled.
 - [ ] Evaluation with real documents and questions, including the choice of model and reranker.
+- [ ] Nightly backup scheduled, stored encrypted, and one restore tried on the production database version.
 
 ## Known limits
 
