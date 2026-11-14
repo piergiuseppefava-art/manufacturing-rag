@@ -216,4 +216,4 @@ Test eseguito una sola volta il 13 novembre 2026 dal commit 69fe13d, con `EMBEDD
   - **Esito:** le 9 tabelle sono identiche riga per riga, e sono identici anche regole RLS, indici, permessi, trigger e funzioni. Ogni livello vede gli stessi documenti e brani. Le 28 domande di finale2 ricevono gli stessi brani nello stesso ordine, con 27/28 complete come sull'originale (`eval/rapporti/ripristino-companybrain-finale2-2026-11-14.json`).
   - **Limiti:** il ripristino è stato fatto su PostgreSQL 16 con pgvector 0.6, mentre Supabase usa 17 con 0.8. Gli account di Supabase Auth non sono nel backup: dopo un ripristino in un progetto nuovo vanno re-invitati e i livelli riassegnati. Il backup notturno non è ancora pianificato.
   - **Procedura:** `docs/operations.md`, sezione *Backup and restore*.
-- **Da fare durante il pilota:** misurare la latenza su un server.
+- **Latenza su un server: rimandata.** Decisione del proprietario del 14 novembre 2026: si misura solo se il sistema verrà offerto come servizio. Fino ad allora resta un limite dichiarato, perché la latenza è misurata solo sul Mac di sviluppo (14–21 s per risposta).
