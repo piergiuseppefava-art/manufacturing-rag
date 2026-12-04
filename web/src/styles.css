@@ -849,6 +849,14 @@ a.syn-chat-chip:hover {
   color: #ffb3c0;
 }
 
+/* a follow-up question as the system understood it from the conversation */
+.syn-chat-understood {
+  margin: 0;
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--syn-ink-muted);
+}
+
 /* time, model and the reference to quote when reporting a wrong answer */
 .syn-chat-meta {
   font-size: 0.72rem;

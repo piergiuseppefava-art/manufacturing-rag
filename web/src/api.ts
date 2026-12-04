@@ -24,6 +24,9 @@ export type Answer = {
   response: string;
   status: AnswerStatus;
   sources: Source[];
+  // The question as understood from the conversation ("E sul DX600?" ->
+  // "... del DX600?"); null when it was taken as typed.
+  interpreted_as: string | null;
   model_used: string | null;
   cached: boolean;
   reference: string;

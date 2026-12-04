@@ -220,6 +220,25 @@ async def me(request: Request, user: User = Depends(current_user)):
     return MeResponse(email=user.email, level=user.level)
 
 
+async def _standalone(message: str, thread_id: str | None, user: User) -> str:
+    """The message as it stands on its own, from the user's own earlier turns
+    of this conversation (read back from the audit log); the message itself
+    without a conversation, or if the earlier turns cannot be read."""
+    if not thread_id or audit is None or rag.rewriter is None:
+        return message
+    try:
+        history = await asyncio.to_thread(
+            audit.recent_turns, user.id, thread_id, settings.followup_turns
+        )
+    except Exception:
+        logger.exception("conversation not readable: question answered as typed")
+        return message
+    with get_usage_metadata_callback() as usage:
+        question = await rag.standalone_question(message, history)
+    metrics.record_usage(usage.usage_metadata)
+    return question
+
+
 @app.post("/chat", response_model=ChatResponse)
 @limiter.limit(settings.rate_limit)
 async def chat(
@@ -234,15 +253,30 @@ async def chat(
     reference = uuid.uuid4().hex[:12]
     request_context.set({"reference": reference, "user_id": user.id})
 
+    # A follow-up ("E sul DX600?") is understood from the earlier turns of the
+    # same conversation, then answered like any other question.
+    question = await _standalone(body.message, body.thread_id, user)
+    interpreted_as = question if question != body.message else None
+
     def audit_entry(status: str, elapsed_ms: float, **fields) -> AuditEntry:
         return AuditEntry(
-            reference, user.id, user.level, body.message, status, latency_ms=elapsed_ms, **fields
+            reference,
+            user.id,
+            user.level,
+            body.message,
+            status,
+            latency_ms=elapsed_ms,
+            thread_id=body.thread_id,
+            interpreted_as=interpreted_as,
+            **fields,
         )
 
     # Per access level, index version and day: an answer built from documents
     # one level may read is never served to another, nor after documents
     # change, nor after midnight, when another version may come into force.
-    key = f"{user.level}|{await rag.index_version()}|{date.today()}|{body.message}"
+    # On the question as understood: "E sul DX600?" means something else in
+    # every conversation.
+    key = f"{user.level}|{await rag.index_version()}|{date.today()}|{question}"
     cached = cache.get(key)
     if cached is not None:
         elapsed_ms = (time.perf_counter() - start) * 1000
@@ -262,6 +296,7 @@ async def chat(
         return ChatResponse(
             **cached,
             thread_id=body.thread_id,
+            interpreted_as=interpreted_as,
             cached=True,
             processing_time_ms=round(elapsed_ms, 2),
             reference=reference,
@@ -271,7 +306,7 @@ async def chat(
     # and answer, also when they run in parallel).
     with get_usage_metadata_callback() as usage:
         try:
-            result = await rag.ask(body.message, user.level)
+            result = await rag.ask(question, user.level)
         except GuardUnavailable as exc:
             metrics.record_request("error", time.perf_counter() - start)
             logger.error(f"Security check unavailable: {exc}")
@@ -325,6 +360,7 @@ async def chat(
     return ChatResponse(
         **content,
         thread_id=body.thread_id,
+        interpreted_as=interpreted_as,
         processing_time_ms=round(elapsed_ms, 2),
         reference=reference,
     )

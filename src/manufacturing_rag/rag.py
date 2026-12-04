@@ -9,7 +9,9 @@ from dataclasses import dataclass, field, replace
 from psycopg_pool import ConnectionPool
 
 from manufacturing_rag.answering.calculations import CalculationPlanner, run_calculations
+from manufacturing_rag.answering.followup import FollowUpRewriter
 from manufacturing_rag.answering.generator import AnswerGenerator, GeneratedAnswer
+from manufacturing_rag.audit import Turn
 from manufacturing_rag.config import Settings
 from manufacturing_rag.db.connection import create_pool
 from manufacturing_rag.ingestion.embeddings import Embedder, build_embedder
@@ -57,6 +59,7 @@ class RagService:
         ef_search: int = 100,
         safety: SafetyRules | None = None,
         replacements: ReplacementSearch | None = None,
+        rewriter: FollowUpRewriter | None = None,
     ):
         self.security = security
         self.pool = pool
@@ -70,6 +73,7 @@ class RagService:
         self.ef_search = ef_search
         self.safety = safety or SafetyRules()
         self.replacements = replacements or ReplacementSearch()
+        self.rewriter = rewriter  # None: follow-up questions are not rewritten
         with pool.connection() as conn:
             self._iterative_scan = supports_iterative_scan(conn)
 
@@ -97,10 +101,33 @@ class RagService:
                 settings.part_code_pattern,
                 settings.replacement_max_passages,
             ),
+            FollowUpRewriter.from_settings(settings),
         )
 
     def close(self) -> None:
         self.pool.close()
+
+    async def standalone_question(self, question: str, history: list[Turn]) -> str:
+        """The question as it stands on its own, given the earlier turns of
+        its conversation; the question itself when there is nothing to do.
+
+        Left as typed when the input checks would block it (ask() blocks it
+        next) or when it contains personal data: the rewriter is an external
+        model, and search must run on the original. If the rewriter fails,
+        the question is answered as typed rather than not at all.
+        """
+        if not history or self.rewriter is None:
+            return question
+        checked = self.security.prepare_input(question)
+        if checked.blocked or checked.llm_text != checked.text:
+            return question
+        try:
+            standalone = await self.rewriter.rewrite(checked.text, history)
+        except Exception:
+            logger.exception("follow-up rewriter failed: question answered as typed")
+            return question
+        # Unchanged apart from sanitizing: the question as typed.
+        return question if standalone == checked.text else standalone
 
     async def ask(self, question: str, user_level: int) -> RagResult:
         """Raises GuardUnavailable if the input cannot be checked."""
@@ -154,6 +181,11 @@ class RagService:
 
     async def ping(self) -> None:
         await asyncio.to_thread(self._ping)
+
+    def search(self, question: str, user_level: int) -> list[Passage]:
+        """The passages the model would receive for this question (blocking):
+        for evaluations, which compare what search finds."""
+        return self._search(question, user_level)
 
     def _search(self, question: str, user_level: int):
         with self.pool.connection() as conn:

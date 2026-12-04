@@ -124,3 +124,49 @@ def test_api_writes_to_the_real_audit_log(conn, db_uri, monkeypatch):
         "select user_id, user_level, status from query_log where reference = %s", (reference,)
     ).fetchone()
     assert row == ("u7", 3, "answered")
+
+
+# === Conversations ===
+
+
+def test_turns_are_read_back_for_their_own_user_and_thread(conn, audit_log):
+    audit_log.record(entry(user_id="u1", thread_id="t1", question="Peso DX400?", answer="7.800 kg"))
+    audit_log.record(entry(user_id="u1", thread_id="t2", question="Altra chat?", answer="Sì"))
+    # Same thread id, another user (perhaps a higher level): never read back.
+    audit_log.record(
+        entry(user_id="u3", user_level=3, thread_id="t1", question="Ticket?", answer="48 ore")
+    )
+
+    turns = audit_log.recent_turns("u1", "t1", 3)
+
+    assert [(t.question, t.answer) for t in turns] == [("Peso DX400?", "7.800 kg")]
+
+
+def test_last_turns_oldest_first_by_what_was_understood(conn, audit_log):
+    for i in range(5):
+        audit_log.record(entry(thread_id="t", question=f"q{i}", answer=f"a{i}"))
+    audit_log.record(
+        entry(thread_id="t", question="e il DX600?", interpreted_as="Peso DX600?", answer="a5")
+    )
+
+    turns = audit_log.recent_turns("u1", "t", 3)
+
+    assert [t.question for t in turns] == ["q3", "q4", "Peso DX600?"]
+
+
+@pytest.mark.parametrize("status", ["blocked", "failed", "refused", "unverified"])
+def test_turns_without_a_usable_answer_are_not_read_back(conn, audit_log, status):
+    audit_log.record(
+        entry(thread_id="t", status=status, answer="Messaggio" if status != "blocked" else None)
+    )
+
+    assert audit_log.recent_turns("u1", "t", 3) == []
+
+
+def test_interpreted_question_is_masked_like_the_question(conn, audit_log):
+    audit_log.record(
+        entry(thread_id="t", answer="ok", interpreted_as="Scrivere a mario@azienda.it?")
+    )
+
+    stored = conn.execute("select thread_id, interpreted_as from query_log").fetchone()
+    assert stored == ("t", "Scrivere a [EMAIL REDACTED]?")

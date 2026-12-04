@@ -4,6 +4,7 @@ from pydantic import SecretStr
 
 from manufacturing_rag import main
 from manufacturing_rag.answering.generator import Citation, GeneratedAnswer
+from manufacturing_rag.audit import Turn
 from manufacturing_rag.auth import User
 from manufacturing_rag.cache import ResponseCache
 from manufacturing_rag.monitoring import MetricsCollector
@@ -32,6 +33,15 @@ class FakeAudit:
     def __init__(self, error=None):
         self.entries = []
         self.error = error
+        self.turns = []  # returned for any conversation
+        self.turn_reads = []
+        self.turns_error = None
+
+    def recent_turns(self, user_id, thread_id, limit):
+        self.turn_reads.append((user_id, thread_id, limit))
+        if self.turns_error:
+            raise self.turns_error
+        return self.turns
 
     def record(self, entry):
         if self.error:
@@ -47,6 +57,13 @@ class FakeRag:
         self.calls = []
         self.version = "1:t0"
         self.closed = False
+        self.rewriter = None  # set to anything to enable follow-up rewriting
+        self.rewrites = {}  # follow-up -> question as understood
+        self.rewrite_calls = []
+
+    async def standalone_question(self, question, history):
+        self.rewrite_calls.append((question, history))
+        return self.rewrites.get(question, question) if history else question
 
     async def ask(self, question, user_level):
         self.calls.append((question, user_level))
@@ -360,3 +377,88 @@ def test_audit_failure_does_not_break_the_answer(client, audit):
 
     assert response.status_code == 200
     assert response.json()["status"] == "answered"
+
+
+# === Conversations ===
+
+TURN = Turn("A quanti bar va l'accumulatore del DX400?", "90 bar [1].")
+UNDERSTOOD = "A quanti bar va l'accumulatore del DX600?"
+
+
+@pytest.fixture
+def conversation(rag, audit):
+    rag.rewriter = object()
+    rag.rewrites = {"E sul DX600?": UNDERSTOOD}
+    audit.turns = [TURN]
+
+
+def follow_up(client, message="E sul DX600?", thread_id="t1"):
+    return client.post("/chat", json={"message": message, "thread_id": thread_id})
+
+
+def test_follow_up_is_answered_as_understood(client, rag, audit, conversation):
+    body = follow_up(client).json()
+
+    assert rag.calls == [(UNDERSTOOD, 1)]
+    assert body["interpreted_as"] == UNDERSTOOD
+    assert body["thread_id"] == "t1"
+    assert audit.turn_reads == [("u1", "t1", main.settings.followup_turns)]
+    assert rag.rewrite_calls == [("E sul DX600?", [TURN])]
+
+
+def test_follow_up_is_recorded_as_typed_and_as_understood(client, audit, conversation):
+    follow_up(client)
+
+    entry = audit.entries[0]
+    assert (entry.question, entry.interpreted_as, entry.thread_id) == (
+        "E sul DX600?",
+        UNDERSTOOD,
+        "t1",
+    )
+
+
+def test_without_thread_the_question_stands_alone(client, rag, audit, conversation):
+    body = ask(client, "E sul DX600?").json()
+
+    assert rag.calls == [("E sul DX600?", 1)]
+    assert body["interpreted_as"] is None
+    assert body["thread_id"] is None
+    assert audit.turn_reads == []
+
+
+def test_question_kept_as_typed_has_no_interpretation(client, rag, conversation):
+    body = follow_up(client, "Quanto pesa un DX400?").json()
+
+    assert body["interpreted_as"] is None
+    assert rag.calls == [("Quanto pesa un DX400?", 1)]
+
+
+def test_cache_is_keyed_on_the_question_as_understood(client, rag, audit, conversation):
+    """'E sul DX600?' in another conversation means something else."""
+    follow_up(client, thread_id="t1")
+    rag.rewrites = {"E sul DX600?": "Quanto pesa il DX600?"}
+    second = follow_up(client, thread_id="t2").json()
+
+    assert second["cached"] is False
+    assert rag.calls == [(UNDERSTOOD, 1), ("Quanto pesa il DX600?", 1)]
+
+
+def test_cached_follow_up_keeps_its_interpretation(client, rag, audit, conversation):
+    follow_up(client)
+    second = follow_up(client).json()
+
+    assert second["cached"] is True
+    assert second["interpreted_as"] == UNDERSTOOD
+    assert audit.entries[1].interpreted_as == UNDERSTOOD
+
+
+def test_unreadable_conversation_answers_the_question_as_typed(client, rag, audit, conversation):
+    audit.turns_error = RuntimeError("database down")
+
+    assert follow_up(client).status_code == 200
+    assert rag.calls == [("E sul DX600?", 1)]
+
+
+def test_thread_id_length_is_limited(client, rag):
+    assert follow_up(client, thread_id="x" * 101).status_code == 422
+    assert rag.calls == []

@@ -15,9 +15,12 @@ class ChatRequest(BaseModel):
         max_length=10000,
         description="The user's message to the agent",
     )
-    thread_id: str = Field(
-        default="default",
-        description="Conversation thread ID",
+    # The web app sends a new id for each conversation. Without one, every
+    # question stands alone.
+    thread_id: str | None = Field(
+        default=None,
+        max_length=100,
+        description="Conversation id: earlier turns explain a follow-up question",
     )
 
 
@@ -45,7 +48,10 @@ class ChatResponse(BaseModel):
     # refused / failed: no answer could be produced.
     status: Literal["answered", "not_found", "unverified", "refused", "failed"]
     sources: list[Source] = Field(default_factory=list)
-    thread_id: str
+    thread_id: str | None = None
+    # The question as understood with the conversation ("E sul DX600?" ->
+    # "A quanti bar va caricato ... del DX600?"); None when taken as typed.
+    interpreted_as: str | None = None
     model_used: str | None = None
     cached: bool = False
     reference: str  # quote it when reporting a wrong answer: finds it in the audit log

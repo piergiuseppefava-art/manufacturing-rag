@@ -26,6 +26,16 @@ class AuditEntry:
     cached: bool = False
     latency_ms: float | None = None
     detail: str | None = None
+    thread_id: str | None = None
+    interpreted_as: str | None = None  # the question as understood, when rewritten
+
+
+@dataclass(frozen=True)
+class Turn:
+    """An earlier exchange of a conversation, as the audit log keeps it."""
+
+    question: str
+    answer: str
 
 
 class AuditLog:
@@ -39,8 +49,9 @@ class AuditLog:
             conn.execute(
                 """
                 insert into query_log (reference, user_id, user_level, question, status,
-                                       answer, sources, model_used, cached, latency_ms, detail)
-                values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                                       answer, sources, model_used, cached, latency_ms, detail,
+                                       thread_id, interpreted_as)
+                values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
                     entry.reference,
@@ -54,8 +65,32 @@ class AuditLog:
                     entry.cached,
                     round(entry.latency_ms) if entry.latency_ms is not None else None,
                     mask(entry.detail) if entry.detail else None,
+                    entry.thread_id,
+                    mask(entry.interpreted_as) if entry.interpreted_as else None,
                 ),
             )
+
+    def recent_turns(self, user_id: str, thread_id: str, limit: int) -> list[Turn]:
+        """The last `limit` answered turns of one conversation, oldest first.
+
+        Only the user's own turns: a thread id guessed or copied from someone
+        else, perhaps of a higher access level, returns nothing. Blocked and
+        failed turns are left out, so a question the guard stopped is never
+        fed back. A turn counts by what was understood, when it was rewritten.
+        """
+        with self.pool.connection() as conn:
+            rows = conn.execute(
+                """
+                select coalesce(interpreted_as, question), answer
+                from query_log
+                where user_id = %s and thread_id = %s
+                  and status in ('answered', 'not_found') and answer is not null
+                order by asked_at desc, id desc
+                limit %s
+                """,
+                (user_id, thread_id, limit),
+            ).fetchall()
+        return [Turn(question, answer) for question, answer in reversed(rows)]
 
 
 def purge(conn: psycopg.Connection, retention_days: int) -> int:

@@ -5,13 +5,14 @@ How to configure, run and operate manufacturing-rag. For what the project is and
 ## How a question is answered
 
 1. The API checks the user's login (Supabase Auth) and reads their level (1, 2 or 3).
-2. It applies the security filters: rules against manipulation, masking of personal data sent to external models, and an LLM guard that runs in parallel with the answer.
-3. It searches the relevant passages among the documents **in force** and **visible at that level**: semantic search (bge-m3), then a reranker keeps the 5 best passages. Hybrid search (semantic + keyword) is available with `RETRIEVAL_METHOD=hybrid`.
+2. **Follow-up questions:** in a conversation (the web app sends one `thread_id` per conversation), a question such as "E sul DX600?" is rewritten by a small model (`FOLLOWUP_MODEL`) into one that stands on its own, from the user's own last turns. The answer shows how it was understood ("Ho inteso: …"). A question that already stands on its own is left as typed. The conversation changes what is asked, never what may be read: the rewritten question goes through every step below.
+3. It applies the security filters: rules against manipulation, masking of personal data sent to external models, and an LLM guard that runs in parallel with the answer.
+4. It searches the relevant passages among the documents **in force** and **visible at that level**: semantic search (bge-m3), then a reranker keeps the 5 best passages. Hybrid search (semantic + keyword) is available with `RETRIEVAL_METHOD=hybrid`.
    - When a passage about a part code of the question names its replacement ("Sostituto: PD-17041"), the question is searched again with the new code and up to 2 passages about the replacement are added, such as its stock or lead time. A question about an obsolete part usually needs them, and a single search cannot find them because the question does not contain the new code.
    - The safety sections of the documents found are attached, together with the most relevant general safety chapter of the manuals.
-4. An LLM generates the answer. It can use only those passages and must cite them.
-5. The answer is verified: every number (torques, pressures, intervals) must appear in the cited passages, otherwise the answer is withheld.
-6. Question, outcome and sources are written to the audit log.
+5. An LLM generates the answer. It can use only those passages and must cite them.
+6. The answer is verified: every number (torques, pressures, intervals) must appear in the cited passages, otherwise the answer is withheld.
+7. Question, outcome and sources are written to the audit log, with the conversation and the question as understood.
 
 ## Access levels
 
@@ -52,6 +53,7 @@ Main optional settings:
 | `PRIMARY_MODEL` / `FALLBACK_MODEL` | `claude-sonnet-5-5` / `claude-haiku-5-5` | The model that answers and the one used on error or refusal. Same provider: one key, but no fallback if the whole provider is down. |
 | `GUARD_MODEL` | `claude-haiku-5-5` | Safety classifier |
 | `ANSWER_DEFAULT_LANGUAGE` | `it` | Language of the answer when the question has no words that tell it, e.g. "pd12011 lead time?". Otherwise the answer follows the question (Italian or English). |
+| `FOLLOWUP_MODEL` | `claude-haiku-5-5` | Rewrites follow-up questions from the conversation (about a second, only when the conversation has earlier turns). Empty (`FOLLOWUP_MODEL=`): every question stands alone. `FOLLOWUP_TURNS` (3) earlier turns are read. |
 | `LLM_EFFORT` | `medium` | How much Claude reasons before answering |
 | `EMBEDDING_MODEL` | `BAAI/bge-m3` | Local model. `text-embedding-*` names use OpenAI, but then documents leave the company. |
 | `RERANKER_MODEL` | `BAAI/bge-reranker-v2-m3` | Local model that reorders the passages found. In the evaluation it brings the right documents into the top 5 from 75% to 96% of the questions. Empty (`RERANKER_MODEL=`) turns it off. |
@@ -267,6 +269,14 @@ uv run manufacturing-rag-eval-answers questions.csv [--models claude-sonnet-5-5,
 
 It measures the final answer: every question goes through checks, search, generation and verification, as for a user of that level. It calls the LLM, so it costs money. The verdict compares texts; no model judges another model.
 
+### Follow-up questions
+
+```bash
+uv run manufacturing-rag-eval-dialogues eval/dialoghi-companybrain.json --output eval/rapporti/dialoghi-<date>.json [--only d01,d02]
+```
+
+Each dialogue is played as a user of its level: the earlier turns are really asked and their answers become the conversation, then the last turn is rewritten and answered. For the last turn the report says whether search finds the evidence for the question as typed and as rewritten, and gives the answer with the automatic first check of the final test. It calls the LLM, so it costs money; a report is never overwritten.
+
 The documents used for the evaluation, from a fictitious company, are in [`data/company-prot/`](../data/company-prot/README.md); questions and results are in [`eval/`](../eval).
 
 ## Docker
@@ -302,7 +312,7 @@ docker run --env-file .env -v /data/manuals:/docs:ro manufacturing-rag \
 - **Excel:** meaning carried by colours is lost. The same code written in different ways (`PD 12030`, `PD-12030`) is not normalised. Questions about many rows at once ("which tickets are open?") receive only the most relevant rows. Old `.xls` files are not supported.
 - **Two-step questions** (the supplier of a part is in one file, its name in another) are not solved by the search.
 - **Google Drive connector:** not available yet, so documents are indexed from folders.
-- **Conversation memory:** every question is independent; `thread_id` is ignored for now.
+- **Conversations:** earlier turns are read back from the audit log, so they follow its retention. A question containing personal data (an email, a phone number) is not rewritten, since it would go to an external model and search must run on the original. Earlier answers are shortened to 800 characters for the rewriter.
 
 ## Development
 

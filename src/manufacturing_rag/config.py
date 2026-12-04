@@ -33,6 +33,13 @@ class Settings(BaseSettings):
     # before answering. Only called when the user can read at least one table.
     calculation_model: str = "claude-haiku-5-5"
     calculation_effort: Literal["low", "medium", "high", "xhigh", "max"] = "low"
+    # Rewrites a follow-up question ("e sul DX600?") into one that stands on
+    # its own, from the previous turns of the conversation. Only called when
+    # the conversation has earlier turns. Empty: every question stands alone.
+    followup_model: str | None = "claude-haiku-5-5"
+    followup_effort: Literal["low", "medium", "high", "xhigh", "max"] = "low"
+    # Earlier turns of the conversation the rewriter reads.
+    followup_turns: int = Field(default=3, ge=1, le=10)
 
     # Database (Supabase Postgres with pgvector)
     supabase_db_url: SecretStr | None = None

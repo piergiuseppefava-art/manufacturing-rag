@@ -153,6 +153,11 @@ function AnswerBubble({ answer, lang, t }: { answer: Answer; lang: Lang; t: Stri
 
   return (
     <div className="syn-chat-row syn-chat-row-ai">
+      {answer.interpreted_as ? (
+        <p className="syn-chat-understood">
+          {t.understoodAs} <q>{answer.interpreted_as}</q>
+        </p>
+      ) : null}
       <div className={`syn-chat-bubble syn-chat-bubble-ai is-${answer.status}`}>
         {answer.status !== "answered" ? (
           <span className="syn-chat-tag">{t.statusTag[answer.status]}</span>
