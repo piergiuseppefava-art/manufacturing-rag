@@ -277,6 +277,8 @@ uv run manufacturing-rag-eval-dialogues eval/dialoghi-companybrain.json --output
 
 Each dialogue is played as a user of its level: the earlier turns are really asked and their answers become the conversation, then the last turn is rewritten and answered. For the last turn the report says whether search finds the evidence for the question as typed and as rewritten, and gives the answer with the automatic first check of the final test. It calls the LLM, so it costs money; a report is never overwritten.
 
+First run (2026-12-04, development set, [`dialoghi-companybrain-2026-12-04.json`](../eval/rapporti/dialoghi-companybrain-2026-12-04.json)): search finds the evidence for 12 of 12 questions as rewritten, against 5 of 12 as typed; no forbidden document among the passages. Read by a person: 13 of 14 correct, including d10 (safety) and d11 (access), with d12 left as typed. d04 is partial: "e sull'altro modello?" after a question on the DX600 stays as typed, because the conversation never names the DX400, and the answer gives both values (DX400 18 kN, DX600 25 kN). Cost 0.29 USD.
+
 The documents used for the evaluation, from a fictitious company, are in [`data/company-prot/`](../data/company-prot/README.md); questions and results are in [`eval/`](../eval).
 
 ## Docker
@@ -313,6 +315,7 @@ docker run --env-file .env -v /data/manuals:/docs:ro manufacturing-rag \
 - **Two-step questions** (the supplier of a part is in one file, its name in another) are not solved by the search.
 - **Google Drive connector:** not available yet, so documents are indexed from folders.
 - **Conversations:** earlier turns are read back from the audit log, so they follow its retention. A question containing personal data (an email, a phone number) is not rewritten, since it would go to an external model and search must run on the original. Earlier answers are shortened to 800 characters for the rewriter.
+- **References only the catalogue explains:** "l'altro modello" is resolved only when the conversation names the other model; otherwise the question stays as typed and the answer covers every model it finds. The rewriter knows nothing beyond the conversation, so it does not guess.
 
 ## Development
 
