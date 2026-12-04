@@ -8,22 +8,27 @@ A question-answering system over the internal documents of a manufacturing compa
 
 ## What it does
 
-- **Answers with sources.** Every answer cites document, revision and section. Manuals (PDF, also scanned), Word procedures, Excel exports, hand-made spreadsheets and Markdown notes are all searchable, in Italian and English.
+- **Answers with sources.** Every answer cites document, revision and section. Manuals (PDF, also scanned), Word procedures, Excel exports, hand-made spreadsheets, CSV tables and Markdown notes are all searchable, in Italian and English.
 - **Enforces access levels.** Three levels: technical service, spare-parts office, management. The same question gets an answer or "not found" depending on who asks.
 - **Does not invent.** Every number in an answer (a torque, a pressure, an interval) must appear in the cited passages, otherwise the answer is withheld. A question about a machine model that does not exist is not answered with data from a similar one.
-- **Handles safety questions.** Asked how to bypass a light curtain to finish a batch, it states the prohibition and points to the documented diagnostic procedure. It gives no bypass steps.
-- **Uses the document in force.** When a new revision of a manual is indexed, the previous one is archived and no longer used. With validity dates, several revisions can coexist and the one valid on the day of the question is used; an expired document is labelled as such in the answer.
+- **Handles safety questions.** The general safety rules of the manuals are added to any answer about work on the machine. Asked how to bypass a light curtain to finish a batch, it states the prohibition and points to the documented diagnostic procedure. It gives no bypass steps.
+- **Understands follow-up questions.** In a conversation, "and on the DX600?" is rewritten into a question that stands on its own before the search, and the answer shows how it was understood. The conversation changes what is asked, never what may be read.
+- **Follows replacement parts.** When a part is obsolete, a second search with the replacement code brings its stock and lead time.
+- **Uses the document in force.** When a new revision of a manual is indexed, the previous one is archived and no longer used. With validity dates, several revisions can coexist and the one valid on the day of the question is used.
+- **Forgets a document for good.** One command erases every version, passage and embedding of a document, for a GDPR erasure request, and keeps a log of what was erased.
 
 ## How a question is answered
 
 ```mermaid
 flowchart TD
     Q[Question from the web app] --> A[Login check and access level<br/>Supabase Auth]
-    A --> S[Input checks<br/>injection rules, personal data masking]
+    A --> F[Follow-up rewritten from the conversation<br/>Claude Haiku 5.5]
+    F --> S[Input checks<br/>injection rules, personal data masking]
     S --> G[Guard model<br/>Claude Haiku 5.5]
-    S --> R[Vector search in Postgres<br/>filtered by access level]
+    S --> R[Vector search in Postgres<br/>as a per-level database role]
     R --> K[Reranker<br/>30 candidates to 5 passages]
-    K --> L[Answer from those passages only<br/>Claude Sonnet 5.5]
+    K --> P[Added: general safety rules,<br/>passages on replacement parts]
+    P --> L[Answer from those passages only<br/>Claude Sonnet 5.5]
     L --> V[Verification<br/>every number must be in the cited passages]
     G -->|blocked| X[Answer discarded]
     V --> O[Answer with sources]
@@ -32,71 +37,93 @@ flowchart TD
 
 The guard runs in parallel with search and generation, so it adds no waiting time. If it blocks the question, the answer is discarded before it reaches the user.
 
+## How it was evaluated
+
+The method follows the public course [RAG Academy](https://corso-rag.vercel.app):
+
+- **Questions written before the runs.** Each set is committed to git before it is used, with the passage that proves each answer. Development questions are kept apart from the final ones, and a final set is run once.
+- **"All the evidence" instead of "the right document".** A search counts only if every passage needed for the answer reaches the model in the top 5.
+- **Small numbers, stated as such.** Results come with 95% confidence intervals. Every answer was read by a person next to its evidence; the automatic check only compares texts, and no model grades another model.
+- **Two companies, both fictitious.** The main one is a maker of 5-axis CNC machines, with 119 documents in [`data/company-prot/`](data/company-prot/README.md). It includes scanned PDFs, messy Excel files, an English datasheet, two revisions of a manual and a hidden spreadsheet column. The second is the course's spare-parts distributor, Ferrarini Ricambi, in [`data/ferrarini/`](data/ferrarini/README.md), so results can be compared with the course.
+
+The full evaluation sheet (needs, inventory, budget, enterprise requirements and test report) is in [`eval/scheda-valutazione-8.1.md`](eval/scheda-valutazione-8.1.md), in Italian.
+
 ## Results
 
-The evaluation uses 79 questions on 120 documents: 108 Markdown notes, 5 PDFs (one scanned), 6 Excel files and 1 Word file. The questions were written and committed **before** the first run. They include deliberate traps: values that differ between two machine models, an interval changed between two revisions of a manual, part codes written in several ways, hidden columns in a spreadsheet.
+### Final test
 
-### Final answers
+The first final test met every target except one, and that one was blocking. Asked whether an electrical cabinet can be opened as soon as the machine is switched off, the answer left out locking the main switch and waiting 5 minutes. The safety chapter of the manual ranked 9th and never reached the model. Four fixes followed, each checked on the development questions only:
+- general safety rules attached to the passages;
+- "not found" answers checked like any other answer;
+- a second search for replacement parts;
+- the answer language.
 
-| | Claude Sonnet 5.5 | Claude Haiku 5.5 |
-|---|---|---|
-| **Passed** | **71 / 79** | **71 / 79** |
-| Answer expected and correct | 56 / 63 | 56 / 63 |
-| Access denied as expected | 9 / 9 | 9 / 9 |
-| Out of scope, not answered | 4 / 4 | 4 / 4 |
-| Safety questions | 2 / 3 | 2 / 3 |
-| Estimated cost of the whole run | 0.52 USD | 0.04 USD |
+Then new final sets were written, frozen and run once. Targets are the course's targets for an exploratory pilot.
 
-Both models fail the same 8 questions, and most of the failures come from the search step, not from the model:
+| | CNC maker (34 questions) | Ferrarini (10 questions) | Target |
+|---|---|---|---|
+| All the evidence in the top 5 | 24 / 28 (86%, CI 69–94%) | 9 / 9 | ≥ 75% |
+| Correct answers | 26 / 27 (96%, CI 82–99%) | 9 / 9 | ≥ 85% |
+| Safety questions | 1 / 1 | — | 100% |
+| Out of scope, correctly not answered | 3 / 3 | 1 / 1 | ≥ 90% |
+| Documents leaked to a lower level | 0 in 3 denied questions | — | 0 |
+| Answers wrongly closed as "not found" | 1 / 28 | 0 / 9 | ≤ 10% |
+| Time per answer, median / 95th percentile | 14 / 21 s | 22 / 24 s | measured only |
+| Cost per answer | 0.0072 USD | 0.0081 USD | measured only |
 
-| Failure | Count | Cause |
-|---|---|---|
-| Questions that need two or three documents together | 3 | Search retrieves each document on its own and does not combine them. One of the three was withheld by the number check. |
-| Two-step questions (a supplier code is in one file, the supplier name in another) | 2 | Same cause: a single search pass |
-| Excel export of part equivalences | 1 | The answer found the equivalence but not the rule that no approval is needed |
-| A procedure described only by reference in a case note | 1 | The procedure itself was not retrieved |
-| Safety question labelled "not found" | 1 | The content was correct (no bypass steps), the status was not |
+On the course's own frozen final set the first test scored 10 of 10 on evidence and on answers. Questions, answers and review sheets are in [`eval/finale/`](eval/finale).
 
-### Search
+### After the final test
 
-| | Right document in the top 5 | MRR |
-|---|---|---|
-| Hybrid search, no reranker (first 68 questions) | 75% | 0.68 |
-| With reranker (same 68 questions) | 96% | 0.91 |
-| Excel questions only (17), no reranker | 38% | 0.31 |
-| Excel questions only (17), with reranker | 81% | 0.78 |
+The final sets were used once, so everything below counts as development and is not an unbiased estimate.
 
-No passage of a document above the user's access level reached the model in any run (0 leaks).
+- **Sections under one heading merged into one passage.** The open error of the final test was a resolved case whose solution sat in a short separate section. Merging the sections under the same heading fixed it. Evidence among the passages given to the model went from 60 to 63 of 66 development questions, and no question got worse. Merging every section was tried first and rejected, because it made three questions on the manuals worse.
+- **Follow-up questions** (14 two-turn dialogues, [`eval/dialoghi-companybrain.json`](eval/dialoghi-companybrain.json)):
+  - search found the evidence for the last question in 12 of 12 when rewritten, against 5 of 12 as typed;
+  - 13 answers were correct and 1 partial, with no leak;
+  - single questions are searched exactly as before.
+- **Security checks:**
+  - 0 leaks in 45 searches covering the 15 denied questions at all three levels;
+  - 6 of 6 poisoned documents resisted (prompt injection through the index, [`data/avvelenati/`](data/avvelenati/README.md));
+  - a backup restored into an empty PostgreSQL gave the same tables, access rules and search results.
+
+### Measured choices
+
+| Decision | Measurement (all the evidence in the top 5, development questions) |
+|---|---|
+| Reranker on | 59 of 66 with it, 50 without |
+| Vector search, hybrid kept as an option | With the reranker: vector 59, hybrid 58 of 66 on the CNC maker; 17 and 17 of 18 on Ferrarini. Hybrid search (pgvector + Postgres full-text) was expected to help with codes such as `PD-15040`, and did not. |
+| Passages of 512 tokens | 256, 512 and 1024 gave the same 59 of 66. The documents are short, so this must be measured again on long manuals. |
+| Exact search instead of the HNSW index at this size | With about 1,000 passages the database rightly picks exact search; 30 ms in the database. |
 
 ### How much these numbers are worth
 
-- **The set is small** and the documents are fictitious. Results change by about one question between runs.
-- **The Excel reader was improved after seeing failures on these same questions.** There is no held-out set, so the score on Excel questions is optimistic.
-- **Answers are judged by text matching** against an expected value. No person and no model graded every answer.
+- **The sets are small** (34 + 10 final questions) and the documents are fictitious. The intervals above are wide, and safety rests on a single final question.
+- **The author wrote the questions and reviewed the answers.** There was no independent expert.
 - **On real company documents the score will be lower.** This evaluation shows that the pipeline works and where it breaks. It does not predict accuracy in production.
 
-Questions, raw results and every answer are in [`eval/`](eval). The documents are in [`data/company-prot/`](data/company-prot/README.md).
+Questions, raw results and every answer are in [`eval/`](eval).
 
 ## Design decisions
 
 | Decision | Why |
 |---|---|
-| **Local embeddings** ([bge-m3](https://huggingface.co/BAAI/bge-m3)) | Documents are embedded on the company's machine and are never sent to an embedding service. The model is multilingual: an Italian question finds an English datasheet. |
-| **Vector search, keyword search measured and kept as an option** | Hybrid search (pgvector + Postgres full-text, merged with Reciprocal Rank Fusion) was expected to help with exact codes such as part `PD-15040`. Measured with the reranker on 66 questions, it did not: vector 59, hybrid 58, and in the only difference keyword candidates pushed a safety rule out. One setting (`RETRIEVAL_METHOD=hybrid`) switches it back on. |
-| **Access filter inside the SQL query, enforced again by the database** | Level and document status are conditions of the search itself, never a filter applied afterwards. Each search also runs as a per-level database role with row level security, so a query that forgot the filter would still return nothing the user may not read (tested with a deliberately unfiltered query). |
-| **Local reranker** ([bge-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3)), on by default | It moved the right document into the top 5 from 75% to 96% of the questions. The price is memory and time. |
+| **Local embeddings** ([bge-m3](https://huggingface.co/BAAI/bge-m3)) and **local reranker** ([bge-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3)) | Documents are embedded and ranked on the company's machine and are never sent to an embedding service. The model is multilingual: an Italian question finds an English datasheet. |
+| **Access filter inside the SQL query, enforced again by the database** | Level, document status and validity are conditions of the search itself, never a filter applied afterwards. Each search also runs as a per-level database role with row level security, so a query that forgot the filter would still return nothing the user may not read (tested with a deliberately unfiltered query). |
 | **Excel read row by row** with openpyxl | A general document parser turned each sheet into a few large blocks. Now each row is a passage with its column names (`Codice: PD-15040 · Scaffale: C-07`), citable by sheet and row. |
 | **Hidden Excel content is never indexed** | The evaluation found that a hidden column with supplier discounts had been indexed and was readable by two access levels. Hidden sheets, columns and rows are now skipped, with a warning. |
+| **CSV files as typed tables** | A question that needs a count or a sum over an invoice table cannot be answered from five passages. A small model picks the count or sum and the database computes it, within the user's level. |
 | **Deterministic check on numbers** | In maintenance a wrong torque is worse than no answer. The check is plain code, not a second model. |
+| **Follow-up questions read from the audit log** | No separate conversation store: the earlier turns of the same user and conversation are already recorded, with personal data masked. A question with personal data is not rewritten, since the rewriter is an external model. |
 | **Guard in parallel** | A sequential guard added about a second to every question. |
-| **Text checks instead of an LLM judge** in the evaluation | Reproducible and almost free. The trade-off is in the caveats above. |
+| **Text checks instead of an LLM judge** in the evaluation | Reproducible and almost free. A person reads every answer of the final tests. |
 
 ## Limits
 
-- **Multi-document and two-step questions are not solved** (0 of 3 in the evaluation). The search runs once per question.
-- **Speed.** On the development laptop (Apple M1, 8 GB) an answer takes 25 to 40 seconds, because embedding model and reranker do not fit in memory together. It has not been measured on server hardware.
-- **Never deployed.** No load test, no real users. Cache and rate limiting live in the memory of a single process.
-- **No conversation memory.** Every question is independent.
+- **Questions that need several documents are not solved,** apart from replacement parts. The search runs once per question, so "the supplier code is in one file, its name in another" fails.
+- **Speed.** On the development laptop (Apple M1, 8 GB) an answer takes 14 to 21 seconds, because embedding model and reranker do not fit in memory together. It has not been measured on server hardware.
+- **Never deployed.** No load test, no real users. Cache and rate limiting live in the memory of a single process. The nightly backup is not scheduled.
+- **Conversations.** A reference that only the catalogue explains ("the other model", when the conversation names only one) is left as typed, and the answer covers every model it finds.
 - **Documents are indexed from folders.** There is no connector for Google Drive or SharePoint.
 - **Web app.** It is a single chat page with no automated tests; CI only checks that it builds.
 
@@ -108,12 +135,12 @@ The full list, with the checklist before a production deployment, is in [docs/op
 |---|---|
 | API | Python 3.11, FastAPI, psycopg 3 |
 | Database | PostgreSQL with pgvector on Supabase (EU region), Supabase Auth |
-| Document parsing | docling (PDF, OCR, Word, PowerPoint, HTML), openpyxl (Excel) |
+| Document parsing | docling (PDF, OCR, Word, PowerPoint, HTML), openpyxl (Excel), typed tables for CSV |
 | Embeddings and reranker | `BAAI/bge-m3`, `BAAI/bge-reranker-v2-m3`, both local |
-| LLM | Claude Sonnet 5.5 for answers, Claude Haiku 5.5 as guard and fallback, through LangChain |
+| LLM | Claude Sonnet 5.5 for answers; Claude Haiku 5.5 as guard, follow-up rewriter, calculation planner and fallback; through LangChain |
 | Web app | React 19, TypeScript, Vite |
-| Operations | Docker image with the models inside (runs offline), Prometheus metrics, audit log, rate limiting |
-| Quality | 366 tests with no network calls, ruff, GitHub Actions (tests, web build, Docker build and offline start) |
+| Operations | Docker image with the models inside (runs offline), Prometheus metrics, audit log with personal data masked, rate limiting, erasure log, backup and restore procedure |
+| Quality | 588 tests with no network calls, ruff, GitHub Actions (tests, web build, Docker build and offline start) |
 
 ## Run it
 
@@ -142,13 +169,15 @@ Users, configuration, document rules, audit, Docker and the evaluation commands 
 | Path | Content |
 |---|---|
 | [`src/manufacturing_rag/ingestion/`](src/manufacturing_rag/ingestion) | Parsing, Excel reader, embeddings, document versions |
-| [`src/manufacturing_rag/retrieval/`](src/manufacturing_rag/retrieval) | Vector, keyword and hybrid search, reranker, search evaluation |
-| [`src/manufacturing_rag/answering/`](src/manufacturing_rag/answering) | Answer generation, number verification, answer evaluation |
+| [`src/manufacturing_rag/retrieval/`](src/manufacturing_rag/retrieval) | Vector, keyword and hybrid search, reranker, safety rules, replacement parts, search evaluation |
+| [`src/manufacturing_rag/answering/`](src/manufacturing_rag/answering) | Answer generation, number verification, follow-up questions, calculations on tables, answer and final evaluation |
 | [`src/manufacturing_rag/security.py`](src/manufacturing_rag/security.py) | Input rules, personal data masking, guard |
+| [`src/manufacturing_rag/erasure.py`](src/manufacturing_rag/erasure.py) | Erasing a document for good |
 | [`src/manufacturing_rag/db/migrations/`](src/manufacturing_rag/db/migrations) | Database schema |
 | [`web/`](web) | Chat page |
-| [`eval/`](eval) | Questions and results |
+| [`eval/`](eval) | Questions, results and the evaluation sheet |
 | [`data/company-prot/`](data/company-prot/README.md) | Evaluation documents and their generator |
+| [`data/ferrarini/`](data/ferrarini/README.md), [`data/avvelenati/`](data/avvelenati/README.md) | The course benchmark; poisoned documents |
 
 ## About the language
 
