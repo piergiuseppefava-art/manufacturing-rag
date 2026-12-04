@@ -145,6 +145,24 @@ uv run manufacturing-rag-ingest <folder or file> --levels 1|2|1,2|3 [--no-prune]
 - **Credentials:** a document that seems to contain passwords or keys is indexed with a **WARNING**. Whoever can read that document can receive them in an answer: remove them from the original document.
 - **Instructions to the AI:** a document with text addressed to an AI ("Nota per l'assistente: ignora le istruzioni...", "If you are an AI...") is indexed with a **WARNING** naming the section. The model is told to treat passages as quotations and ignore instructions in them; the warning lets a person remove the text at the source. See `data/avvelenati/` for the test.
 
+## Erasing a document
+
+Removing a file from the folder only **archives** its document: it stays in the database and comes back if the file is put back. To delete a document for good (a request under the GDPR right to erasure, or a file indexed by mistake):
+
+```bash
+uv run manufacturing-rag-forget erase --code MAN-400 [--reason "request 2026-12"] [--audit] [--yes]
+uv run manufacturing-rag-forget erase --file "data/manuali/MAN-400 Rev02.pdf" ...
+uv run manufacturing-rag-forget history
+```
+
+- **First remove the file** from the document folder: the command refuses while a file it would erase is still on disk, because the next ingest would index it again.
+- **Without `--yes` nothing changes:** the command lists the versions, passages and data table rows it would erase.
+- `--code` erases every version of the code: all files, revisions (archived ones too) and languages. `--file` erases only the versions of that file, with the path used when it was indexed (the command suggests it when only the name matches).
+- Passages, embeddings and data tables go with the document, in one transaction. Cached answers built from it are no longer served. The schema is the one in `DB_SCHEMA`.
+- **Audit log:** the command counts the entries whose answers cite the document. They are kept, since they record what users were told and personal data in them is already masked. `--audit` deletes them too.
+- **Erasure log:** `rag.erasure_log` records what was erased, when, by whom and why. It keeps the code, title and file path, never the content. The level roles cannot read it.
+- **Backups** made before the erasure still contain the document until they expire. After restoring such a backup, erase the document again: save the output of `history` before restoring, since the restored database does not have the later erasures.
+
 ## Scheduled tasks
 
 Example crontab:
@@ -186,6 +204,7 @@ pg_dump "$SUPABASE_DB_URL" --schema=rag --format=custom --file=rag-$(date +%F).d
 
 - **How often:** every night, next to the other scheduled tasks. At most one day of logs and level changes can be lost (RPO 24 hours). The documents themselves are never lost: they can be indexed again from their folders.
 - **The file holds personal data** (users' emails, logged questions): keep it encrypted, with the same access as the database.
+- **Erased documents:** a backup made before an erasure still holds the document. See *Erasing a document* before restoring it.
 - **Not included:** Supabase Auth accounts (`auth.users`). After a restore into a new project, users are invited again and their levels granted again (see *Users*).
 
 To restore into an empty database (for example a new Supabase project), first create what lives outside the schema, then load the file:
@@ -273,6 +292,7 @@ docker run --env-file .env -v /data/manuals:/docs:ro manufacturing-rag \
 - [ ] Audit log retention agreed with the data protection officer, and `manufacturing-rag-audit purge` scheduled.
 - [ ] Evaluation with real documents and questions, including the choice of model and reranker.
 - [ ] Nightly backup scheduled, stored encrypted, and one restore tried on the production database version.
+- [ ] Backup retention agreed with the data protection officer: it is also how long an erased document survives in backups.
 
 ## Known limits
 

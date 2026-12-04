@@ -51,6 +51,7 @@ def test_migrations_are_applied_once(db_uri):
         "0007_validity_periods.sql",
         "0008_level_roles.sql",
         "0009_validity_in_the_query.sql",
+        "0010_erasure_log.sql",
     ]
     assert apply_migrations(db_uri) == []
 
