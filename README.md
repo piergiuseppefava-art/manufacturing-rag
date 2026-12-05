@@ -2,7 +2,7 @@
 
 A question-answering system over the internal documents of a manufacturing company. It answers **only from the documents**, cites the source of every statement, and shows each employee only what their access level allows.
 
-> **Status: prototype.** It has never run in a company. It was evaluated on the documents of a **fictitious** maker of 5-axis CNC machines, published in this repository together with the questions and the results, failures included.
+> **Status: prototype.** It has never run in a company. It was evaluated on the documents of a **demo company**, an invented maker of 5-axis CNC machines, published in this repository together with the questions and the results, failures included.
 
 <!-- DEMO VIDEO: goes here once recorded -->
 
@@ -44,7 +44,7 @@ The method follows the public course [RAG Academy](https://corso-rag.vercel.app)
 - **Questions written before the runs.** Each set is committed to git before it is used, with the passage that proves each answer. Development questions are kept apart from the final ones, and a final set is run once.
 - **"All the evidence" instead of "the right document".** A search counts only if every passage needed for the answer reaches the model in the top 5.
 - **Small numbers, stated as such.** Results come with 95% confidence intervals. Every answer was read by a person next to its evidence; the automatic check only compares texts, and no model grades another model.
-- **Two companies, both fictitious.** The main one is a maker of 5-axis CNC machines, with 119 documents in [`data/company-prot/`](data/company-prot/README.md). It includes scanned PDFs, messy Excel files, an English datasheet, two revisions of a manual and a hidden spreadsheet column. The second is the course's spare-parts distributor, Ferrarini Ricambi, in [`data/ferrarini/`](data/ferrarini/README.md), so results can be compared with the course.
+- **Two demo companies, neither of them real.** The main one is a maker of 5-axis CNC machines, with 119 documents in [`data/company-prot/`](data/company-prot/README.md). It includes scanned PDFs, messy Excel files, an English datasheet, two revisions of a manual and a hidden spreadsheet column. The second is the course's spare-parts distributor, Ferrarini Ricambi, in [`data/ferrarini/`](data/ferrarini/README.md), so results can be compared with the course.
 
 The full evaluation sheet (needs, inventory, budget, enterprise requirements and test report) is in [`eval/scheda-valutazione-8.1.md`](eval/scheda-valutazione-8.1.md), in Italian.
 
@@ -98,7 +98,7 @@ The final sets were used once, so everything below counts as development and is 
 
 ### How much these numbers are worth
 
-- **The sets are small** (34 + 10 final questions) and the documents are fictitious. The intervals above are wide, and safety rests on a single final question.
+- **The sets are small** (34 + 10 final questions) and the documents belong to a demo company. The intervals above are wide, and safety rests on a single final question.
 - **The author wrote the questions and reviewed the answers.** There was no independent expert.
 - **On real company documents the score will be lower.** This evaluation shows that the pipeline works and where it breaks. It does not predict accuracy in production.
 
@@ -181,6 +181,6 @@ Users, configuration, document rules, audit, Docker and the evaluation commands 
 
 ## About the language
 
-The fictitious company is Italian, so its documents, the evaluation questions and the column names of the question file are in Italian. The system answers in the language of the question, and the web app has an Italian/English switch.
+The demo company is Italian, so its documents, the evaluation questions and the column names of the question file are in Italian. The system answers in the language of the question, and the web app has an Italian/English switch.
 
 
