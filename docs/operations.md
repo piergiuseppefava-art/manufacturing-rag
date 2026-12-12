@@ -27,6 +27,18 @@ A user with no level assigned cannot use the service.
 
 The level is enforced twice. Every search and calculation filters by level in its own SQL, and it runs as the database role of that level (`rag_level_1`, `rag_level_2`, `rag_level_3`, created by migration 0008). Row level security on those roles returns only the rows the level may read, so a query that forgot its filter would still leak nothing. The roles cannot log in, cannot write, and cannot read users, the audit log or the query log. Cost measured on the evaluation set: about 36 ms more per search, with the same results.
 
+### Database role of the API
+
+The API connects as its own role, `rag_api` (migration 0012), not as the database owner. It can read users' levels and the index version, write and read back the audit log, and switch to the three level roles, the only way it reads documents. It cannot change documents, levels, the access log or past audit entries, so a flaw in the API cannot rewrite who may read what. Ingestion, user administration, erasure, migrations and evaluations keep the owner's connection, `SUPABASE_DB_URL`.
+
+Once per database, as the owner (the password stays out of the repository):
+
+```sql
+alter role rag_api login password '<a long random password>';
+```
+
+Then set `API_DB_URL` to the same connection string as `SUPABASE_DB_URL`, with user and password of `rag_api`. On the Supabase Session pooler the user name carries the project reference: `rag_api.<project-ref>`. With `APP_ENV=production` the API **does not start** without `API_DB_URL`, nor when that connection's role could change documents, passages or access levels: it stops with `UnsafeDatabaseRole` before loading the models. In any other environment it starts with `SUPABASE_DB_URL` and writes a warning.
+
 ## Requirements
 
 - Python 3.11 and [uv](https://docs.astral.sh/uv/)
@@ -43,7 +55,8 @@ Required:
 | Variable | Description |
 |---|---|
 | `ANTHROPIC_API_KEY` | Key of the LLM provider. `OPENAI_API_KEY` only with OpenAI models. |
-| `SUPABASE_DB_URL` | **Session pooler** connection string (port 5432). Do not use the Transaction pooler (6543). |
+| `SUPABASE_DB_URL` | **Session pooler** connection string (port 5432), as the database owner. Do not use the Transaction pooler (6543). |
+| `API_DB_URL` | The same connection as the `rag_api` role, used by the API only (see *Database role of the API*). Required with `APP_ENV=production`: without it the API does not start. In development the API falls back to `SUPABASE_DB_URL` with a warning. |
 | `APP_ENV` | `production` (default) or `development` |
 
 Main optional settings:
@@ -219,6 +232,10 @@ do $$ begin
         end if;
         execute format('grant %I to current_user', 'rag_level_' || level);
     end loop;
+    if not exists (select from pg_roles where rolname = 'rag_api') then
+        create role rag_api nologin noinherit;
+    end if;
+    grant rag_level_1, rag_level_2, rag_level_3 to rag_api;
 end $$;
 create extension if not exists vector;   -- in the same schema as the source (public on Supabase)
 create schema if not exists extensions;
@@ -228,7 +245,7 @@ create schema if not exists extensions;
 pg_restore --dbname "$NEW_DB_URL" --no-owner rag-2026-11-14.dump
 ```
 
-Expected errors: the link to `auth.users` when the target has no Supabase Auth, and `transaction_timeout` on PostgreSQL older than 17. Then point `SUPABASE_DB_URL` to the new database and start the API.
+Expected errors: the link to `auth.users` when the target has no Supabase Auth, and `transaction_timeout` on PostgreSQL older than 17. Then give `rag_api` its password again (see *Database role of the API*), point `SUPABASE_DB_URL` and `API_DB_URL` to the new database and start the API.
 
 **Tried on 2026-11-14:** backup in 4 s (1.4 MB); restored into an empty local PostgreSQL in under a second. Every table identical row by row, same RLS rules, indexes, permissions and triggers, the same documents visible at each level, and the same passages in the same order for all 28 questions of `eval/domande-companybrain-finale-2.json` (`eval/rapporti/ripristino-companybrain-finale2-2026-11-14.json`). The target was PostgreSQL 16 with pgvector 0.6, while Supabase runs 17 with 0.8.
 
@@ -299,6 +316,7 @@ docker run --env-file .env -v /data/manuals:/docs:ro manufacturing-rag \
 
 - [ ] In Supabase: turn off open sign-up of new users (*Authentication*).
 - [ ] `APP_ENV=production` (the default) and no `DEV_USER_LEVEL`.
+- [ ] `API_DB_URL` set to the `rag_api` role (without it the API refuses to start in production).
 - [ ] `METRICS_TOKEN` set, if monitoring is used.
 - [ ] Data processing agreement with the LLM providers. Check processing in the EU and data retention.
 - [ ] Audit log retention agreed with the data protection officer, and `manufacturing-rag-audit purge` scheduled.

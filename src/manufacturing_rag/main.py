@@ -21,6 +21,7 @@ from manufacturing_rag.audit import AuditEntry, AuditLog
 from manufacturing_rag.auth import AccessLevels, Authenticator, TokenVerifier, User, supabase_url
 from manufacturing_rag.cache import ResponseCache
 from manufacturing_rag.config import Settings, configure_langsmith, get_settings
+from manufacturing_rag.db.connection import excess_privileges
 from manufacturing_rag.models import (
     ChatRequest,
     ChatResponse,
@@ -56,11 +57,57 @@ audit: AuditLog | None = None
 CACHEABLE = ("answered", "not_found")
 
 
+class UnsafeDatabaseRole(RuntimeError):
+    """In production the API refuses a database role that can change
+    documents or access levels (0012_api_role.sql)."""
+
+
+ROLE_HELP = "docs/operations.md, 'Database role of the API'"
+
+
 def build_rag_service(settings: Settings) -> RagService | None:
-    """None without a database: /chat then answers 503."""
-    if settings.supabase_db_url is None:
+    """None without a database: /chat then answers 503.
+
+    In production, raises UnsafeDatabaseRole without API_DB_URL, or when its
+    role could change documents or access levels: the API does not start.
+    Elsewhere it starts and logs a warning.
+    """
+    if settings.supabase_db_url is None and settings.api_db_url is None:
         return None
-    return RagService.from_settings(settings)
+    if settings.api_db_url is None:
+        message = f"API_DB_URL is not set: the API would connect as the owner ({ROLE_HELP})"
+        if settings.is_production:
+            raise UnsafeDatabaseRole(message)
+        logger.warning(message)
+    url = settings.api_db_url or settings.supabase_db_url
+    service = RagService.from_settings(settings, url.get_secret_value())
+    try:
+        check_database_role(service.pool, settings)
+    except UnsafeDatabaseRole:
+        service.close()
+        raise
+    return service
+
+
+def check_database_role(pool, settings: Settings) -> None:
+    """The API should connect as rag_api, which cannot change documents or
+    access levels. Otherwise: UnsafeDatabaseRole in production, a warning
+    elsewhere. A check that cannot run is only logged."""
+    try:
+        with pool.connection() as conn:
+            tables = excess_privileges(conn)
+    except Exception:
+        logger.exception("could not check the privileges of the database role")
+        return
+    if not tables:
+        return
+    message = (
+        f"The API's database role can change {', '.join(tables)}: set API_DB_URL "
+        f"to a connection as rag_api ({ROLE_HELP})"
+    )
+    if settings.is_production:
+        raise UnsafeDatabaseRole(message)
+    logger.warning(message)
 
 
 def build_authenticator(settings: Settings, rag: RagService | None) -> Authenticator | None:

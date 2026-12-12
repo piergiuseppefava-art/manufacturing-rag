@@ -78,11 +78,14 @@ class RagService:
             self._iterative_scan = supports_iterative_scan(conn)
 
     @classmethod
-    def from_settings(cls, settings: Settings) -> "RagService":
-        """Loads the embedding (and reranker) model: takes seconds, run once."""
+    def from_settings(cls, settings: Settings, conninfo: str | None = None) -> "RagService":
+        """Loads the embedding (and reranker) model: takes seconds, run once.
+
+        `conninfo`: the database connection, SUPABASE_DB_URL by default."""
+        conninfo = conninfo or settings.supabase_db_url.get_secret_value()
         return cls(
             SecurePipeline.from_settings(settings),
-            create_pool(settings.supabase_db_url.get_secret_value(), schema=settings.db_schema),
+            create_pool(conninfo, schema=settings.db_schema),
             build_embedder(settings),
             AnswerGenerator.from_settings(settings),
             build_reranker(settings),

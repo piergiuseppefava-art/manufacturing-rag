@@ -42,7 +42,13 @@ class Settings(BaseSettings):
     followup_turns: int = Field(default=3, ge=1, le=10)
 
     # Database (Supabase Postgres with pgvector)
+    # The owner's connection: migrations, ingestion, users, erasure, evaluations.
     supabase_db_url: SecretStr | None = None
+    # The API's own connection, as the rag_api role (0012_api_role.sql): it
+    # reads documents only through the level roles and cannot change them,
+    # nor anyone's access level. Required with APP_ENV=production: the API
+    # does not start without it. Elsewhere it falls back to SUPABASE_DB_URL.
+    api_db_url: SecretStr | None = None
     # Which index to use: "rag" holds the company documents. A benchmark
     # corpus (e.g. the course's Ferrarini company) lives in its own schema so
     # its documents never mix with the company's: DB_SCHEMA=rag_ferrarini.
