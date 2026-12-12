@@ -25,7 +25,7 @@ p {
   --syn-glass-strong: rgba(234, 240, 255, 0.08);
   --syn-line: rgba(151, 172, 235, 0.16);
   --syn-radius: 14px;
-  --syn-font: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --syn-font: "DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 html {

@@ -142,6 +142,9 @@ class Settings(BaseSettings):
     # Development only (APP_ENV=development): level for requests without a
     # login token, to try the API without the web app.
     dev_user_level: int | None = Field(default=None, ge=1, le=3)
+    # The built web app (web/dist), served at / by the API itself; the page
+    # calls the API under /api. Unset: API only (the Docker image sets it).
+    web_dir: str | None = None
     host: str = "127.0.0.1"
     port: int = 8000
     log_level: str = "INFO"

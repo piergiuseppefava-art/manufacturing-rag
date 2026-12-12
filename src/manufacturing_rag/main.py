@@ -10,11 +10,13 @@ import jwt
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.staticfiles import StaticFiles
 from langchain_core.callbacks import get_usage_metadata_callback
 from prometheus_client import CONTENT_TYPE_LATEST
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
+from starlette.routing import Mount
 
 from manufacturing_rag.answering.generator import Citation
 from manufacturing_rag.audit import AuditEntry, AuditLog
@@ -143,8 +145,34 @@ def _services(request: Request) -> tuple[RagService | None, AuditLog | None]:
     return getattr(state, "rag", None), getattr(state, "audit", None)
 
 
+class ApiPrefix:
+    """/api/chat is /chat: the web app calls the API under /api, both from
+    the Vite development server and from the page this API serves."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and (
+            scope["path"] == "/api" or scope["path"].startswith("/api/")
+        ):
+            path = scope["path"][4:] or "/"
+            scope = {**scope, "path": path, "raw_path": path.encode()}
+        await self.app(scope, receive, send)
+
+
+def mount_web_app(app: FastAPI, directory: str) -> Mount:
+    """Serve the built web app (npm run build, web/dist) at /, after the API
+    routes: one origin for page and API, so no cross-origin requests."""
+    if not (Path(directory) / "index.html").is_file():
+        raise RuntimeError(f"WEB_DIR={directory} has no index.html: build the web app first")
+    app.mount("/", StaticFiles(directory=directory, html=True), name="web")
+    return app.routes[-1]
+
+
 app = FastAPI(title="Manufacturing RAG", version="1.0.0", lifespan=lifespan)
 app.state.limiter = limiter
+app.add_middleware(ApiPrefix)
 
 
 @app.exception_handler(RateLimitExceeded)
@@ -423,6 +451,11 @@ async def chat(
         processing_time_ms=round(elapsed_ms, 2),
         reference=reference,
     )
+
+
+# Last: a mount at / would otherwise answer before the routes below it.
+if settings.web_dir:
+    mount_web_app(app, settings.web_dir)
 
 
 def run() -> None:

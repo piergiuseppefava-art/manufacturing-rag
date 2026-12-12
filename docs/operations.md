@@ -129,6 +129,8 @@ npm run dev                              # http://localhost:5173, with the API r
 - **Level:** the page asks the API with `GET /me`; the table of levels is not readable from the browser.
 - **Key:** `web/.env` holds only the Supabase *publishable* key, which is meant to be in the browser. Database password and model keys stay in the API's `.env`.
 - **In development** the Vite server forwards `/api` to the API on this machine (`API_URL` for another address).
+- **In production** the API serves the built page itself (`npm run build`, then `WEB_DIR=web/dist`; the Docker image does this): page and API share one address, and the page calls the API under `/api`, as in development. The two public values of `web/.env` are read at build time: in Docker they are the build arguments `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+- **Font:** DM Sans ships with the page (`@fontsource-variable/dm-sans`). The page loads nothing from other sites, so no user's IP address goes to Google Fonts, and it works on a closed network (tested in `web/src/page.test.ts`).
 
 ## Documents
 
@@ -301,16 +303,19 @@ The documents used for the evaluation, from a fictitious company, are in [`data/
 ## Docker
 
 ```bash
-docker build --platform linux/amd64 -t manufacturing-rag .
+docker build --platform linux/amd64 -t manufacturing-rag \
+    --build-arg VITE_SUPABASE_URL=https://<project-ref>.supabase.co \
+    --build-arg VITE_SUPABASE_ANON_KEY=<publishable key> .
 docker run --env-file .env -p 8000:8000 manufacturing-rag
 docker run --env-file .env -v /data/manuals:/docs:ro manufacturing-rag \
     manufacturing-rag-ingest /docs --levels 1
 ```
 
 - The image already contains the models and runs **offline**.
+- It also contains the web app, served at `/` (see *Web app*).
 - It uses CPU-only PyTorch and a non-root user.
 - The reranker is included. For an image without it: `--build-arg RERANKER_MODEL=` (about 2 GB smaller, clearly worse search).
-- **Checked by CI on every push:** the build succeeds, embedding model and reranker load without network, and the API starts.
+- **Checked by CI on every push:** the build succeeds, embedding model and reranker load without network, the API starts, and it serves the page at `/` and the API under `/api`.
 
 ## Before production
 
