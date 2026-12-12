@@ -152,7 +152,8 @@ async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
 @app.exception_handler(Exception)
 async def unhandled_exception_handler(request: Request, exc: Exception):
     request_id = str(uuid.uuid4())
-    logger.error(f"Unhandled error [{request_id}]: {exc}")
+    # With the traceback: where it failed, not only what.
+    logger.error(f"Unhandled error [{request_id}]: {exc}", exc_info=exc)
     body = ErrorResponse(
         error="internal_error",
         detail=None if settings.is_production else str(exc),
