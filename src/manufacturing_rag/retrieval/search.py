@@ -1,9 +1,13 @@
-# Hybrid Search
-# Vector search (meaning, across languages) and keyword search (exact codes
-# such as E-4521 or 4500123456) run in one query and are merged with
-# Reciprocal Rank Fusion. Access level, document status, validity on the
-# day of the question and embedding model are filtered inside each search,
-# never after.
+# Search
+# One SQL query finds the candidate passages; the reranker, when on, puts
+# them in their final order. Three methods (METHODS):
+# - vector: meaning, across languages. The default (RETRIEVAL_METHOD): with
+#   the reranker it found every required passage in 59 of 66 development
+#   questions, against 58 for hybrid.
+# - keyword: Postgres full-text, for exact codes such as E-4521.
+# - hybrid: both lists merged with Reciprocal Rank Fusion.
+# Access level, document status, validity on the day of the question and
+# embedding model are filtered inside each search, never after.
 
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, replace
@@ -134,9 +138,11 @@ def supports_iterative_scan(conn: psycopg.Connection) -> bool:
     return tuple(int(part) for part in version.split(".")[:2]) >= (0, 8)
 
 
-# hybrid: both lists fused (the default). vector / keyword: one list only,
-# to measure what each method contributes (course lesson 2.7).
+# vector / keyword: one list only; hybrid: both, fused. The default is the
+# service's (Settings.retrieval_method); the others stay available to
+# measure what each method contributes (course lesson 2.7).
 METHODS = ("hybrid", "vector", "keyword")
+DEFAULT_METHOD = "vector"
 
 
 class Retriever:
@@ -155,7 +161,7 @@ class Retriever:
         candidates: int = 30,
         top_k: int = 5,
         iterative_scan: bool | None = None,
-        method: str = "hybrid",
+        method: str = DEFAULT_METHOD,
         ef_search: int = 100,
     ):
         if method not in METHODS:

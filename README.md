@@ -141,7 +141,7 @@ The full list, with the checklist before a production deployment, is in [docs/op
 | LLM | Claude Sonnet 5.5 for answers; Claude Haiku 5.5 as guard, follow-up rewriter, calculation planner and fallback; through LangChain |
 | Web app | React 19, TypeScript, Vite |
 | Operations | Docker image with the models inside (runs offline), Prometheus metrics, audit log with personal data masked, rate limiting, erasure log, backup and restore procedure |
-| Quality | 626 Python tests with no network calls, 15 web app tests, ruff, GitHub Actions (tests, web build and tests, Docker build and offline start) |
+| Quality | 627 Python tests with no network calls, 15 web app tests, ruff, GitHub Actions (tests, web build and tests, Docker build and offline start) |
 
 ## Run it
 

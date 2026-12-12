@@ -72,7 +72,7 @@ def test_vector_search_finds_relevant_passage(conn, library):
 def test_keyword_search_finds_exact_code(conn, library):
     # Constant vectors: only keyword search can single out the right alarm.
     embedder = library(ConstantEmbedder())
-    passages = Retriever(conn, embedder).search("E-4521", 1)
+    passages = Retriever(conn, embedder, method="hybrid").search("E-4521", 1)
 
     assert passages[0].content == "Allarme E-4521: pressione olio insufficiente"
 
@@ -88,7 +88,7 @@ def test_exact_code_match_wins_a_tie_between_methods(conn):
     add_document(conn, "pressa-3", [a], [1], embedder)
     add_document(conn, "pressa-4", [b], [1], embedder)
 
-    passages = Retriever(conn, embedder).search(query, 1)
+    passages = Retriever(conn, embedder, method="hybrid").search(query, 1)
 
     assert passages[0].title == "pressa-4"
     assert passages[0].score == passages[1].score
@@ -211,6 +211,22 @@ def test_with_a_pool_the_connection_is_free_while_the_reranker_runs(db_uri, conn
     assert passages[0].content == "Allarme E-4522: temperatura motore elevata"
 
 
+# === Default method ===
+
+
+def test_the_retriever_default_is_the_service_default():
+    """The comments of search.py describe one default: Retriever, the
+    setting RETRIEVAL_METHOD and DEFAULT_METHOD must not drift apart."""
+    import inspect
+
+    from manufacturing_rag.config import Settings
+    from manufacturing_rag.retrieval.search import DEFAULT_METHOD, METHODS
+
+    default = inspect.signature(Retriever).parameters["method"].default
+    assert default == DEFAULT_METHOD == Settings.model_fields["retrieval_method"].default
+    assert DEFAULT_METHOD in METHODS
+
+
 # === Reranker setting ===
 
 
@@ -239,7 +255,7 @@ def test_vector_only_ignores_exact_words(conn, library):
     # Constant vectors: every chunk is equally near, so the keyword match
     # cannot be singled out without keyword search.
     embedder = library(ConstantEmbedder())
-    hybrid = Retriever(conn, embedder, top_k=10).search("E-4521", 1)
+    hybrid = Retriever(conn, embedder, method="hybrid", top_k=10).search("E-4521", 1)
     vector = Retriever(conn, embedder, method="vector", top_k=10).search("E-4521", 1)
 
     assert hybrid[0].content == "Allarme E-4521: pressione olio insufficiente"
