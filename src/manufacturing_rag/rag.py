@@ -85,7 +85,7 @@ class RagService:
         conninfo = conninfo or settings.supabase_db_url.get_secret_value()
         return cls(
             SecurePipeline.from_settings(settings),
-            create_pool(conninfo, schema=settings.db_schema),
+            create_pool(conninfo, max_size=settings.db_pool_size, schema=settings.db_schema),
             build_embedder(settings),
             AnswerGenerator.from_settings(settings),
             build_reranker(settings),

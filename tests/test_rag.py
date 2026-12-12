@@ -314,3 +314,47 @@ async def test_rewritten_question_reads_only_the_users_level(conn, make_service,
     await service.ask(question, 1)
 
     assert {p.title for p in generator.received[0]} == {"manuale-produzione"}
+
+
+# === Database pool ===
+
+
+class _PoolCreated(Exception):
+    pass
+
+
+def test_the_pool_size_comes_from_the_settings(monkeypatch):
+    from manufacturing_rag import rag as rag_module
+    from manufacturing_rag.config import Settings
+
+    monkeypatch.setenv("DB_POOL_SIZE", "12")
+    settings = Settings(anthropic_api_key="test-key", supabase_db_url="postgresql://x@h/db")
+    assert settings.db_pool_size == 12
+
+    def capture(conninfo, max_size, schema):
+        raise _PoolCreated((conninfo, max_size, schema))
+
+    # Stops at the pool, before any model is loaded.
+    monkeypatch.setattr(rag_module, "create_pool", capture)
+    with pytest.raises(_PoolCreated) as created:
+        rag_module.RagService.from_settings(settings, "postgresql://api@h/db")
+    assert created.value.args[0] == ("postgresql://api@h/db", 12, "rag")
+
+
+def test_the_pool_opens_at_most_that_many_connections(db_uri):
+    pool = create_pool(db_uri, max_size=3)
+    try:
+        assert pool.max_size == 3
+    finally:
+        pool.close()
+
+
+@pytest.mark.parametrize("size", ["0", "101"])
+def test_the_pool_size_has_bounds(monkeypatch, size):
+    from pydantic import ValidationError
+
+    from manufacturing_rag.config import Settings
+
+    monkeypatch.setenv("DB_POOL_SIZE", size)
+    with pytest.raises(ValidationError):
+        Settings(anthropic_api_key="test-key")

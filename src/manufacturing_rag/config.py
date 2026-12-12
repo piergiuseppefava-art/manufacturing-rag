@@ -49,6 +49,10 @@ class Settings(BaseSettings):
     # nor anyone's access level. Required with APP_ENV=production: the API
     # does not start without it. Elsewhere it falls back to SUPABASE_DB_URL.
     api_db_url: SecretStr | None = None
+    # Connections the API keeps to the database, at most. A request holds one
+    # only for its queries (not while the reranker runs). Keep it within the
+    # connection limit of the database plan.
+    db_pool_size: int = Field(default=5, ge=1, le=100)
     # Which index to use: "rag" holds the company documents. A benchmark
     # corpus (e.g. the course's Ferrarini company) lives in its own schema so
     # its documents never mix with the company's: DB_SCHEMA=rag_ferrarini.

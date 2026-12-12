@@ -57,6 +57,7 @@ Required:
 | `ANTHROPIC_API_KEY` | Key of the LLM provider. `OPENAI_API_KEY` only with OpenAI models. |
 | `SUPABASE_DB_URL` | **Session pooler** connection string (port 5432), as the database owner. Do not use the Transaction pooler (6543). |
 | `API_DB_URL` | The same connection as the `rag_api` role, used by the API only (see *Database role of the API*). Required with `APP_ENV=production`: without it the API does not start. In development the API falls back to `SUPABASE_DB_URL` with a warning. |
+| `DB_POOL_SIZE` | Connections the API keeps to the database, at most (default 5). A request holds one only for its queries, not while the reranker runs. Keep it within the connection limit of the database plan. |
 | `APP_ENV` | `production` (default) or `development` |
 
 Main optional settings:
