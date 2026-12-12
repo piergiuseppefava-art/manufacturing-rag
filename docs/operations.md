@@ -341,8 +341,9 @@ docker run --env-file .env -v /data/manuals:/docs:ro manufacturing-rag \
 ```bash
 uv run pytest      # tests call no LLM and no external service; they use a temporary local Postgres
 uv run ruff check src tests && uv run ruff format src tests
+cd web && npm test # the web app's API client
 ```
 
 The code that answers questions is in `src/manufacturing_rag` (`ingestion`, `retrieval`, `answering`); the evaluation tools (`manufacturing-rag-eval*`, `-final`, `-scale`) are in `src/manufacturing_rag/evaluation` and never run when the API answers.
 
-CI (GitHub Actions) runs ruff and the tests, builds the web app, builds the Docker image and checks that embedding model and reranker load without network and that the API starts.
+CI (GitHub Actions) runs ruff and the tests, builds and tests the web app, builds the Docker image and checks that embedding model and reranker load without network and that the API starts.

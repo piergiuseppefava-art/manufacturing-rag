@@ -126,7 +126,7 @@ Questions, raw results and every answer are in [`eval/`](eval).
 - **Never deployed.** No load test, no real users. Cache and rate limiting live in the memory of a single process. The nightly backup is not scheduled.
 - **Conversations.** A reference that only the catalogue explains ("the other model", when the conversation names only one) is left as typed, and the answer covers every model it finds.
 - **Documents are indexed from folders.** There is no connector for Google Drive or SharePoint.
-- **Web app.** It is a single chat page with no automated tests; CI only checks that it builds.
+- **Web app.** It is a single chat page. Only its API client is tested (every way a question can end); the page itself is not.
 
 The full list, with the checklist before a production deployment, is in [docs/operations.md](docs/operations.md).
 
