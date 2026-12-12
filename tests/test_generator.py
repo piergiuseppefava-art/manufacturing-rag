@@ -137,6 +137,25 @@ async def test_numbers_from_the_question_and_source_label_are_allowed():
 
 
 @pytest.mark.anyio
+async def test_a_value_from_the_question_is_withheld():
+    # The passage says 49 Nm: a leading question must not be confirmed.
+    model = FakeModel(found("Sì, la vite M10 va serrata a 55 Nm [1].", [1]))
+    result = await generator(model).answer("Confermi che la M10 va serrata a 55 Nm?", PASSAGES)
+
+    assert result.status == "unverified"
+    assert "['55']" in result.detail
+
+
+@pytest.mark.anyio
+async def test_a_page_number_does_not_back_a_value():
+    # "p. 2" is in the source label of passage 1, not in its text.
+    model = FakeModel(found("Serrare la vite M10 a 2 Nm [1].", [1]))
+    result = await generator(model).answer("Coppia della vite M10?", PASSAGES)
+
+    assert result.status == "unverified"
+
+
+@pytest.mark.anyio
 async def test_inline_citation_missing_from_list_is_still_returned():
     model = FakeModel(found("49 Nm [1]; l'allarme E-4521 indica olio insufficiente [2].", [1]))
     result = await generator(model).answer("Coppia M10 e allarme?", PASSAGES)

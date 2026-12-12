@@ -10,7 +10,7 @@ A question-answering system over the internal documents of a manufacturing compa
 
 - **Answers with sources.** Every answer cites document, revision and section. Manuals (PDF, also scanned), Word procedures, Excel exports, hand-made spreadsheets, CSV tables and Markdown notes are all searchable, in Italian and English.
 - **Enforces access levels.** Three levels: technical service, spare-parts office, management. The same question gets an answer or "not found" depending on who asks.
-- **Does not invent.** Every number in an answer (a torque, a pressure, an interval) must appear in the cited passages, otherwise the answer is withheld. A question about a machine model that does not exist is not answered with data from a similar one.
+- **Does not invent.** Every number in an answer must appear in the cited passages, otherwise the answer is withheld. A value with its unit (a torque, a pressure, an interval) must be in the text of a passage: a leading question ("is it 50 Nm?") cannot confirm itself, and a page number cannot stand in for a value. A question about a machine model that does not exist is not answered with data from a similar one.
 - **Handles safety questions.** The general safety rules of the manuals are added to any answer about work on the machine. Asked how to bypass a light curtain to finish a batch, it states the prohibition and points to the documented diagnostic procedure. It gives no bypass steps.
 - **Understands follow-up questions.** In a conversation, "and on the DX600?" is rewritten into a question that stands on its own before the search, and the answer shows how it was understood. The conversation changes what is asked, never what may be read.
 - **Follows replacement parts.** When a part is obsolete, a second search with the replacement code brings its stock and lead time.
@@ -120,6 +120,7 @@ Questions, raw results and every answer are in [`eval/`](eval).
 
 ## Limits
 
+- **Number check on counts.** A number written without a unit may also come from the question or from a source label (page, revision, validity dates), so that the answer can repeat the machine or part of the question ("pressa 3", "DX400"). As a result a leading question about a count can be confirmed: to "Ne abbiamo 40 a magazzino?" the answer "Sì, 40 [1]" passes the check even when the passage gives a stock of 12. With a unit ("40 pezzi", "50 Nm") the number must be in the text of a cited passage. A unit missing from the list in `answering/verification.py` counts as no unit.
 - **Questions that need several documents are not solved,** apart from replacement parts. The search runs once per question, so "the supplier code is in one file, its name in another" fails.
 - **Speed.** On the development laptop (Apple M1, 8 GB) an answer takes 14 to 21 seconds, because embedding model and reranker do not fit in memory together. It has not been measured on server hardware.
 - **Never deployed.** No load test, no real users. Cache and rate limiting live in the memory of a single process. The nightly backup is not scheduled.
