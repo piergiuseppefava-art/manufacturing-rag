@@ -145,3 +145,46 @@ def test_superseded_table_is_not_counted(tables, tmp_path):
     (tmp_path / "fatture.csv").write_text(FATTURE.splitlines()[0] + "\n" + FATTURE.splitlines()[1])
     ingestor.ingest(tmp_path / "fatture.csv", [1, 2])
     assert calculate(tables, Calculation("fatture", "count_rows"), 1).value == 1
+
+
+# === Tables with the same file name ===
+
+FATTURE_2025 = """numero_fattura,data,codice_cliente,cliente,imponibile
+2025/0001,2025-03-10,1002,Trattori Lanzarin,40
+"""
+
+
+@pytest.fixture
+def same_name(tables, tmp_path):
+    """A second fatture.csv in another folder, readable by level 2 only."""
+    settings = get_settings()
+    ingestor = Ingestor(
+        tables,
+        DocumentParser(WordTokenizer()),
+        FakeEmbedder(),
+        settings.doc_code_pattern,
+        settings.revision_pattern,
+    )
+    folder = tmp_path / "archivio-2025"
+    folder.mkdir()
+    (folder / "fatture.csv").write_text(FATTURE_2025)
+    ingestor.ingest(folder / "fatture.csv", [2])
+    return tables
+
+
+def test_tables_with_the_same_name_are_told_apart_by_their_folder(same_name, tmp_path):
+    names = {t.name for t in readable_tables(same_name, 2)}
+    assert names == {f"fatture ({tmp_path.name})", "fatture (archivio-2025)"}
+    # A level that reads only one of them sees the plain name.
+    assert {t.name for t in readable_tables(same_name, 1)} == {"fatture"}
+
+
+def test_a_calculation_counts_one_table_never_both(same_name, tmp_path):
+    def total(table, level):
+        return calculate(same_name, Calculation(table, "sum", "imponibile"), level).value
+
+    assert total(f"fatture ({tmp_path.name})", 2) == Decimal("1357.50")
+    assert total("fatture (archivio-2025)", 2) == Decimal("40")
+    assert total("fatture", 1) == Decimal("1357.50")
+    with pytest.raises(CalculationError, match="no table named 'fatture'"):
+        total("fatture", 2)  # ambiguous at level 2: not summed over both files

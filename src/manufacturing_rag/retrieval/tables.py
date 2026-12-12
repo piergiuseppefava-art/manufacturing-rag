@@ -8,9 +8,10 @@
 # number in an answer can be traced to exactly what was computed
 # (lesson 1.3: "for a count you need period, column and operation").
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from decimal import Decimal
+from pathlib import PurePath
 from typing import Literal
 
 import psycopg
@@ -115,7 +116,7 @@ def readable_tables(conn: psycopg.Connection, user_level: int | None) -> list[Ta
             """,
             (user_level,),
         ).fetchall()
-    return [
+    tables = [
         TableInfo(
             name,
             {c["name"]: c["type"] for c in columns},
@@ -126,6 +127,31 @@ def readable_tables(conn: psycopg.Connection, user_level: int | None) -> list[Ta
         )
         for name, columns, row_count, document_id, source_id in rows
     ]
+    return _unique_names(tables)
+
+
+def _unique_names(tables: list[TableInfo]) -> list[TableInfo]:
+    """Tables that share a file name (fatture.csv in two folders) are named
+    after their folder: "fatture (archivio-2025)". Calculations pick a table
+    by this name, so one name never stands for the rows of two files. With
+    the same folder name too, the document id tells them apart."""
+    by_name: dict[str, list[TableInfo]] = {}
+    for table in tables:
+        by_name.setdefault(table.name, []).append(table)
+    renamed: dict[int, str] = {}
+    for name, group in by_name.items():
+        if len(group) == 1:
+            continue
+        folders = [PurePath(t.source_id).parent.parts for t in group]
+        for depth in range(1, max(len(f) for f in folders) + 1):
+            labels = ["/".join(f[-depth:]) for f in folders]
+            if all(labels) and len(set(labels)) == len(labels):
+                break
+        else:
+            labels = [f"documento {t.document_id}" for t in group]
+        for table, label in zip(group, labels, strict=True):
+            renamed[table.document_id] = f"{name} ({label})"
+    return [replace(t, name=renamed.get(t.document_id, t.name)) for t in tables]
 
 
 def calculate(
@@ -161,7 +187,9 @@ def calculate(
     conditions = [
         sql.SQL("d.status = 'active'"),
         sql.SQL("can_read(d.allowed_levels, {}::smallint)").format(sql.Literal(user_level)),
-        sql.SQL("t.name = {}").format(sql.Literal(c.table)),
+        # The table's own document: another file with the same name is
+        # another table (see _unique_names).
+        sql.SQL("d.id = {}").format(sql.Literal(table.document_id)),
     ]
     if c.date_from:
         conditions.append(
