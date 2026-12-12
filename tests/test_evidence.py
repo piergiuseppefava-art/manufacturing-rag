@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from manufacturing_rag.retrieval.evidence import (
+from manufacturing_rag.evaluation.evidence import (
     Evidence,
     Question,
     evaluate,
@@ -129,7 +129,7 @@ def test_json_report_keeps_configuration_and_texts():
 def test_course_counts_are_checked_on_the_data():
     from datetime import date
 
-    from manufacturing_rag.retrieval.evidence import check_calculations
+    from manufacturing_rag.evaluation.evidence import check_calculations
     from manufacturing_rag.retrieval.tables import CalculationResult
 
     single = Question(
@@ -179,7 +179,7 @@ def test_course_counts_are_checked_on_the_data():
 
 
 def test_counts_that_cannot_run_are_reported_not_fatal():
-    from manufacturing_rag.retrieval.evidence import check_calculations
+    from manufacturing_rag.evaluation.evidence import check_calculations
     from manufacturing_rag.retrieval.tables import CalculationError
 
     q = Question(
@@ -251,7 +251,7 @@ def test_denied_questions_report_leaks_and_use_the_asking_level():
 def test_search_reconnects_once_when_the_server_drops_the_connection():
     import psycopg
 
-    from manufacturing_rag.retrieval.evidence import ReconnectingSearch
+    from manufacturing_rag.evaluation.evidence import ReconnectingSearch
 
     opened = []
 

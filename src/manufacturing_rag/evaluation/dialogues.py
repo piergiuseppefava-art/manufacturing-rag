@@ -19,9 +19,9 @@ import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from manufacturing_rag.answering.final import _git_state, auto_check
 from manufacturing_rag.audit import Turn
-from manufacturing_rag.retrieval.evidence import Question, _evidence, contains, document_name
+from manufacturing_rag.evaluation.evidence import Question, _evidence, contains, document_name
+from manufacturing_rag.evaluation.final import _git_state, auto_check
 from manufacturing_rag.retrieval.search import Passage
 
 # Statuses whose answer enters the conversation, as in the audit log.

@@ -19,7 +19,7 @@ import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from manufacturing_rag.retrieval.evidence import Question, load_questions, wilson_interval
+from manufacturing_rag.evaluation.evidence import Question, load_questions, wilson_interval
 
 REVIEW_COLUMNS = [
     "id",
@@ -71,7 +71,7 @@ class FinalRecord:
 
 def auto_check(q: Question, status: str, text: str, cited_documents: list[str]) -> str:
     """First pass on text, never the verdict: "ok" or the reason it looks wrong."""
-    from manufacturing_rag.answering.evaluate import contains_expected
+    from manufacturing_rag.evaluation.answers import contains_expected
 
     if q.expected == "negato":
         leaked = [d for d in cited_documents if any(f in d for f in q.forbidden)]

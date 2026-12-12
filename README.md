@@ -170,8 +170,9 @@ Users, configuration, document rules, audit, Docker and the evaluation commands 
 | Path | Content |
 |---|---|
 | [`src/manufacturing_rag/ingestion/`](src/manufacturing_rag/ingestion) | Parsing, Excel reader, embeddings, document versions |
-| [`src/manufacturing_rag/retrieval/`](src/manufacturing_rag/retrieval) | Vector, keyword and hybrid search, reranker, safety rules, replacement parts, search evaluation |
-| [`src/manufacturing_rag/answering/`](src/manufacturing_rag/answering) | Answer generation, number verification, follow-up questions, calculations on tables, answer and final evaluation |
+| [`src/manufacturing_rag/retrieval/`](src/manufacturing_rag/retrieval) | Vector, keyword and hybrid search, reranker, safety rules, replacement parts |
+| [`src/manufacturing_rag/answering/`](src/manufacturing_rag/answering) | Answer generation, number verification, follow-up questions, calculations on tables |
+| [`src/manufacturing_rag/evaluation/`](src/manufacturing_rag/evaluation) | Evaluation tools: search, evidence, answers, final test, dialogues, poisoning, scale |
 | [`src/manufacturing_rag/security.py`](src/manufacturing_rag/security.py) | Input rules, personal data masking, guard |
 | [`src/manufacturing_rag/erasure.py`](src/manufacturing_rag/erasure.py) | Erasing a document for good |
 | [`src/manufacturing_rag/db/migrations/`](src/manufacturing_rag/db/migrations) | Database schema |

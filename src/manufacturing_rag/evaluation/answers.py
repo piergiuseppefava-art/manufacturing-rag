@@ -4,7 +4,7 @@
 # of its access level would get it. Several models can be compared: the search
 # runs once per question and every model receives the same passages.
 #
-# Input: the CSV of retrieval/evaluate.py. An answer passes when
+# Input: the CSV of evaluation/retrieval.py. An answer passes when
 #   trovato       it is a verified answer, contains risposta_attesa and cites
 #                 one of the expected documents; "PD-12030 + 30" in
 #                 risposta_attesa means both values must be there
@@ -30,7 +30,7 @@ from pathlib import Path
 
 from manufacturing_rag.answering.generator import GeneratedAnswer
 from manufacturing_rag.answering.verification import numbers_in
-from manufacturing_rag.retrieval.evaluate import (
+from manufacturing_rag.evaluation.retrieval import (
     DENIED,
     EXPECTATIONS,
     OUT_OF_SCOPE,

@@ -2,14 +2,14 @@ from pathlib import Path
 
 import pytest
 
-from manufacturing_rag.answering.dialogues import (
+from manufacturing_rag.answering.generator import Citation, GeneratedAnswer
+from manufacturing_rag.evaluation.dialogues import (
     evidence_found,
     leaked,
     load_dialogues,
     play,
     summary,
 )
-from manufacturing_rag.answering.generator import Citation, GeneratedAnswer
 from manufacturing_rag.rag import RagResult
 from manufacturing_rag.retrieval.search import Passage
 

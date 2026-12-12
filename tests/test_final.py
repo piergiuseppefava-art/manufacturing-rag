@@ -1,4 +1,5 @@
-from manufacturing_rag.answering.final import (
+from manufacturing_rag.evaluation.evidence import Evidence, Question
+from manufacturing_rag.evaluation.final import (
     REVIEW_COLUMNS,
     Cited,
     FinalRecord,
@@ -6,7 +7,6 @@ from manufacturing_rag.answering.final import (
     review_rows,
     summary,
 )
-from manufacturing_rag.retrieval.evidence import Evidence, Question
 
 
 def question(expected="trovato", answer="22", forbidden=(), qid="f01", category="manuale-pdf"):

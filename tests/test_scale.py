@@ -1,4 +1,4 @@
-from manufacturing_rag.retrieval.scale import (
+from manufacturing_rag.evaluation.scale import (
     estimated_bytes,
     percentile,
     recall_at,
@@ -40,7 +40,7 @@ def test_space_estimate_matches_the_course_measurement():
 def test_measurement_connections_never_reuse_saved_plans(db_uri):
     """A saved plan ignores later settings: exact and HNSW would look the same."""
     from manufacturing_rag.db.connection import connect
-    from manufacturing_rag.retrieval.scale import _no_saved_plans
+    from manufacturing_rag.evaluation.scale import _no_saved_plans
 
     with connect(db_uri) as conn:
         _no_saved_plans(conn)

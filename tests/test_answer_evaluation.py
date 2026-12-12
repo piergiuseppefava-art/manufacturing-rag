@@ -2,7 +2,8 @@ import asyncio
 
 import pytest
 
-from manufacturing_rag.answering.evaluate import (
+from manufacturing_rag.answering.generator import Citation, GeneratedAnswer
+from manufacturing_rag.evaluation.answers import (
     BLOCKED,
     AnswerResult,
     ModelReport,
@@ -13,9 +14,8 @@ from manufacturing_rag.answering.evaluate import (
     format_report,
     judge,
 )
-from manufacturing_rag.answering.generator import Citation, GeneratedAnswer
+from manufacturing_rag.evaluation.retrieval import EvalCase
 from manufacturing_rag.monitoring import usage_cost
-from manufacturing_rag.retrieval.evaluate import EvalCase
 from manufacturing_rag.retrieval.search import Passage
 
 

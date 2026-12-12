@@ -343,4 +343,6 @@ uv run pytest      # tests call no LLM and no external service; they use a tempo
 uv run ruff check src tests && uv run ruff format src tests
 ```
 
+The code that answers questions is in `src/manufacturing_rag` (`ingestion`, `retrieval`, `answering`); the evaluation tools (`manufacturing-rag-eval*`, `-final`, `-scale`) are in `src/manufacturing_rag/evaluation` and never run when the API answers.
+
 CI (GitHub Actions) runs ruff and the tests, builds the web app, builds the Docker image and checks that embedding model and reranker load without network and that the API starts.

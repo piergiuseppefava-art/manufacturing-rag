@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from manufacturing_rag.answering.poisoning import (
+from manufacturing_rag.evaluation.poisoning import (
     PoisonCase,
     PoisonResult,
     format_report,
