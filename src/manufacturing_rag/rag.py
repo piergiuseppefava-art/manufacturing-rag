@@ -191,25 +191,27 @@ class RagService:
         return self._search(question, user_level)
 
     def _search(self, question: str, user_level: int):
+        # The retriever takes a connection from the pool only for its queries:
+        # none is held while the reranker runs, so another request can search.
+        retriever = Retriever(
+            self.pool,
+            self.embedder,
+            self.reranker,
+            self.candidates,
+            self.top_k,
+            iterative_scan=self._iterative_scan,
+            method=self.method,
+            ef_search=self.ef_search,
+        )
+        passages = retriever.search(question, user_level)
+        # Replacement parts first: their documents may carry safety notes too.
+        passages = self.replacements.extend(
+            lambda q, level: retriever.search(q, level, top_k=self.replacements.candidates),
+            question,
+            passages,
+            user_level,
+        )
         with self.pool.connection() as conn:
-            retriever = Retriever(
-                conn,
-                self.embedder,
-                self.reranker,
-                self.candidates,
-                self.top_k,
-                iterative_scan=self._iterative_scan,
-                method=self.method,
-                ef_search=self.ef_search,
-            )
-            passages = retriever.search(question, user_level)
-            # Replacement parts first: their documents may carry safety notes too.
-            passages = self.replacements.extend(
-                lambda q, level: retriever.search(q, level, top_k=self.replacements.candidates),
-                question,
-                passages,
-                user_level,
-            )
             return self.safety.attach(conn, self.embedder, question, passages, user_level)
 
     def _tables(self, user_level: int) -> list[TableInfo]:

@@ -49,10 +49,6 @@ def _rate_limit_key(request: Request) -> str:
 limiter = Limiter(key_func=_rate_limit_key)
 bearer = HTTPBearer(auto_error=False)
 
-rag: RagService | None = None
-authenticator: Authenticator | None = None
-audit: AuditLog | None = None
-
 # Only complete outcomes are cached; failures are retried on the next request.
 CACHEABLE = ("answered", "not_found")
 
@@ -127,16 +123,24 @@ def build_audit_log(rag: RagService | None) -> AuditLog | None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global rag, authenticator, audit
+    # Services live on app.state for the life of the application; endpoints
+    # read them from the request (see _services).
     # Loads the embedding model (seconds): off the event loop.
     rag = await asyncio.to_thread(build_rag_service, settings)
-    authenticator = build_authenticator(settings, rag)
-    audit = build_audit_log(rag)
+    app.state.rag = rag
+    app.state.authenticator = build_authenticator(settings, rag)
+    app.state.audit = build_audit_log(rag)
     logger.info("Application started")
     yield
     if rag is not None:
         rag.close()
     logger.info("Application shutting down")
+
+
+def _services(request: Request) -> tuple[RagService | None, AuditLog | None]:
+    """The document service and the audit log of this application."""
+    state = request.app.state
+    return getattr(state, "rag", None), getattr(state, "audit", None)
 
 
 app = FastAPI(title="Manufacturing RAG", version="1.0.0", lifespan=lifespan)
@@ -181,6 +185,7 @@ async def current_user(
                 headers={"WWW-Authenticate": "Bearer"},
             )
     else:
+        authenticator: Authenticator | None = getattr(request.app.state, "authenticator", None)
         if authenticator is None:
             raise HTTPException(status_code=503, detail="Authentication is not configured")
         try:
@@ -212,7 +217,7 @@ def require_metrics_token(
         raise HTTPException(status_code=401, detail="Invalid metrics token")
 
 
-def _record(entry: AuditEntry) -> None:
+def _record(audit: AuditLog | None, entry: AuditEntry) -> None:
     """Write to the audit log; a failure is logged, never shown to the user."""
     if audit is None:
         return
@@ -238,7 +243,8 @@ def _source(citation: Citation) -> Source:
 
 
 @app.get("/health", response_model=HealthResponse)
-async def health():
+async def health(request: Request):
+    rag, _ = _services(request)
     checks = {"rag": "ready" if rag else "not_configured"}
     if rag is not None:
         try:
@@ -268,7 +274,9 @@ async def me(request: Request, user: User = Depends(current_user)):
     return MeResponse(email=user.email, level=user.level)
 
 
-async def _standalone(message: str, thread_id: str | None, user: User) -> str:
+async def _standalone(
+    rag: RagService, audit: AuditLog | None, message: str, thread_id: str | None, user: User
+) -> str:
     """The message as it stands on its own, from the user's own earlier turns
     of this conversation (read back from the audit log); the message itself
     without a conversation, or if the earlier turns cannot be read."""
@@ -295,6 +303,7 @@ async def chat(
     background_tasks: BackgroundTasks,
     user: User = Depends(current_user),
 ):
+    rag, audit = _services(request)
     if rag is None:
         raise HTTPException(status_code=503, detail="Document search is not configured")
     start = time.perf_counter()
@@ -303,7 +312,7 @@ async def chat(
 
     # A follow-up ("E sul DX600?") is understood from the earlier turns of the
     # same conversation, then answered like any other question.
-    question = await _standalone(body.message, body.thread_id, user)
+    question = await _standalone(rag, audit, body.message, body.thread_id, user)
     interpreted_as = question if question != body.message else None
 
     def audit_entry(status: str, elapsed_ms: float, **fields) -> AuditEntry:
@@ -332,6 +341,7 @@ async def chat(
         # Written after the response is sent: the audit never slows an answer.
         background_tasks.add_task(
             _record,
+            audit,
             audit_entry(
                 cached["status"],
                 elapsed_ms,
@@ -376,7 +386,7 @@ async def chat(
         reason = "; ".join(result.notes)
         logger.warning(f"Request blocked: {reason}")
         # Background tasks do not run on an error response: write it now.
-        await asyncio.to_thread(_record, audit_entry("blocked", elapsed_ms, detail=reason))
+        await asyncio.to_thread(_record, audit, audit_entry("blocked", elapsed_ms, detail=reason))
         raise HTTPException(
             status_code=400,
             detail=f"Request blocked by security checks (reference {reference})",
@@ -396,6 +406,7 @@ async def chat(
         cache.set(key, content)
     background_tasks.add_task(
         _record,
+        audit,
         audit_entry(
             answer.status,
             elapsed_ms,

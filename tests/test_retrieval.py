@@ -187,6 +187,30 @@ def test_reranker_decides_final_order(conn, library):
     assert reranker.calls[0] > 2  # it saw all candidates, not just the top 2
 
 
+def test_with_a_pool_the_connection_is_free_while_the_reranker_runs(db_uri, conn, library):
+    """The reranker takes seconds and needs no database: another request
+    must be able to search meanwhile."""
+    from manufacturing_rag.db.connection import create_pool
+
+    embedder = library(BagOfWordsEmbedder())
+    pool = create_pool(db_uri, max_size=1)
+
+    class NeedsTheConnection(FavoursWord):
+        def score(self, query, passages):
+            with pool.connection(timeout=1) as other:  # the only one in the pool
+                other.execute("select 1")
+            return super().score(query, passages)
+
+    try:
+        passages = Retriever(pool, embedder, NeedsTheConnection("temperatura"), top_k=2).search(
+            "Allarme E-4521", 1
+        )
+    finally:
+        pool.close()
+
+    assert passages[0].content == "Allarme E-4522: temperatura motore elevata"
+
+
 # === Reranker setting ===
 
 

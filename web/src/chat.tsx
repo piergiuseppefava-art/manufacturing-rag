@@ -17,8 +17,8 @@ type SendState = "idle" | "sending" | "sent";
 const SENT_FLASH_MS = 500;
 const SETTLE_HOLD_MS = 1300;
 const SLOW_AFTER_MS = 8000;
-// Same limit as the API.
-const MAX_QUESTION_LENGTH = 10000;
+// Same limit as the API (ChatRequest in models.py).
+const MAX_QUESTION_LENGTH = 2000;
 
 function sourceLabel(source: Source, t: Strings): string {
   const name = source.doc_code ?? source.title;

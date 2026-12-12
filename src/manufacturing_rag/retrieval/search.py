@@ -5,10 +5,12 @@
 # day of the question and embedding model are filtered inside each search,
 # never after.
 
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, replace
 from datetime import date
 
 import psycopg
+from psycopg_pool import ConnectionPool
 
 from manufacturing_rag.db.connection import LEVELS, as_level
 from manufacturing_rag.ingestion.embeddings import Embedder
@@ -138,9 +140,16 @@ METHODS = ("hybrid", "vector", "keyword")
 
 
 class Retriever:
+    """Search within one access level.
+
+    `conn` is a connection, or a pool: with a pool, a connection is taken
+    only for the query and returned before the reranker runs, which takes
+    seconds on CPU and needs no database.
+    """
+
     def __init__(
         self,
-        conn: psycopg.Connection,
+        conn: psycopg.Connection | ConnectionPool,
         embedder: Embedder,
         reranker: Reranker | None = None,
         candidates: int = 30,
@@ -159,9 +168,15 @@ class Retriever:
         self.method = method
         self.ef_search = ef_search
         # None: detect now. Pass it when creating many retrievers.
-        self._iterative_scan = (
-            supports_iterative_scan(conn) if iterative_scan is None else iterative_scan
-        )
+        if iterative_scan is None:
+            with self._connection() as c:
+                iterative_scan = supports_iterative_scan(c)
+        self._iterative_scan = iterative_scan
+
+    def _connection(self) -> AbstractContextManager[psycopg.Connection]:
+        if isinstance(self.conn, ConnectionPool):
+            return self.conn.connection()
+        return nullcontext(self.conn)
 
     def search(
         self,
@@ -190,8 +205,8 @@ class Retriever:
         settings = {"hnsw.ef_search": str(self.ef_search)}
         if self._iterative_scan:
             settings["hnsw.iterative_scan"] = "relaxed_order"
-        with as_level(self.conn, user_level, settings):
-            rows = self.conn.execute(_SEARCH_SQL, params).fetchall()
+        with self._connection() as conn, as_level(conn, user_level, settings):
+            rows = conn.execute(_SEARCH_SQL, params).fetchall()
         passages = [Passage(*row) for row in rows]
 
         if self.reranker is not None and passages:

@@ -233,7 +233,7 @@ def test_user_without_level_is_forbidden(api):
 def test_unreachable_signing_keys_is_unavailable_not_unauthorized(api, monkeypatch):
     client, _ = api
     monkeypatch.setattr(
-        main,
+        main.app.state,
         "authenticator",
         Authenticator(verifier(error=jwt.PyJWKClientConnectionError("timeout")), FakeLevels({})),
     )
