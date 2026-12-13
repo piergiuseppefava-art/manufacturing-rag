@@ -78,11 +78,14 @@ class RagService:
             self._iterative_scan = supports_iterative_scan(conn)
 
     @classmethod
-    def from_settings(cls, settings: Settings) -> "RagService":
-        """Loads the embedding (and reranker) model: takes seconds, run once."""
+    def from_settings(cls, settings: Settings, conninfo: str | None = None) -> "RagService":
+        """Loads the embedding (and reranker) model: takes seconds, run once.
+
+        `conninfo`: the database connection, SUPABASE_DB_URL by default."""
+        conninfo = conninfo or settings.supabase_db_url.get_secret_value()
         return cls(
             SecurePipeline.from_settings(settings),
-            create_pool(settings.supabase_db_url.get_secret_value(), schema=settings.db_schema),
+            create_pool(conninfo, max_size=settings.db_pool_size, schema=settings.db_schema),
             build_embedder(settings),
             AnswerGenerator.from_settings(settings),
             build_reranker(settings),
@@ -188,26 +191,33 @@ class RagService:
         return self._search(question, user_level)
 
     def _search(self, question: str, user_level: int):
+        # The retriever takes a connection from the pool only for its queries:
+        # none is held while the reranker runs, so another request can search.
+        retriever = Retriever(
+            self.pool,
+            self.embedder,
+            self.reranker,
+            self.candidates,
+            self.top_k,
+            iterative_scan=self._iterative_scan,
+            method=self.method,
+            ef_search=self.ef_search,
+        )
+        # Embedded once, before any connection is taken: the search and the
+        # safety notes both use this vector.
+        vector = self.embedder.embed_query(question)
+        passages = retriever.search(question, user_level, vector=vector)
+        # Replacement parts first: their documents may carry safety notes too.
+        passages = self.replacements.extend(
+            lambda q, level: retriever.search(q, level, top_k=self.replacements.candidates),
+            question,
+            passages,
+            user_level,
+        )
         with self.pool.connection() as conn:
-            retriever = Retriever(
-                conn,
-                self.embedder,
-                self.reranker,
-                self.candidates,
-                self.top_k,
-                iterative_scan=self._iterative_scan,
-                method=self.method,
-                ef_search=self.ef_search,
+            return self.safety.attach(
+                conn, self.embedder, question, passages, user_level, vector=vector
             )
-            passages = retriever.search(question, user_level)
-            # Replacement parts first: their documents may carry safety notes too.
-            passages = self.replacements.extend(
-                lambda q, level: retriever.search(q, level, top_k=self.replacements.candidates),
-                question,
-                passages,
-                user_level,
-            )
-            return self.safety.attach(conn, self.embedder, question, passages, user_level)
 
     def _tables(self, user_level: int) -> list[TableInfo]:
         with self.pool.connection() as conn:

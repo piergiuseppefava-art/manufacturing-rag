@@ -1,14 +1,21 @@
-# Hybrid Search
-# Vector search (meaning, across languages) and keyword search (exact codes
-# such as E-4521 or 4500123456) run in one query and are merged with
-# Reciprocal Rank Fusion. Access level, document status, validity on the
-# day of the question and embedding model are filtered inside each search,
-# never after.
+# Search
+# One SQL query finds the candidate passages; the reranker, when on, puts
+# them in their final order. Three methods (METHODS):
+# - vector: meaning, across languages. The default (RETRIEVAL_METHOD): with
+#   the reranker it found every required passage in 59 of 66 development
+#   questions, against 58 for hybrid.
+# - keyword: Postgres full-text, for exact codes such as E-4521.
+# - hybrid: both lists merged with Reciprocal Rank Fusion.
+# Access level, document status, validity on the day of the question and
+# embedding model are filtered inside each search, never after.
 
+from collections.abc import Sequence
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, replace
 from datetime import date
 
 import psycopg
+from psycopg_pool import ConnectionPool
 
 from manufacturing_rag.db.connection import LEVELS, as_level
 from manufacturing_rag.ingestion.embeddings import Embedder
@@ -132,21 +139,30 @@ def supports_iterative_scan(conn: psycopg.Connection) -> bool:
     return tuple(int(part) for part in version.split(".")[:2]) >= (0, 8)
 
 
-# hybrid: both lists fused (the default). vector / keyword: one list only,
-# to measure what each method contributes (course lesson 2.7).
+# vector / keyword: one list only; hybrid: both, fused. The default is the
+# service's (Settings.retrieval_method); the others stay available to
+# measure what each method contributes (course lesson 2.7).
 METHODS = ("hybrid", "vector", "keyword")
+DEFAULT_METHOD = "vector"
 
 
 class Retriever:
+    """Search within one access level.
+
+    `conn` is a connection, or a pool: with a pool, a connection is taken
+    only for the query and returned before the reranker runs, which takes
+    seconds on CPU and needs no database.
+    """
+
     def __init__(
         self,
-        conn: psycopg.Connection,
+        conn: psycopg.Connection | ConnectionPool,
         embedder: Embedder,
         reranker: Reranker | None = None,
         candidates: int = 30,
         top_k: int = 5,
         iterative_scan: bool | None = None,
-        method: str = "hybrid",
+        method: str = DEFAULT_METHOD,
         ef_search: int = 100,
     ):
         if method not in METHODS:
@@ -159,9 +175,15 @@ class Retriever:
         self.method = method
         self.ef_search = ef_search
         # None: detect now. Pass it when creating many retrievers.
-        self._iterative_scan = (
-            supports_iterative_scan(conn) if iterative_scan is None else iterative_scan
-        )
+        if iterative_scan is None:
+            with self._connection() as c:
+                iterative_scan = supports_iterative_scan(c)
+        self._iterative_scan = iterative_scan
+
+    def _connection(self) -> AbstractContextManager[psycopg.Connection]:
+        if isinstance(self.conn, ConnectionPool):
+            return self.conn.connection()
+        return nullcontext(self.conn)
 
     def search(
         self,
@@ -169,17 +191,20 @@ class Retriever:
         user_level: int | None,
         on: date | None = None,
         top_k: int | None = None,
+        vector: Sequence[float] | None = None,
     ) -> list[Passage]:
         """Best `top_k` (default: the retriever's) passages for `query` that a
         user of `user_level` may read, from the documents used on day `on`
-        (default: today)."""
+        (default: today). `vector`: the query's embedding, if already computed."""
         if user_level not in LEVELS:  # None or unknown: reads nothing
             return []
+        if vector is None:
+            vector = self.embedder.embed_query(query)
         params = {
             "on": on or date.today(),
             "query": query,
             "stopwords": STOPWORDS,
-            "vector": vector_literal(self.embedder.embed_query(query)),
+            "vector": vector_literal(vector),
             "user_level": user_level,
             "model": self.embedder.model_name,
             "candidates": self.candidates,
@@ -190,8 +215,8 @@ class Retriever:
         settings = {"hnsw.ef_search": str(self.ef_search)}
         if self._iterative_scan:
             settings["hnsw.iterative_scan"] = "relaxed_order"
-        with as_level(self.conn, user_level, settings):
-            rows = self.conn.execute(_SEARCH_SQL, params).fetchall()
+        with self._connection() as conn, as_level(conn, user_level, settings):
+            rows = conn.execute(_SEARCH_SQL, params).fetchall()
         passages = [Passage(*row) for row in rows]
 
         if self.reranker is not None and passages:

@@ -520,7 +520,7 @@ def lab(conninfo: str, groups: list[tuple[int, int]], queries: int, limit_bytes:
 def main(argv: list[str] | None = None) -> None:
     """Entry point for `manufacturing-rag-scale`."""
     from manufacturing_rag.config import get_settings
-    from manufacturing_rag.retrieval.evidence import load_questions
+    from manufacturing_rag.evaluation.evidence import load_questions
 
     parser = argparse.ArgumentParser(
         prog="manufacturing-rag-scale",

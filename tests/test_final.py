@@ -1,4 +1,8 @@
-from manufacturing_rag.answering.final import (
+import pytest
+
+from manufacturing_rag.answering.generator import GeneratedAnswer
+from manufacturing_rag.evaluation.evidence import Evidence, Question
+from manufacturing_rag.evaluation.final import (
     REVIEW_COLUMNS,
     Cited,
     FinalRecord,
@@ -6,7 +10,7 @@ from manufacturing_rag.answering.final import (
     review_rows,
     summary,
 )
-from manufacturing_rag.retrieval.evidence import Evidence, Question
+from manufacturing_rag.rag import RagResult
 
 
 def question(expected="trovato", answer="22", forbidden=(), qid="f01", category="manuale-pdf"):
@@ -75,3 +79,39 @@ def test_review_sheet_follows_the_course_columns_and_leaves_the_verdict_empty():
     assert row["esito"] == "" and row["controllo_automatico"] == "ok"
     assert row["evidenze_recuperate"] == "[1] MAN-600 > 1 Dati tecnici p. 4"
     assert row["identita_e_permessi"] == "livello 1"
+
+
+class Answering:
+    def __init__(self, result):
+        self.result = result
+
+    async def ask(self, question, level):
+        return self.result
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "result, detail",
+    [
+        (
+            RagResult(
+                False,
+                GeneratedAnswer(
+                    "unverified", "x", [], detail="numbers not in cited passages: ['400']"
+                ),
+            ),
+            "numbers not in cited passages: ['400']",
+        ),
+        (
+            RagResult(False, GeneratedAnswer("unverified", "x", [], detail="no citations")),
+            "no citations",
+        ),
+        (RagResult(True, None, ["Guard blocked: harmful"]), "Guard blocked: harmful"),
+        (RagResult(False, GeneratedAnswer("answered", "49 Nm [1].", [])), None),
+    ],
+)
+async def test_the_reason_of_a_withheld_answer_is_kept(result, detail):
+    from manufacturing_rag.evaluation.final import _ask
+
+    record = await _ask(Answering(result), question())
+    assert record.detail == detail

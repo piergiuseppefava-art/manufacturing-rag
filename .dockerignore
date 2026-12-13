@@ -6,4 +6,7 @@
 tests
 data
 Dockerfile
-web
+# The web app is built inside the image; local builds, modules and keys stay out.
+web/node_modules
+web/dist
+web/.env

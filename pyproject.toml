@@ -9,7 +9,6 @@ dependencies = [
     "fastapi>=0.162.0",
     "langchain-anthropic>=1.7.7",
     "langchain-openai>=1.7.3",
-    "langgraph>=1.2.18",
     "langsmith>=0.14.15",
     "openpyxl>=3.1",
     "pgvector>=0.4",
@@ -30,16 +29,18 @@ dependencies = [
 manufacturing-rag = "manufacturing_rag.main:run"
 manufacturing-rag-migrate = "manufacturing_rag.db.migrate:main"
 manufacturing-rag-ingest = "manufacturing_rag.ingestion.pipeline:main"
-manufacturing-rag-eval = "manufacturing_rag.retrieval.evaluate:main"
-manufacturing-rag-eval-evidence = "manufacturing_rag.retrieval.evidence:main"
-manufacturing-rag-eval-poisoning = "manufacturing_rag.answering.poisoning:main"
-manufacturing-rag-scale = "manufacturing_rag.retrieval.scale:main"
-manufacturing-rag-final = "manufacturing_rag.answering.final:main"
-manufacturing-rag-eval-answers ="manufacturing_rag.answering.evaluate:main"
+manufacturing-rag-eval = "manufacturing_rag.evaluation.retrieval:main"
+manufacturing-rag-eval-evidence = "manufacturing_rag.evaluation.evidence:main"
+manufacturing-rag-eval-poisoning = "manufacturing_rag.evaluation.poisoning:main"
+manufacturing-rag-scale = "manufacturing_rag.evaluation.scale:main"
+manufacturing-rag-final = "manufacturing_rag.evaluation.final:main"
+manufacturing-rag-eval-answers = "manufacturing_rag.evaluation.answers:main"
 manufacturing-rag-users = "manufacturing_rag.users:main"
 manufacturing-rag-audit = "manufacturing_rag.audit:main"
 manufacturing-rag-forget = "manufacturing_rag.erasure:main"
-manufacturing-rag-eval-dialogues = "manufacturing_rag.answering.dialogues:main"
+manufacturing-rag-eval-dialogues = "manufacturing_rag.evaluation.dialogues:main"
+manufacturing-rag-eval-number-check = "manufacturing_rag.evaluation.number_check:main"
+manufacturing-rag-eval-rescore = "manufacturing_rag.evaluation.rescore:main"
 
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14.0"]

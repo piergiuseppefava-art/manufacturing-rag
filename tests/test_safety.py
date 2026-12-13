@@ -104,3 +104,52 @@ def test_nothing_is_added_twice(conn, library):
     attached = SafetyRules().attach(conn, EMBEDDER, "tre fasi", passages, 1)
     ids = [p.chunk_id for p in attached]
     assert len(ids) == len(set(ids))
+
+
+# === The question's vector: computed once, outside any connection ===
+
+
+class NoEmbedding(BagOfWordsEmbedder):
+    def embed_query(self, text):
+        raise AssertionError("the question's vector was computed again")
+
+
+def test_the_vector_of_the_search_is_used(conn, library):
+    question = "tre fasi sezionatore fusibili"
+    passages = Retriever(conn, EMBEDDER, top_k=1, method="keyword").search(question, 1)
+    vector = EMBEDDER.embed_query(question)
+    attached = SafetyRules().attach(conn, NoEmbedding(), question, passages, 1, vector=vector)
+    assert ("MAN-400 manuale", "2. Sicurezza") in [(p.title, p.section) for p in attached]
+
+
+class WatchingEmbedder(BagOfWordsEmbedder):
+    """Records, for each question embedded, how many pool connections were
+    in use at that moment."""
+
+    def __init__(self):
+        self.pool = None
+        self.in_use = []
+
+    def embed_query(self, text):
+        stats = self.pool.get_stats()
+        self.in_use.append(stats["pool_size"] - stats["pool_available"])
+        return super().embed_query(text)
+
+
+def test_the_service_embeds_the_question_once_and_outside_a_connection(conn, db_uri, library):
+    from manufacturing_rag.db.connection import create_pool
+    from manufacturing_rag.rag import RagService
+    from manufacturing_rag.security import SecurePipeline
+    from tests.test_rag import FakeGuard, RecordingGenerator
+
+    embedder = WatchingEmbedder()
+    pool = create_pool(db_uri, max_size=2)
+    embedder.pool = pool
+    try:
+        service = RagService(SecurePipeline(FakeGuard()), pool, embedder, RecordingGenerator())
+        passages = service.search("tre fasi sezionatore fusibili", 1)
+    finally:
+        pool.close()
+
+    assert any(p.section == "2. Sicurezza" for p in passages)  # the general rule was looked up
+    assert embedder.in_use == [0]

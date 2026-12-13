@@ -10,17 +10,20 @@ import jwt
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.staticfiles import StaticFiles
 from langchain_core.callbacks import get_usage_metadata_callback
 from prometheus_client import CONTENT_TYPE_LATEST
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
+from starlette.routing import Mount
 
 from manufacturing_rag.answering.generator import Citation
 from manufacturing_rag.audit import AuditEntry, AuditLog
 from manufacturing_rag.auth import AccessLevels, Authenticator, TokenVerifier, User, supabase_url
 from manufacturing_rag.cache import ResponseCache
 from manufacturing_rag.config import Settings, configure_langsmith, get_settings
+from manufacturing_rag.db.connection import excess_privileges
 from manufacturing_rag.models import (
     ChatRequest,
     ChatResponse,
@@ -48,19 +51,65 @@ def _rate_limit_key(request: Request) -> str:
 limiter = Limiter(key_func=_rate_limit_key)
 bearer = HTTPBearer(auto_error=False)
 
-rag: RagService | None = None
-authenticator: Authenticator | None = None
-audit: AuditLog | None = None
-
 # Only complete outcomes are cached; failures are retried on the next request.
 CACHEABLE = ("answered", "not_found")
 
 
+class UnsafeDatabaseRole(RuntimeError):
+    """In production the API refuses a database role that can change
+    documents or access levels (0012_api_role.sql)."""
+
+
+ROLE_HELP = "docs/operations.md, 'Database role of the API'"
+
+
 def build_rag_service(settings: Settings) -> RagService | None:
-    """None without a database: /chat then answers 503."""
-    if settings.supabase_db_url is None:
+    """None without a database: /chat then answers 503.
+
+    In production, raises UnsafeDatabaseRole without API_DB_URL, or when its
+    role could change documents or access levels: the API does not start.
+    Elsewhere it starts and logs a warning.
+    """
+    if settings.supabase_db_url is None and settings.api_db_url is None:
         return None
-    return RagService.from_settings(settings)
+    if settings.api_db_url is None:
+        message = f"API_DB_URL is not set: the API would connect as the owner ({ROLE_HELP})"
+        if settings.is_production:
+            raise UnsafeDatabaseRole(message)
+        logger.warning(message)
+    url = settings.api_db_url or settings.supabase_db_url
+    service = RagService.from_settings(settings, url.get_secret_value())
+    try:
+        check_database_role(service.pool, settings)
+    except UnsafeDatabaseRole:
+        service.close()
+        raise
+    return service
+
+
+def check_database_role(pool, settings: Settings) -> None:
+    """The API should connect as rag_api, which cannot change documents or
+    access levels. Otherwise, or when the check itself fails:
+    UnsafeDatabaseRole in production, a warning elsewhere."""
+    try:
+        with pool.connection() as conn:
+            tables = excess_privileges(conn)
+    except Exception as exc:
+        message = f"could not check the privileges of the database role: {exc}"
+        if settings.is_production:
+            # Unchecked is not safe: the role might be the owner.
+            raise UnsafeDatabaseRole(message) from exc
+        logger.warning(message, exc_info=exc)
+        return
+    if not tables:
+        return
+    message = (
+        f"The API's database role can change {', '.join(tables)}: set API_DB_URL "
+        f"to a connection as rag_api ({ROLE_HELP})"
+    )
+    if settings.is_production:
+        raise UnsafeDatabaseRole(message)
+    logger.warning(message)
 
 
 def build_authenticator(settings: Settings, rag: RagService | None) -> Authenticator | None:
@@ -80,11 +129,13 @@ def build_audit_log(rag: RagService | None) -> AuditLog | None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global rag, authenticator, audit
+    # Services live on app.state for the life of the application; endpoints
+    # read them from the request (see _services).
     # Loads the embedding model (seconds): off the event loop.
     rag = await asyncio.to_thread(build_rag_service, settings)
-    authenticator = build_authenticator(settings, rag)
-    audit = build_audit_log(rag)
+    app.state.rag = rag
+    app.state.authenticator = build_authenticator(settings, rag)
+    app.state.audit = build_audit_log(rag)
     logger.info("Application started")
     yield
     if rag is not None:
@@ -92,8 +143,49 @@ async def lifespan(app: FastAPI):
     logger.info("Application shutting down")
 
 
-app = FastAPI(title="Manufacturing RAG", version="1.0.0", lifespan=lifespan)
+def _services(request: Request) -> tuple[RagService | None, AuditLog | None]:
+    """The document service and the audit log of this application."""
+    state = request.app.state
+    return getattr(state, "rag", None), getattr(state, "audit", None)
+
+
+class ApiPrefix:
+    """/api/chat is /chat: the web app calls the API under /api, both from
+    the Vite development server and from the page this API serves."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and (
+            scope["path"] == "/api" or scope["path"].startswith("/api/")
+        ):
+            path = scope["path"][4:] or "/"
+            scope = {**scope, "path": path, "raw_path": path.encode()}
+        await self.app(scope, receive, send)
+
+
+def mount_web_app(app: FastAPI, directory: str) -> Mount:
+    """Serve the built web app (npm run build, web/dist) at /, after the API
+    routes: one origin for page and API, so no cross-origin requests."""
+    if not (Path(directory) / "index.html").is_file():
+        raise RuntimeError(f"WEB_DIR={directory} has no index.html: build the web app first")
+    app.mount("/", StaticFiles(directory=directory, html=True), name="web")
+    return app.routes[-1]
+
+
+# The interactive documentation and the schema describe every endpoint and
+# field: useful in development, nothing a user of the deployed API needs.
+DOCUMENTATION_OFF = {"docs_url": None, "redoc_url": None, "openapi_url": None}
+
+app = FastAPI(
+    title="Manufacturing RAG",
+    version="1.0.0",
+    lifespan=lifespan,
+    **(DOCUMENTATION_OFF if settings.is_production else {}),
+)
 app.state.limiter = limiter
+app.add_middleware(ApiPrefix)
 
 
 @app.exception_handler(RateLimitExceeded)
@@ -105,7 +197,8 @@ async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
 @app.exception_handler(Exception)
 async def unhandled_exception_handler(request: Request, exc: Exception):
     request_id = str(uuid.uuid4())
-    logger.error(f"Unhandled error [{request_id}]: {exc}")
+    # With the traceback: where it failed, not only what.
+    logger.error(f"Unhandled error [{request_id}]: {exc}", exc_info=exc)
     body = ErrorResponse(
         error="internal_error",
         detail=None if settings.is_production else str(exc),
@@ -133,6 +226,7 @@ async def current_user(
                 headers={"WWW-Authenticate": "Bearer"},
             )
     else:
+        authenticator: Authenticator | None = getattr(request.app.state, "authenticator", None)
         if authenticator is None:
             raise HTTPException(status_code=503, detail="Authentication is not configured")
         try:
@@ -164,7 +258,7 @@ def require_metrics_token(
         raise HTTPException(status_code=401, detail="Invalid metrics token")
 
 
-def _record(entry: AuditEntry) -> None:
+def _record(audit: AuditLog | None, entry: AuditEntry) -> None:
     """Write to the audit log; a failure is logged, never shown to the user."""
     if audit is None:
         return
@@ -190,7 +284,8 @@ def _source(citation: Citation) -> Source:
 
 
 @app.get("/health", response_model=HealthResponse)
-async def health():
+async def health(request: Request):
+    rag, _ = _services(request)
     checks = {"rag": "ready" if rag else "not_configured"}
     if rag is not None:
         try:
@@ -220,7 +315,9 @@ async def me(request: Request, user: User = Depends(current_user)):
     return MeResponse(email=user.email, level=user.level)
 
 
-async def _standalone(message: str, thread_id: str | None, user: User) -> str:
+async def _standalone(
+    rag: RagService, audit: AuditLog | None, message: str, thread_id: str | None, user: User
+) -> str:
     """The message as it stands on its own, from the user's own earlier turns
     of this conversation (read back from the audit log); the message itself
     without a conversation, or if the earlier turns cannot be read."""
@@ -247,6 +344,7 @@ async def chat(
     background_tasks: BackgroundTasks,
     user: User = Depends(current_user),
 ):
+    rag, audit = _services(request)
     if rag is None:
         raise HTTPException(status_code=503, detail="Document search is not configured")
     start = time.perf_counter()
@@ -255,7 +353,7 @@ async def chat(
 
     # A follow-up ("E sul DX600?") is understood from the earlier turns of the
     # same conversation, then answered like any other question.
-    question = await _standalone(body.message, body.thread_id, user)
+    question = await _standalone(rag, audit, body.message, body.thread_id, user)
     interpreted_as = question if question != body.message else None
 
     def audit_entry(status: str, elapsed_ms: float, **fields) -> AuditEntry:
@@ -284,6 +382,7 @@ async def chat(
         # Written after the response is sent: the audit never slows an answer.
         background_tasks.add_task(
             _record,
+            audit,
             audit_entry(
                 cached["status"],
                 elapsed_ms,
@@ -328,7 +427,7 @@ async def chat(
         reason = "; ".join(result.notes)
         logger.warning(f"Request blocked: {reason}")
         # Background tasks do not run on an error response: write it now.
-        await asyncio.to_thread(_record, audit_entry("blocked", elapsed_ms, detail=reason))
+        await asyncio.to_thread(_record, audit, audit_entry("blocked", elapsed_ms, detail=reason))
         raise HTTPException(
             status_code=400,
             detail=f"Request blocked by security checks (reference {reference})",
@@ -348,6 +447,7 @@ async def chat(
         cache.set(key, content)
     background_tasks.add_task(
         _record,
+        audit,
         audit_entry(
             answer.status,
             elapsed_ms,
@@ -364,6 +464,11 @@ async def chat(
         processing_time_ms=round(elapsed_ms, 2),
         reference=reference,
     )
+
+
+# Last: a mount at / would otherwise answer before the routes below it.
+if settings.web_dir:
+    mount_web_app(app, settings.web_dir)
 
 
 def run() -> None:

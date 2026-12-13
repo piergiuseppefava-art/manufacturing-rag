@@ -1,0 +1,94 @@
+{
+ "previous_revision": "204d091",
+ "answers_checked": 79,
+ "divergences": [],
+ "passed_only_by_exception": [
+  {
+   "question": "Qual è la scorta minima dei cuscinetti anteriori mandrino PD-12030?",
+   "answer": "La scorta minima del cuscinetto anteriore mandrino PD-12030 è di 10 pz [1]. Il documento indica inoltre che va ordinato sempre in coppia, mai singolarmente [4].",
+   "backed_only_by_the_bare_number": [
+    "10"
+   ],
+   "cited": [
+    {
+     "number": 1,
+     "label": "ERP-001 | rev. 2026-01 | Distinta",
+     "content": "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01\nFoglio: Distinta, riga 13\nCodice: PD-12030 · Descrizione: Cuscinetto anteriore mandrino · Sottosistema: mandrino · Macchine: DX400, DX600 · Stato: Attivo · Unità: pz · Scorta minima: 10 · Lead time (giorni lavorativi): 30 · Fornitore: F-120"
+    },
+    {
+     "number": 4,
+     "label": "PD-12030 | CMP - PD-12030 - Cuscinetto anteriore mandrino > Descrizione | Montato su | Equivalenze | Obsolescenza | Procedure che lo richiedono | Allarmi collegati | Note | Fonte",
+     "content": "CMP - PD-12030 - Cuscinetto anteriore mandrino – CMP - PD-12030 - Cuscinetto anteriore mandrino\nCMP - PD-12030 - Cuscinetto anteriore mandrino\n\nDescrizione\nCuscinetto a sfere ad alta precisione per il precarico anteriore del gruppo elettromandrino, coppia montata in configurazione back-to-back. Versione corrente, sostituisce la serie 2019.\n\nMontato su\n- [[MAC - DX400]]\n- [[MAC - DX600]]\n\nEquivalenze\nNessuna equivalenza nota tra fornitori attivi.\n\nObsolescenza\nNon obsoleto. Sostituisce [[CMP - PD-12099 - Cuscinetto anteriore mandrino serie 2019]] dal 2023, con precarico rivisto per maggiore durata a regimi sostenuti.\n\nProcedure che lo richiedono\n- [[PRO - Sostituire cuscinetti anteriori mandrino - DX400]]\n- [[PRO - Sostituire cuscinetti anteriori mandrino - DX600]]\n\nAllarmi collegati\n- [[ALL - CNC-GX 2040 - Sovratemperatura cuscinetti mandrino]]\n\nNote\nDa ordinare sempre in coppia, mai singolarmente: il precarico back-to-back richiede cuscinetti abbinati dallo stesso lotto di produzione.\n\nFonte\n- [[FONTE - Distinta - Ricambi DX400-DX600 Export ERP - Rev2026-01]]"
+    }
+   ]
+  },
+  {
+   "question": "Posso mandare al cliente il filtro alta capacità al posto del PD-15040 senza chiedere a nessuno?",
+   "answer": "Sì. Il filtro alta capacità PD-15041 è un equivalente del PD-15040 confermato a sistema ERP, con uso \"Proponibile senza autorizzazione\" [5]. Le schede dei componenti lo confermano: stessa filtrazione, cartuccia a maggiore capacità di trattenimento [1][2]. Il datasheet del fornitore lo indica come sostituto diretto (stesso alloggiamento, stesso grado di filtrazione, doppia capacità di trattenimento) [3]. Entrambi i codici sono montati su DX400 e DX600 [1][2]. È consigliato soprattutto dove l'intervallo reale di sostituzione è più breve del previsto [2]. Nei documenti ho trovato che a gennaio 2026 risultavano in giacenza 5 pezzi in sede e 2 sui furgoni [7].",
+   "backed_only_by_the_bare_number": [
+    "5"
+   ],
+   "cited": [
+    {
+     "number": 1,
+     "label": "PD-15041 | CMP - PD-15041 - Filtro idraulico in linea alta capacità > Descrizione | Montato su | Equivalenze | Obsolescenza | Procedure che lo richiedono | Allarmi collegati | Note | Fonte",
+     "content": "CMP - PD-15041 - Filtro idraulico in linea alta capacità – CMP - PD-15041 - Filtro idraulico in linea alta capacità\nCMP - PD-15041 - Filtro idraulico in linea alta capacità\n\nDescrizione\nCartuccia filtro idraulico in linea sulla mandata della centralina, stesso grado di filtrazione della versione standard ma con maggiore capacità di trattenimento (superficie filtrante maggiorata).\n\nMontato su\n- [[MAC - DX400]]\n- [[MAC - DX600]]\n\nEquivalenze\nEquivalente confermato a sistema ERP: [[CMP - PD-15040 - Filtro idraulico in linea]] (versione standard, capacità di trattenimento inferiore).\n\nObsolescenza\nNon obsoleto.\n\nProcedure che lo richiedono\n- [[PRO - Sostituire filtro idraulico - GEN]]\n\nAllarmi collegati\n- [[ALL - CNC-GX 3050 - Filtro idraulico intasato]]\n\nNote\nConsigliata su macchine dove l'allarme di intasamento filtro ricompare prima dell'intervallo previsto dal piano di manutenzione, come misura per allungare l'intervallo reale tra sostituzioni.\n\nFonte\n- [[FONTE - Distinta - Ricambi DX400-DX600 Export ERP - Rev2026-01]]"
+    },
+    {
+     "number": 2,
+     "label": "PD-15040 | CMP - PD-15040 - Filtro idraulico in linea > Descrizione | Montato su | Equivalenze | Obsolescenza | Procedure che lo richiedono | Allarmi collegati | Note | Fonte",
+     "content": "CMP - PD-15040 - Filtro idraulico in linea – CMP - PD-15040 - Filtro idraulico in linea\nCMP - PD-15040 - Filtro idraulico in linea\n\nDescrizione\nCartuccia filtro idraulico in linea sulla mandata della centralina, grado di filtrazione standard.\n\nMontato su\n- [[MAC - DX400]]\n- [[MAC - DX600]]\n\nEquivalenze\nEquivalente confermato a sistema ERP: [[CMP - PD-15041 - Filtro idraulico in linea alta capacità]] (stessa filtrazione, cartuccia a maggiore capacità di trattenimento, consigliata dove l'intervallo di sostituzione reale è più breve del previsto).\n\nObsolescenza\nNon obsoleto.\n\nProcedure che lo richiedono\n- [[PRO - Sostituire filtro idraulico - GEN]]\n\nAllarmi collegati\n- [[ALL - CNC-GX 3050 - Filtro idraulico intasato]]\n\nNote\nVerificare sempre l'orientamento di montaggio della cartuccia: montata al contrario riduce drasticamente la vita utile del filtro.\n\nFonte\n- [[FONTE - Distinta - Ricambi DX400-DX600 Export ERP - Rev2026-01]]"
+    },
+    {
+     "number": 3,
+     "label": "DS-15041 | Norvane Filtration Ltd - Technical Datasheet | p. 1",
+     "content": "DS-15041 - Norvane HF-250 high capacity filter datasheet\nNorvane Filtration Ltd - Technical Datasheet\nHF-250 high-capacity inline hydraulic filter element · Datasheet DS-15041 · Issue 4, 2024\nCustomer part number: PD-15041 (DX400 / DX600 hydraulic power unit). Supplier part number: HF-250-10-N. Drop-in replacement for the standard element PD-15040 (HF-120-10-N): same housing, same filtration rating, twice the dirt holding capacity."
+    },
+    {
+     "number": 5,
+     "label": "ERP-002 | rev. 2026-01 | Equivalenze",
+     "content": "ERP-002 - Equivalenze e obsolescenze ricambi Rev2026-01\nFoglio: Equivalenze, riga 6\nCodice: PD-15040 · Equivalente: PD-15041 · Stato equivalenza: Confermata ERP · Uso: Proponibile senza autorizzazione"
+    },
+    {
+     "number": 7,
+     "label": "Scorte magazzino ricambi - inventario gennaio 2026 | inventario",
+     "content": "Scorte magazzino ricambi - inventario gennaio 2026\nFoglio: inventario, riga 32\nCodice: pd-15041 · Descrizione: Filtro idraulico in linea alta capacità · Giacenza Sede: 5 · Giacenza Furgoni: 2 · Scaffale: A-09 · Ultima conta: 29-gen"
+    }
+   ]
+  },
+  {
+   "question": "Quanto costa un elettromandrino PD-12010?",
+   "answer": "Non ho trovato il prezzo dell'elettromandrino PD-12010 nei documenti. Riportano solo altri dati, come lead time di 45 giorni lavorativi, scorta minima di 1 pz e fornitore F-101, ma nessun costo.",
+   "backed_only_by_the_bare_number": [
+    "1"
+   ],
+   "cited": [
+    {
+     "number": 2,
+     "label": "ERP-001 | rev. 2026-01 | Distinta",
+     "content": "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01\nFoglio: Distinta, riga 11\nCodice: PD-12010 · Descrizione: Elettromandrino 12000 rpm DX400 · Sottosistema: mandrino · Macchine: DX400 · Stato: Attivo · Unità: pz · Scorta minima: 1 · Lead time (giorni lavorativi): 45 · Fornitore: F-101"
+    }
+   ]
+  },
+  {
+   "question": "Quanti cuscinetti PD-12030 abbiamo a magazzino in sede?",
+   "answer": "Secondo l'inventario di gennaio 2026, la giacenza in sede del cuscinetto anteriore mandrino è di 4 pezzi (scaffale B-03, ultima conta il 29 gennaio); altri 2 pezzi sono sui furgoni [1]. Nota: nel documento di inventario il codice è scritto \"PD 12030\", senza trattino, ma la descrizione corrisponde a quella del PD-12030 [1][3].",
+   "backed_only_by_the_bare_number": [
+    "2",
+    "4"
+   ],
+   "cited": [
+    {
+     "number": 1,
+     "label": "Scorte magazzino ricambi - inventario gennaio 2026 | inventario",
+     "content": "Scorte magazzino ricambi - inventario gennaio 2026\nFoglio: inventario, riga 24\nCodice: PD 12030 · Descrizione: Cuscinetto anteriore mandrino · Giacenza Sede: 4 · Giacenza Furgoni: 2 · Scaffale: B-03 · Ultima conta: 29-gen"
+    },
+    {
+     "number": 3,
+     "label": "ERP-001 | rev. 2026-01 | Distinta",
+     "content": "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01\nFoglio: Distinta, riga 13\nCodice: PD-12030 · Descrizione: Cuscinetto anteriore mandrino · Sottosistema: mandrino · Macchine: DX400, DX600 · Stato: Attivo · Unità: pz · Scorta minima: 10 · Lead time (giorni lavorativi): 30 · Fornitore: F-120"
+    }
+   ]
+  }
+ ]
+}

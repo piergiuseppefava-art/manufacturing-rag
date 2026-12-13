@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
@@ -145,3 +145,112 @@ def test_superseded_table_is_not_counted(tables, tmp_path):
     (tmp_path / "fatture.csv").write_text(FATTURE.splitlines()[0] + "\n" + FATTURE.splitlines()[1])
     ingestor.ingest(tmp_path / "fatture.csv", [1, 2])
     assert calculate(tables, Calculation("fatture", "count_rows"), 1).value == 1
+
+
+# === Tables with the same file name ===
+
+FATTURE_2025 = """numero_fattura,data,codice_cliente,cliente,imponibile
+2025/0001,2025-03-10,1002,Trattori Lanzarin,40
+"""
+
+
+@pytest.fixture
+def same_name(tables, tmp_path):
+    """A second fatture.csv in another folder, readable by level 2 only."""
+    settings = get_settings()
+    ingestor = Ingestor(
+        tables,
+        DocumentParser(WordTokenizer()),
+        FakeEmbedder(),
+        settings.doc_code_pattern,
+        settings.revision_pattern,
+    )
+    folder = tmp_path / "archivio-2025"
+    folder.mkdir()
+    (folder / "fatture.csv").write_text(FATTURE_2025)
+    ingestor.ingest(folder / "fatture.csv", [2])
+    return tables
+
+
+def test_tables_with_the_same_name_are_told_apart_by_their_folder(same_name, tmp_path):
+    names = {t.name for t in readable_tables(same_name, 2)}
+    assert names == {f"fatture ({tmp_path.name})", "fatture (archivio-2025)"}
+    # A level that reads only one of them sees the plain name.
+    assert {t.name for t in readable_tables(same_name, 1)} == {"fatture"}
+
+
+def test_a_calculation_counts_one_table_never_both(same_name, tmp_path):
+    def total(table, level):
+        return calculate(same_name, Calculation(table, "sum", "imponibile"), level).value
+
+    assert total(f"fatture ({tmp_path.name})", 2) == Decimal("1357.50")
+    assert total("fatture (archivio-2025)", 2) == Decimal("40")
+    assert total("fatture", 1) == Decimal("1357.50")
+    with pytest.raises(CalculationError, match="no table named 'fatture'"):
+        total("fatture", 2)  # ambiguous at level 2: not summed over both files
+
+
+# === Money columns: the total carries its currency ===
+
+ONE_DAY = timedelta(days=1)
+
+PAGAMENTI = """data,importo_eur,prezzo (€),costo_usd,imponibile,quantita
+2026-03-01,1000.25,10,5,1000.25,3
+2026-03-02,250.25,20,7,250.25,4
+"""
+
+
+@pytest.fixture
+def payments(conn, tmp_path):
+    settings = get_settings()
+    ingestor = Ingestor(
+        conn,
+        DocumentParser(WordTokenizer()),
+        FakeEmbedder(),
+        settings.doc_code_pattern,
+        settings.revision_pattern,
+    )
+    (tmp_path / "pagamenti.csv").write_text(PAGAMENTI)
+    ingestor.ingest(tmp_path / "pagamenti.csv", [1])
+    return conn
+
+
+@pytest.mark.parametrize(
+    "column, shown",
+    [
+        ("importo_eur", "-> 1250.50 € (1.250,50 €)"),
+        ("prezzo (€)", "-> 30 €"),
+        ("costo_usd", "-> 12 USD"),
+        ("imponibile", "-> 1250.50 (1.250,50) ("),  # no currency in the name: none written
+        ("quantita", "-> 7 ("),
+    ],
+)
+def test_a_sum_of_a_money_column_carries_its_currency(payments, column, shown):
+    text = calculate(payments, Calculation("pagamenti", "sum", column), 1).describe()
+    assert shown in text
+
+
+def test_a_total_in_euro_passes_the_strict_number_check(payments):
+    from manufacturing_rag.answering.verification import unsupported_numbers
+
+    text = calculate(payments, Calculation("pagamenti", "sum", "importo_eur"), 1).describe()
+    answer = "Il totale è 1.250,50 € [1]."
+    assert unsupported_numbers(answer, [text], strict=True) == []
+    # Without a currency in the column name, only the exception backs it.
+    text = calculate(payments, Calculation("pagamenti", "sum", "imponibile"), 1).describe()
+    assert unsupported_numbers(answer, [text], strict=True) == ["1250.5"]
+    assert unsupported_numbers(answer, [text]) == []
+
+
+def test_a_comparison_of_money_carries_its_currency(payments):
+    def total(day):
+        return calculate(
+            payments,
+            Calculation("pagamenti", "sum", "importo_eur", date_from=day, date_to=day + ONE_DAY),
+            1,
+        )
+
+    text = comparison(total(date(2026, 3, 1)), total(date(2026, 3, 2)))
+    assert text == (
+        "da 1000.25 € (1.000,25 €) a 250.25 € (250,25 €): differenza -750 €, variazione -75%"
+    )

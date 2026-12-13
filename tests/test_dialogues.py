@@ -2,14 +2,14 @@ from pathlib import Path
 
 import pytest
 
-from manufacturing_rag.answering.dialogues import (
+from manufacturing_rag.answering.generator import Citation, GeneratedAnswer
+from manufacturing_rag.evaluation.dialogues import (
     evidence_found,
     leaked,
     load_dialogues,
     play,
     summary,
 )
-from manufacturing_rag.answering.generator import Citation, GeneratedAnswer
 from manufacturing_rag.rag import RagResult
 from manufacturing_rag.retrieval.search import Passage
 
@@ -100,3 +100,25 @@ async def test_play_asks_the_earlier_turn_then_the_rewritten_one():
     assert (record.evidence_as_typed, record.evidence_rewritten) == (False, True)
     assert record.auto_check == "ok"
     assert summary([record])["evidence_rewritten"] == "1/1"
+
+
+class WithheldService(FakeService):
+    async def ask(self, question, level):
+        self.asked.append(question)
+        return RagResult(
+            False,
+            GeneratedAnswer(
+                "unverified",
+                "Non posso confermare.",
+                [Citation(1, MAN400)],
+                detail="numbers not in cited passages: ['90']",
+            ),
+        )
+
+
+@pytest.mark.anyio
+async def test_the_reason_of_a_withheld_answer_is_kept():
+    dialogue = {d.id: d for d in load_dialogues(DIALOGUES)}["d01"]
+    record = await play(WithheldService(), dialogue)
+    assert record.detail == "numbers not in cited passages: ['90']"
+    assert record.earlier[0]["detail"] == "numbers not in cited passages: ['90']"

@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from manufacturing_rag.retrieval.evidence import normalize
+from manufacturing_rag.evaluation.evidence import normalize
 
 
 @dataclass(frozen=True)

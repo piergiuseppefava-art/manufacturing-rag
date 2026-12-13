@@ -42,7 +42,17 @@ class Settings(BaseSettings):
     followup_turns: int = Field(default=3, ge=1, le=10)
 
     # Database (Supabase Postgres with pgvector)
+    # The owner's connection: migrations, ingestion, users, erasure, evaluations.
     supabase_db_url: SecretStr | None = None
+    # The API's own connection, as the rag_api role (0012_api_role.sql): it
+    # reads documents only through the level roles and cannot change them,
+    # nor anyone's access level. Required with APP_ENV=production: the API
+    # does not start without it. Elsewhere it falls back to SUPABASE_DB_URL.
+    api_db_url: SecretStr | None = None
+    # Connections the API keeps to the database, at most. A request holds one
+    # only for its queries (not while the reranker runs). Keep it within the
+    # connection limit of the database plan.
+    db_pool_size: int = Field(default=5, ge=1, le=100)
     # Which index to use: "rag" holds the company documents. A benchmark
     # corpus (e.g. the course's Ferrarini company) lives in its own schema so
     # its documents never mix with the company's: DB_SCHEMA=rag_ferrarini.
@@ -136,6 +146,9 @@ class Settings(BaseSettings):
     # Development only (APP_ENV=development): level for requests without a
     # login token, to try the API without the web app.
     dev_user_level: int | None = Field(default=None, ge=1, le=3)
+    # The built web app (web/dist), served at / by the API itself; the page
+    # calls the API under /api. Unset: API only (the Docker image sets it).
+    web_dir: str | None = None
     host: str = "127.0.0.1"
     port: int = 8000
     log_level: str = "INFO"

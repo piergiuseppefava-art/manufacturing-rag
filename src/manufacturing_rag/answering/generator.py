@@ -134,14 +134,28 @@ def source_label(passage: Passage) -> str:
     return " | ".join(parts)
 
 
+def _unsupported(
+    text: str, cited: set[int], passages: list[Passage], question: str, today: date
+) -> list[str]:
+    """Numbers of `text` the cited passages do not support. Values with a
+    unit must be in a passage's text; the question and the source labels
+    (page, revision, validity dates) only back other numbers."""
+    chosen = [passages[n - 1] for n in sorted(cited)]
+    return unsupported_numbers(
+        text,
+        [p.content for p in chosen],
+        [question] + [_passage_header(n, passages[n - 1], today) for n in sorted(cited)],
+    )
+
+
 def _not_found_checks(
-    text: str, cited: set[int], passages: list[Passage], blocks: list[str], question: str
+    text: str, cited: set[int], passages: list[Passage], question: str, today: date
 ) -> str | None:
     """Why a "not found" text cannot be shown as written, or None."""
     invalid = sorted(n for n in cited if not 1 <= n <= len(passages))
     if invalid:
         return f"invalid citations {invalid}"
-    numbers = unsupported_numbers(text, [question] + [blocks[n - 1] for n in cited])
+    numbers = _unsupported(text, cited, passages, question, today)
     if numbers:
         return f"numbers not in cited passages: {numbers}"
     return None
@@ -161,12 +175,14 @@ def validity_note(passage: Passage, today: date) -> str | None:
     return f"Validità: {period}: {state} oggi ({today.isoformat()})"
 
 
-def _passage_block(number: int, passage: Passage, today: date) -> str:
-    note = validity_note(passage, today)
+def _passage_header(number: int, passage: Passage, today: date) -> str:
     header = f"[{number}] {source_label(passage)}"
-    if note:
-        header += f"\n{note}"
-    return f"{header}\n{passage.content}"
+    note = validity_note(passage, today)
+    return f"{header}\n{note}" if note else header
+
+
+def _passage_block(number: int, passage: Passage, today: date) -> str:
+    return f"{_passage_header(number, passage, today)}\n{passage.content}"
 
 
 def _checked(result: dict) -> tuple[Answer, str | None]:
@@ -221,7 +237,7 @@ class AnswerGenerator:
         )
 
     @staticmethod
-    def _not_found(result, passages, blocks, question, model, fixed) -> GeneratedAnswer:
+    def _not_found(result, passages, question, today, model, fixed) -> GeneratedAnswer:
         """The model found no full answer. Its text often says what the
         documents do contain (the replacement part, but not the stock): it is
         shown with the passages it cites, checked like an answer. A text that
@@ -230,7 +246,7 @@ class AnswerGenerator:
         if not text:
             return fixed("not_found", model=model)
         cited = set(result.citations) | citation_numbers(text)
-        problem = _not_found_checks(text, cited, passages, blocks, question)
+        problem = _not_found_checks(text, cited, passages, question, today)
         if problem:
             return fixed("not_found", model=model, detail=problem)
         return GeneratedAnswer(
@@ -270,7 +286,7 @@ class AnswerGenerator:
             return fixed("failed", detail=f"malformed output: {exc}")
 
         if not result.found:
-            return self._not_found(result, passages, blocks, question, model, fixed)
+            return self._not_found(result, passages, question, today, model, fixed)
 
         all_citations = [Citation(i, p) for i, p in enumerate(passages, start=1)]
         cited = set(result.citations) | citation_numbers(result.answer)
@@ -279,7 +295,7 @@ class AnswerGenerator:
             detail = f"invalid citations {invalid}" if invalid else "no citations"
             return fixed("unverified", all_citations, model, detail)
 
-        numbers = unsupported_numbers(result.answer, [question] + [blocks[n - 1] for n in cited])
+        numbers = _unsupported(result.answer, cited, passages, question, today)
         if numbers:
             return fixed(
                 "unverified", all_citations, model, f"numbers not in cited passages: {numbers}"

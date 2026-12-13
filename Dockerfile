@@ -2,9 +2,23 @@
 # Production image: the API and the command-line tools, with every model
 # inside the image, so the container never downloads anything at runtime.
 #
-#   docker build --platform linux/amd64 -t manufacturing-rag .
+#   docker build --platform linux/amd64 -t manufacturing-rag \
+#     --build-arg VITE_SUPABASE_URL=https://<project-ref>.supabase.co \
+#     --build-arg VITE_SUPABASE_ANON_KEY=<publishable key> .
 #
 # Without the reranker (smaller image, worse retrieval): --build-arg RERANKER_MODEL=
+
+# The web app, built once and served by the API at /. Its two values are
+# public (they end up in the browser): the Supabase project URL and its
+# publishable key. Without them the page says it is not configured.
+FROM node:22-slim AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+COPY web/ ./
+ARG VITE_SUPABASE_URL=
+ARG VITE_SUPABASE_ANON_KEY=
+RUN npm run build
 
 FROM python:3.11-slim
 
@@ -38,7 +52,10 @@ ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
     APP_ENV=production HOST=0.0.0.0 PORT=8000 \
     EMBEDDING_MODEL=$EMBEDDING_MODEL RERANKER_MODEL=$RERANKER_MODEL
 
-# Unprivileged user; models and code are read-only for it.
+COPY --from=web /web/dist /app/web
+ENV WEB_DIR=/app/web
+
+# Unprivileged user; models, code and web app are read-only for it.
 RUN useradd --system --uid 10001 app
 USER app
 

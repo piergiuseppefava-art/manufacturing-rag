@@ -1,6 +1,6 @@
 import pytest
 
-from manufacturing_rag.retrieval.evaluate import (
+from manufacturing_rag.evaluation.retrieval import (
     EvalCase,
     evaluate,
     format_report,

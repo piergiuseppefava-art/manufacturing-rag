@@ -11,7 +11,7 @@ How to configure, run and operate manufacturing-rag. For what the project is and
    - When a passage about a part code of the question names its replacement ("Sostituto: PD-17041"), the question is searched again with the new code and up to 2 passages about the replacement are added, such as its stock or lead time. A question about an obsolete part usually needs them, and a single search cannot find them because the question does not contain the new code.
    - The safety sections of the documents found are attached, together with the most relevant general safety chapter of the manuals.
 5. An LLM generates the answer. It can use only those passages and must cite them.
-6. The answer is verified: every number (torques, pressures, intervals) must appear in the cited passages, otherwise the answer is withheld.
+6. The answer is verified: every number must appear in the cited passages, otherwise the answer is withheld. A value with a unit (torque, pressure, interval, current) must appear with the same unit: "45 bar" is not backed by "45 Nm", and "4.000 ore" is backed by "4000 h": a dot followed by groups of exactly three digits is a thousands separator ("4.000"), otherwise a decimal point ("2.5"); a comma is a decimal comma ("2,5"). In a table the unit may be in the column header ("| Coppia (Nm) |" over "| 49 |") or in the label of an Excel row ("Coppia (Nm): 49"); a table value whose header names no unit does not back a value with a unit, so such an answer is withheld (pieces and currencies aside, see below). The question and the source labels (page, revision, validity dates) only back numbers without a unit, such as the machine of the question. Pieces and currencies are also backed by the same number written without a unit, never by that number with another unit only (see *Known limits*). The units known are listed in `answering/verification.py`; amperes only as a capital `A`. A number right after letters, with or without a hyphen (DX400, M10, MAN-400, PD-15040), is a code and never a measure; a unit followed by an apostrophe is an elided article ("DX400 l'allarme" is not 400 litres). The sources are read generously, the answer strictly: in a source a number glued to letters is both a code and a value with the unit that follows ("per12mesi", from a badly extracted PDF, backs "12 mesi"), and a number shares the unit of its expression ("6 bar (min 5,5)", "5,5-6 bar", "da 5,5 a 6 bar", "5,5/6 bar", "min 5,5 max 6 bar"); in the answer a number glued to letters is only a code.
 7. Question, outcome and sources are written to the audit log, with the conversation and the question as understood.
 
 ## Access levels
@@ -26,6 +26,18 @@ How to configure, run and operate manufacturing-rag. For what the project is and
 A user with no level assigned cannot use the service.
 
 The level is enforced twice. Every search and calculation filters by level in its own SQL, and it runs as the database role of that level (`rag_level_1`, `rag_level_2`, `rag_level_3`, created by migration 0008). Row level security on those roles returns only the rows the level may read, so a query that forgot its filter would still leak nothing. The roles cannot log in, cannot write, and cannot read users, the audit log or the query log. Cost measured on the evaluation set: about 36 ms more per search, with the same results.
+
+### Database role of the API
+
+The API connects as its own role, `rag_api` (migration 0012), not as the database owner. It can read users' levels and the index version, write and read back the audit log, and switch to the three level roles, the only way it reads documents. It cannot change documents, levels, the access log or past audit entries, so a flaw in the API cannot rewrite who may read what. Ingestion, user administration, erasure, migrations and evaluations keep the owner's connection, `SUPABASE_DB_URL`.
+
+Once per database, as the owner (the password stays out of the repository):
+
+```sql
+alter role rag_api login password '<a long random password>';
+```
+
+Then set `API_DB_URL` to the same connection string as `SUPABASE_DB_URL`, with user and password of `rag_api`. On the Supabase Session pooler the user name carries the project reference: `rag_api.<project-ref>`. With `APP_ENV=production` the API **does not start** without `API_DB_URL`, nor when that connection's role could change documents, passages or access levels, nor when that check cannot be run (database unreachable, wrong password): it stops with `UnsafeDatabaseRole`. Without `API_DB_URL` it stops before loading the models. In any other environment it starts with `SUPABASE_DB_URL` and writes a warning.
 
 ## Requirements
 
@@ -43,7 +55,9 @@ Required:
 | Variable | Description |
 |---|---|
 | `ANTHROPIC_API_KEY` | Key of the LLM provider. `OPENAI_API_KEY` only with OpenAI models. |
-| `SUPABASE_DB_URL` | **Session pooler** connection string (port 5432). Do not use the Transaction pooler (6543). |
+| `SUPABASE_DB_URL` | **Session pooler** connection string (port 5432), as the database owner. Do not use the Transaction pooler (6543). |
+| `API_DB_URL` | The same connection as the `rag_api` role, used by the API only (see *Database role of the API*). Required with `APP_ENV=production`: without it the API does not start. In development the API falls back to `SUPABASE_DB_URL` with a warning. |
+| `DB_POOL_SIZE` | Connections the API keeps to the database, at most (default 5). A request holds one only for its queries, not while the reranker runs. Keep it within the connection limit of the database plan. |
 | `APP_ENV` | `production` (default) or `development` |
 
 Main optional settings:
@@ -81,7 +95,7 @@ uv sync                                  # dependencies
 cp .env.example .env                     # then add keys and database
 uv run manufacturing-rag-migrate            # creates the rag schema on Supabase
 uv run manufacturing-rag-ingest /path/to/manuals --levels 1
-uv run manufacturing-rag                    # API on http://127.0.0.1:8000 (documentation: /docs)
+uv run manufacturing-rag                    # API on http://127.0.0.1:8000 (documentation: /docs, not with APP_ENV=production)
 ```
 
 Run the commands from the project root: `.env` is read from the current directory.
@@ -116,6 +130,8 @@ npm run dev                              # http://localhost:5173, with the API r
 - **Level:** the page asks the API with `GET /me`; the table of levels is not readable from the browser.
 - **Key:** `web/.env` holds only the Supabase *publishable* key, which is meant to be in the browser. Database password and model keys stay in the API's `.env`.
 - **In development** the Vite server forwards `/api` to the API on this machine (`API_URL` for another address).
+- **In production** the API serves the built page itself (`npm run build`, then `WEB_DIR=web/dist`; the Docker image does this): page and API share one address, and the page calls the API under `/api`, as in development. The two public values of `web/.env` are read at build time: in Docker they are the build arguments `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+- **Font:** DM Sans ships with the page (`@fontsource-variable/dm-sans`). The page loads nothing from other sites, so no user's IP address goes to Google Fonts, and it works on a closed network (tested in `web/src/page.test.ts`).
 
 ## Documents
 
@@ -142,6 +158,8 @@ uv run manufacturing-rag-ingest <folder or file> --levels 1|2|1,2|3 [--no-prune]
   ```
 
   Several revisions of one code can then stay active: search uses the one valid on the day of the question. Overlapping periods are a conflict for a person to fix, never resolved by picking one. A document outside its period with no other version valid that day is still used, and the model is told it has expired or is not yet in force, and must say so.
+- **CSV tables:** counts and sums run on the table named after the file (`fatture.csv` is `fatture`). When a user can read two tables with the same file name, each is named after its folder (`fatture (archivio-2025)`) and a calculation uses one of them, never the rows of both.
+- **Money in CSV tables:** a sum is written with its currency only when the column name states it (`importo_eur`, `prezzo (€)`, `costo_usd`); the values must be plain numbers, as a `€` in them makes the column text, which is never summed. A column such as `imponibile` gets no currency, because the file does not say which: its total is backed in the answer only by the exception for money (see *Known limits*). To have totals checked strictly, put the currency in the column name.
 - **Excel:** each row becomes a text with its column names (`Codice: PD-15040 · Scaffale: C-07`), citable by sheet and row. Rows above the header, two-row headers with merged cells, empty rows and several tables in one sheet are recognised. Notes and cells outside a table are kept as notes of the sheet. A sheet with no recognisable header is indexed row by row with a **WARNING**.
 - **Hidden data in Excel:** hidden sheets, columns and rows are **not indexed** and are reported with a **WARNING**. To index them, make them visible in the file.
 - **Credentials:** a document that seems to contain passwords or keys is indexed with a **WARNING**. Whoever can read that document can receive them in an answer: remove them from the original document.
@@ -219,6 +237,10 @@ do $$ begin
         end if;
         execute format('grant %I to current_user', 'rag_level_' || level);
     end loop;
+    if not exists (select from pg_roles where rolname = 'rag_api') then
+        create role rag_api nologin noinherit;
+    end if;
+    grant rag_level_1, rag_level_2, rag_level_3 to rag_api;
 end $$;
 create extension if not exists vector;   -- in the same schema as the source (public on Supabase)
 create schema if not exists extensions;
@@ -228,7 +250,7 @@ create schema if not exists extensions;
 pg_restore --dbname "$NEW_DB_URL" --no-owner rag-2026-11-14.dump
 ```
 
-Expected errors: the link to `auth.users` when the target has no Supabase Auth, and `transaction_timeout` on PostgreSQL older than 17. Then point `SUPABASE_DB_URL` to the new database and start the API.
+Expected errors: the link to `auth.users` when the target has no Supabase Auth, and `transaction_timeout` on PostgreSQL older than 17. Then give `rag_api` its password again (see *Database role of the API*), point `SUPABASE_DB_URL` and `API_DB_URL` to the new database and start the API.
 
 **Tried on 2026-11-14:** backup in 4 s (1.4 MB); restored into an empty local PostgreSQL in under a second. Every table identical row by row, same RLS rules, indexes, permissions and triggers, the same documents visible at each level, and the same passages in the same order for all 28 questions of `eval/domande-companybrain-finale-2.json` (`eval/rapporti/ripristino-companybrain-finale2-2026-11-14.json`). The target was PostgreSQL 16 with pgvector 0.6, while Supabase runs 17 with 0.8.
 
@@ -275,30 +297,51 @@ It measures the final answer: every question goes through checks, search, genera
 uv run manufacturing-rag-eval-dialogues eval/dialoghi-companybrain.json --output eval/rapporti/dialoghi-<date>.json [--only d01,d02]
 ```
 
-Each dialogue is played as a user of its level: the earlier turns are really asked and their answers become the conversation, then the last turn is rewritten and answered. For the last turn the report says whether search finds the evidence for the question as typed and as rewritten, and gives the answer with the automatic first check of the final test. It calls the LLM, so it costs money; a report is never overwritten.
+Each dialogue is played as a user of its level: the earlier turns are really asked and their answers become the conversation, then the last turn is rewritten and answered. For the last turn the report says whether search finds the evidence for the question as typed and as rewritten, and gives the answer with the automatic first check of the final test. It calls the LLM, so it costs money; a report is never overwritten. Each withheld or blocked answer keeps its reason in the report (`detail`: the unsupported numbers, the invalid citation, the guard's reason).
 
 First run (2026-12-04, development set, [`dialoghi-companybrain-2026-12-04.json`](../eval/rapporti/dialoghi-companybrain-2026-12-04.json)): search finds the evidence for 12 of 12 questions as rewritten, against 5 of 12 as typed; no forbidden document among the passages. Read by a person: 13 of 14 correct, including d10 (safety) and d11 (access), with d12 left as typed. d04 is partial: "e sull'altro modello?" after a question on the DX600 stays as typed, because the conversation never names the DX400, and the answer gives both values (DX400 18 kN, DX600 25 kN). Cost 0.29 USD.
+
+### Number check comparison
+
+```bash
+uv run manufacturing-rag-eval-number-check final eval/domande-companybrain.json --output eval/rapporti/controllo-numeri-<date>.json [--compare-with 204d091] [--limit N]
+uv run manufacturing-rag-eval-number-check dialogues eval/dialoghi-companybrain.json --output eval/rapporti/controllo-numeri-dialoghi-<date>.json [--only d01]
+```
+
+A development run (never on the frozen final sets) in which each answer goes through the number check in use, which decides, and, on the same text, through the check of another commit (`--compare-with`, read with `git show`), the check before units existed, and the check in use without the exception for pieces and money. Beside the report, `<output>-divergenze.json` lists the answers where the checks disagree and the answers that pass only thanks to the exception, each with its cited passages. It calls the LLM, so it costs money.
+
+### Scoring saved reports again
+
+```bash
+uv run manufacturing-rag-eval-rescore eval/rapporti/<report>.json [more reports]
+```
+
+The automatic first check is plain code. When it changes, saved reports of final runs or dialogues can be scored again without calling the model. The report is never changed; `<report>-ricalcolo.json` beside it has the new summary and every answer whose check changed. Expected words are compared whatever their case, accents and Italian endings ("confermato" for "Confermata"), in the same order.
 
 The documents used for the evaluation, from a fictitious company, are in [`data/company-prot/`](../data/company-prot/README.md); questions and results are in [`eval/`](../eval).
 
 ## Docker
 
 ```bash
-docker build --platform linux/amd64 -t manufacturing-rag .
+docker build --platform linux/amd64 -t manufacturing-rag \
+    --build-arg VITE_SUPABASE_URL=https://<project-ref>.supabase.co \
+    --build-arg VITE_SUPABASE_ANON_KEY=<publishable key> .
 docker run --env-file .env -p 8000:8000 manufacturing-rag
 docker run --env-file .env -v /data/manuals:/docs:ro manufacturing-rag \
     manufacturing-rag-ingest /docs --levels 1
 ```
 
 - The image already contains the models and runs **offline**.
+- It also contains the web app, served at `/` (see *Web app*).
 - It uses CPU-only PyTorch and a non-root user.
 - The reranker is included. For an image without it: `--build-arg RERANKER_MODEL=` (about 2 GB smaller, clearly worse search).
-- **Checked by CI on every push:** the build succeeds, embedding model and reranker load without network, and the API starts.
+- **Checked by CI on every push:** the build succeeds, embedding model and reranker load without network, the API starts, and it serves the page at `/` and the API under `/api`.
 
 ## Before production
 
 - [ ] In Supabase: turn off open sign-up of new users (*Authentication*).
-- [ ] `APP_ENV=production` (the default) and no `DEV_USER_LEVEL`.
+- [ ] `APP_ENV=production` (the default) and no `DEV_USER_LEVEL`. It also turns off `/docs`, `/redoc` and `/openapi.json`.
+- [ ] `API_DB_URL` set to the `rag_api` role (without it the API refuses to start in production).
 - [ ] `METRICS_TOKEN` set, if monitoring is used.
 - [ ] Data processing agreement with the LLM providers. Check processing in the EU and data retention.
 - [ ] Audit log retention agreed with the data protection officer, and `manufacturing-rag-audit purge` scheduled.
@@ -312,6 +355,7 @@ docker run --env-file .env -v /data/manuals:/docs:ro manufacturing-rag \
 - **One process per instance:** each process loads its own models (about 4 GB).
 - **Borderless tables in PDFs** may be read as plain text: to be checked on real documents.
 - **Excel:** meaning carried by colours is lost. The same code written in different ways (`PD 12030`, `PD-12030`) is not normalised. Questions about many rows at once ("which tickets are open?") receive only the most relevant rows. Old `.xls` files are not supported.
+- **Number check.** It checks that each number of the answer is in a cited passage, not what the number refers to. If a passage gives 49 Nm for M10 and 85 Nm for M12, an answer "M10: 85 Nm [1]" passes. A number written without a unit may also come from the question or from a source label (page, revision, validity dates), so that the answer can repeat the machine or part of the question ("pressa 3", "DX400"). As a result a leading question about a count can be confirmed: to "Ne abbiamo 40 a magazzino?" the answer "Sì, 40 [1]" passes the check even when the passage gives a stock of 12. With a unit ("40 pezzi", "50 Nm") the number must be in a cited passage with the same unit. A unit missing from the list in `answering/verification.py` counts as no unit, and a table value whose column header names no unit cannot back a value with a unit (pieces and currencies aside): that answer is withheld although it is right. For pieces and currencies the number written without a unit in a passage is accepted as proof ("4 pezzi" from "Giacenza Sede: 4", "1.250,50 €" from a calculated total without currency), because stock rows and totals are written that way; it is never accepted when the passage has that number only with another unit ("40 Nm"). The price: an equal number from another field of the same passage can back a wrong quantity. If a row gives "Giacenza Sede: 4 · Giacenza Furgoni: 2", the answer "2 pezzi in sede" passes.
 - **Two-step questions** (the supplier of a part is in one file, its name in another) are not solved by the search.
 - **Google Drive connector:** not available yet, so documents are indexed from folders.
 - **Conversations:** earlier turns are read back from the audit log, so they follow its retention. A question containing personal data (an email, a phone number) is not rewritten, since it would go to an external model and search must run on the original. Earlier answers are shortened to 800 characters for the rewriter.
@@ -322,6 +366,9 @@ docker run --env-file .env -v /data/manuals:/docs:ro manufacturing-rag \
 ```bash
 uv run pytest      # tests call no LLM and no external service; they use a temporary local Postgres
 uv run ruff check src tests && uv run ruff format src tests
+cd web && npm test # the web app's API client
 ```
 
-CI (GitHub Actions) runs ruff and the tests, builds the web app, builds the Docker image and checks that embedding model and reranker load without network and that the API starts.
+The code that answers questions is in `src/manufacturing_rag` (`ingestion`, `retrieval`, `answering`); the evaluation tools (`manufacturing-rag-eval*`, `-final`, `-scale`) are in `src/manufacturing_rag/evaluation` and never run when the API answers.
+
+CI (GitHub Actions) runs ruff and the tests, builds and tests the web app, builds the Docker image and checks that embedding model and reranker load without network and that the API starts.

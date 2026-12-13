@@ -23,7 +23,8 @@ TORQUES = Passage(
     section="5 Coppie di serraggio",
     page_start=2,
     page_end=2,
-    content="| M10 | 8.8 | 49 |",
+    # As docling writes it: the header is repeated in every passage of a table.
+    content="| Vite | Classe | Coppia (Nm) |\n|---|---|---|\n| M10 | 8.8 | 49 |",
     score=0.03,
 )
 ALARMS = Passage(
@@ -94,7 +95,8 @@ async def test_prompt_contains_numbered_passages_and_question():
     system, human = model.prompts[0]
     assert system.content == SYSTEM_PROMPT
     assert (
-        "[1] SOP-012 | rev. C | 5 Coppie di serraggio | p. 2\n| M10 | 8.8 | 49 |" in human.content
+        "[1] SOP-012 | rev. C | 5 Coppie di serraggio | p. 2\n| Vite | Classe | Coppia (Nm) |"
+        in human.content
     )
     assert "[2] SOP-012 | rev. C | 6 Allarmi | p. 3" in human.content
     assert human.content.endswith("Answer in Italian.\nQuestion: Coppia della vite M10?")
@@ -134,6 +136,25 @@ async def test_numbers_from_the_question_and_source_label_are_allowed():
     result = await generator(model).answer("Coppia M10 sulla pressa 3?", PASSAGES)
 
     assert result.status == "answered"
+
+
+@pytest.mark.anyio
+async def test_a_value_from_the_question_is_withheld():
+    # The passage says 49 Nm: a leading question must not be confirmed.
+    model = FakeModel(found("Sì, la vite M10 va serrata a 55 Nm [1].", [1]))
+    result = await generator(model).answer("Confermi che la M10 va serrata a 55 Nm?", PASSAGES)
+
+    assert result.status == "unverified"
+    assert "['55']" in result.detail
+
+
+@pytest.mark.anyio
+async def test_a_page_number_does_not_back_a_value():
+    # "p. 2" is in the source label of passage 1, not in its text.
+    model = FakeModel(found("Serrare la vite M10 a 2 Nm [1].", [1]))
+    result = await generator(model).answer("Coppia della vite M10?", PASSAGES)
+
+    assert result.status == "unverified"
 
 
 @pytest.mark.anyio

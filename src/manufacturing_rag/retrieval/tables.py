@@ -8,14 +8,16 @@
 # number in an answer can be traced to exactly what was computed
 # (lesson 1.3: "for a count you need period, column and operation").
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from decimal import Decimal
+from pathlib import PurePath
 from typing import Literal
 
 import psycopg
 from psycopg import sql
 
+from manufacturing_rag.answering.verification import CURRENCIES, units_in
 from manufacturing_rag.db.connection import LEVELS, as_level
 from manufacturing_rag.ingestion.tabular import DATE, DECIMAL, INTEGER
 
@@ -25,6 +27,21 @@ OPERATIONS: tuple[str, ...] = ("count_rows", "count_distinct", "sum")
 _MONTHS = (
     "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre"
 ).split()
+
+
+_CURRENCY_SYMBOL = {"EUR": "€"}
+
+
+def currency_of(column: str) -> str | None:
+    """The currency a column's name states ("importo_eur", "prezzo (€)",
+    "costo USD"), written as an answer would write it. None when the name
+    states none: "imponibile" is money, but in which currency the file does
+    not say, and the values cannot (a "€" in them makes the column text)."""
+    found = units_in(column.replace("_", " ")) & CURRENCIES
+    if len(found) != 1:
+        return None
+    [currency] = found
+    return _CURRENCY_SYMBOL.get(currency, currency)
 
 
 class CalculationError(ValueError):
@@ -82,7 +99,14 @@ class CalculationResult:
             parts.append(f"{self.date_column} {period_text(c.date_from, c.date_to)}")
         for column, value in c.filters:
             parts.append(f"{column} = {value}")
-        return "; ".join(parts) + f" -> {_number(self.value)} (righe considerate: {self.rows})"
+        value = _number(self.value, self.unit)
+        return "; ".join(parts) + f" -> {value} (righe considerate: {self.rows})"
+
+    @property
+    def unit(self) -> str | None:
+        """The currency of a sum of money, when the column name states it."""
+        c = self.calculation
+        return currency_of(c.column) if c.operation == "sum" and c.column else None
 
 
 def comparison(first: CalculationResult, second: CalculationResult) -> str | None:
@@ -92,7 +116,11 @@ def comparison(first: CalculationResult, second: CalculationResult) -> str | Non
     if (a.table, a.operation, a.column, a.filters) != (b.table, b.operation, b.column, b.filters):
         return None
     difference = second.value - first.value
-    text = f"da {_number(first.value)} a {_number(second.value)}: differenza {_number(difference)}"
+    unit = first.unit
+    text = (
+        f"da {_number(first.value, unit)} a {_number(second.value, unit)}: "
+        f"differenza {_number(difference, unit)}"
+    )
     if first.value:
         percent = Decimal(difference) * 100 / Decimal(first.value)
         rounded = percent.quantize(Decimal("0.1"))
@@ -115,7 +143,7 @@ def readable_tables(conn: psycopg.Connection, user_level: int | None) -> list[Ta
             """,
             (user_level,),
         ).fetchall()
-    return [
+    tables = [
         TableInfo(
             name,
             {c["name"]: c["type"] for c in columns},
@@ -126,6 +154,31 @@ def readable_tables(conn: psycopg.Connection, user_level: int | None) -> list[Ta
         )
         for name, columns, row_count, document_id, source_id in rows
     ]
+    return _unique_names(tables)
+
+
+def _unique_names(tables: list[TableInfo]) -> list[TableInfo]:
+    """Tables that share a file name (fatture.csv in two folders) are named
+    after their folder: "fatture (archivio-2025)". Calculations pick a table
+    by this name, so one name never stands for the rows of two files. With
+    the same folder name too, the document id tells them apart."""
+    by_name: dict[str, list[TableInfo]] = {}
+    for table in tables:
+        by_name.setdefault(table.name, []).append(table)
+    renamed: dict[int, str] = {}
+    for name, group in by_name.items():
+        if len(group) == 1:
+            continue
+        folders = [PurePath(t.source_id).parent.parts for t in group]
+        for depth in range(1, max(len(f) for f in folders) + 1):
+            labels = ["/".join(f[-depth:]) for f in folders]
+            if all(labels) and len(set(labels)) == len(labels):
+                break
+        else:
+            labels = [f"documento {t.document_id}" for t in group]
+        for table, label in zip(group, labels, strict=True):
+            renamed[table.document_id] = f"{name} ({label})"
+    return [replace(t, name=renamed.get(t.document_id, t.name)) for t in tables]
 
 
 def calculate(
@@ -161,7 +214,9 @@ def calculate(
     conditions = [
         sql.SQL("d.status = 'active'"),
         sql.SQL("can_read(d.allowed_levels, {}::smallint)").format(sql.Literal(user_level)),
-        sql.SQL("t.name = {}").format(sql.Literal(c.table)),
+        # The table's own document: another file with the same name is
+        # another table (see _unique_names).
+        sql.SQL("d.id = {}").format(sql.Literal(table.document_id)),
     ]
     if c.date_from:
         conditions.append(
@@ -214,11 +269,16 @@ def _words(day: date) -> str:
     return f"{day.day} {_MONTHS[day.month - 1]} {day.year}"
 
 
-def _number(value: int | Decimal) -> str:
-    """Plain and Italian forms, e.g. 221781.00 (221.781,00)."""
+def _number(value: int | Decimal, unit: str | None = None) -> str:
+    """Plain and Italian forms, e.g. 221781.00 (221.781,00), with the unit
+    after each: 221781.00 € (221.781,00 €)."""
+    after = f" {unit}" if unit else ""
     if isinstance(value, Decimal) and value != value.to_integral_value():
         plain = f"{value:.2f}"
         integer, decimals = plain.split(".")
-        return f"{plain} ({int(integer):,}".replace(",", ".") + f",{decimals})"
+        italian = f"{int(integer):,}".replace(",", ".") + f",{decimals}"
+        return f"{plain}{after} ({italian}{after})"
     whole = int(value)
-    return f"{whole} ({whole:,})".replace(",", ".") if abs(whole) >= 1000 else str(whole)
+    if abs(whole) < 1000:
+        return f"{whole}{after}"
+    return f"{whole}{after} ({whole:,}".replace(",", ".") + f"{after})"

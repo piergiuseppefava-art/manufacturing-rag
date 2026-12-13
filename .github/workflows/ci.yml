@@ -65,6 +65,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Tests
+        run: npm test
+
   docker:
     name: Docker image
     runs-on: ubuntu-latest
@@ -105,8 +108,10 @@ jobs:
           docker run -d --name api -p 8000:8000 \
             -e ANTHROPIC_API_KEY=dummy manufacturing-rag
           for i in $(seq 1 60); do
-            if curl -fs http://127.0.0.1:8000/health; then echo; exit 0; fi
+            if curl -fs http://127.0.0.1:8000/health; then echo; break; fi
+            if [ "$i" = 60 ]; then docker logs api; exit 1; fi
             sleep 2
           done
-          docker logs api
-          exit 1
+          # The web app is served at /, and the API under /api as the page calls it.
+          curl -fs http://127.0.0.1:8000/ | grep -q '<div id="root">'
+          curl -fs http://127.0.0.1:8000/api/health

@@ -10,9 +10,12 @@ from pydantic import BaseModel, Field
 class ChatRequest(BaseModel):
     """Incoming chat request."""
 
+    # A question, not a document: longer text only adds cost (the guard and
+    # the answer model both read it). The longest evaluation question has
+    # 127 characters.
     message: str = Field(
         min_length=1,
-        max_length=10000,
+        max_length=2000,
         description="The user's message to the agent",
     )
     # The web app sends a new id for each conversation. Without one, every

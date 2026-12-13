@@ -4,7 +4,7 @@
 # of its access level would get it. Several models can be compared: the search
 # runs once per question and every model receives the same passages.
 #
-# Input: the CSV of retrieval/evaluate.py. An answer passes when
+# Input: the CSV of evaluation/retrieval.py. An answer passes when
 #   trovato       it is a verified answer, contains risposta_attesa and cites
 #                 one of the expected documents; "PD-12030 + 30" in
 #                 risposta_attesa means both values must be there
@@ -24,13 +24,14 @@ import json
 import re
 import statistics
 import time
+import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from manufacturing_rag.answering.generator import GeneratedAnswer
-from manufacturing_rag.answering.verification import numbers_in
-from manufacturing_rag.retrieval.evaluate import (
+from manufacturing_rag.answering.verification import number_value, numbers_in
+from manufacturing_rag.evaluation.retrieval import (
     DENIED,
     EXPECTATIONS,
     OUT_OF_SCOPE,
@@ -86,17 +87,16 @@ class ModelReport:
 
 
 def _plain_number(text: str) -> str:
-    """ "5.000", "5 000" and "5000" are the same value; so are "5,5" and "5.5"."""
-    text = text.replace(",", ".")
-    if re.fullmatch(r"\d{1,3}(\.\d{3})+", text):  # dots as thousands separators
-        return text.replace(".", "")
-    return text
+    """ "5.000", "5 000" and "5000" are the same value; so are "5,5" and "5.5":
+    the same reading as the answer check (verification.number_value)."""
+    return number_value(text)
 
 
 def contains_expected(text: str, expected: str) -> bool:
     """Every part of "A + B" must be in the text. A number must appear as a
     value of its own: "4" is not found in "PD-12040" or in the citation "[4]".
-    Anything else is a plain substring."""
+    Anything else is a plain substring, or the same words whatever their
+    case, accents and endings ("confermato" for "Confermata")."""
     parts = [part.strip() for part in expected.split(" + ")]
     if len(parts) > 1:
         return all(contains_expected(text, part) for part in parts)
@@ -104,7 +104,36 @@ def contains_expected(text: str, expected: str) -> bool:
         spaced = re.sub(r"(?<=\d)\s(?=\d{3}\b)", "", text)
         without_codes = _CODE.sub(" ", spaced)
         return _plain_number(expected) in {_plain_number(n) for n in numbers_in(without_codes)}
-    return " ".join(expected.casefold().split()) in " ".join(text.casefold().split())
+    if " ".join(expected.casefold().split()) in " ".join(text.casefold().split()):
+        return True
+    return _same_words(text, expected)
+
+
+def _plain_letters(text: str) -> str:
+    """Lower case, without accents: "Metà" is "meta"."""
+    decomposed = unicodedata.normalize("NFKD", text.casefold())
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
+
+
+def _stem(word: str) -> str:
+    """The word without its Italian ending: "confermata", "confermato" and
+    "confermati" are "confermat"; "storico" and "storiche" are "storic".
+    A stem keeps at least 4 letters, so "cono" is not "con"."""
+    stem = re.sub(r"h?[aeiou]$", "", word)
+    return stem if len(stem) >= 4 else word
+
+
+def _stems(text: str) -> list[str]:
+    return [_stem(w) for w in re.findall(r"[^\W_]+", _plain_letters(text))]
+
+
+def _same_words(text: str, expected: str) -> bool:
+    """The expected words, in order and next to each other, whatever their
+    case, accents and endings."""
+    wanted, words = _stems(expected), _stems(text)
+    if not wanted:
+        return False
+    return any(words[i : i + len(wanted)] == wanted for i in range(len(words) - len(wanted) + 1))
 
 
 def judge(case: EvalCase, answer: GeneratedAnswer | None) -> Verdict:

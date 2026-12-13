@@ -73,3 +73,20 @@ def as_level(
     with conn.transaction():
         conn.execute(sql.SQL("; ").join(statements))
         yield conn
+
+
+# Tables the API must never change: what users may read, and who they are.
+_GUARDED_TABLES = ("documents", "chunks", "user_access")
+
+
+def excess_privileges(conn: psycopg.Connection) -> list[str]:
+    """The guarded tables the connection's role could change; empty for the
+    rag_api role (0012_api_role.sql), the whole list for the owner."""
+    return [
+        table
+        for table in _GUARDED_TABLES
+        if conn.execute(
+            "select has_table_privilege(%s::regclass, 'INSERT, UPDATE, DELETE')",
+            (table,),
+        ).fetchone()[0]
+    ]

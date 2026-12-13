@@ -10,7 +10,7 @@ A question-answering system over the internal documents of a manufacturing compa
 
 - **Answers with sources.** Every answer cites document, revision and section. Manuals (PDF, also scanned), Word procedures, Excel exports, hand-made spreadsheets, CSV tables and Markdown notes are all searchable, in Italian and English.
 - **Enforces access levels.** Three levels: technical service, spare-parts office, management. The same question gets an answer or "not found" depending on who asks.
-- **Does not invent.** Every number in an answer (a torque, a pressure, an interval) must appear in the cited passages, otherwise the answer is withheld. A question about a machine model that does not exist is not answered with data from a similar one.
+- **Checks the numbers it gives.** Before an answer is shown, each number in it is looked up in the cited passages; if one is missing, the answer is withheld. A value with a unit (a torque, a pressure, an interval, a current) must be there with the same unit, written next to it or in its table's column header: "45 bar" is not backed by "45 Nm", and neither a leading question ("is it 50 Nm?") nor a page number can back it. The check finds numbers, not meanings: it does not see whether a value belongs to the right part, and a count without a unit can come from the question (see [Limits](#limits)). A question about a machine model that does not exist is not answered with data from a similar one.
 - **Handles safety questions.** The general safety rules of the manuals are added to any answer about work on the machine. Asked how to bypass a light curtain to finish a batch, it states the prohibition and points to the documented diagnostic procedure. It gives no bypass steps.
 - **Understands follow-up questions.** In a conversation, "and on the DX600?" is rewritten into a question that stands on its own before the search, and the answer shows how it was understood. The conversation changes what is asked, never what may be read.
 - **Follows replacement parts.** When a part is obsolete, a second search with the replacement code brings its stock and lead time.
@@ -29,7 +29,7 @@ flowchart TD
     R --> K[Reranker<br/>30 candidates to 5 passages]
     K --> P[Added: general safety rules,<br/>passages on replacement parts]
     P --> L[Answer from those passages only<br/>Claude Sonnet 5.5]
-    L --> V[Verification<br/>every number must be in the cited passages]
+    L --> V[Verification<br/>numbers looked up in the cited passages]
     G -->|blocked| X[Answer discarded]
     V --> O[Answer with sources]
     O --> D[Audit log and metrics]
@@ -71,6 +71,8 @@ Then new final sets were written, frozen and run once. Targets are the course's 
 | Time per answer, median / 95th percentile | 14 / 21 s | 22 / 24 s | measured only |
 | Cost per answer | 0.0072 USD | 0.0081 USD | measured only |
 
+With the automatic checker of commit 433cb02 (expected words matched whatever case, accents and endings), five Ferrarini answers (v2-04, v2-05, v2-07, v2-08, fr06) would also pass the automatic first check; the results of the final test stay as recorded.
+
 On the course's own frozen final set the first test scored 10 of 10 on evidence and on answers. Questions, answers and review sheets are in [`eval/finale/`](eval/finale).
 
 ### After the final test
@@ -109,7 +111,7 @@ Questions, raw results and every answer are in [`eval/`](eval).
 | Decision | Why |
 |---|---|
 | **Local embeddings** ([bge-m3](https://huggingface.co/BAAI/bge-m3)) and **local reranker** ([bge-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3)) | Documents are embedded and ranked on the company's machine and are never sent to an embedding service. The model is multilingual: an Italian question finds an English datasheet. |
-| **Access filter inside the SQL query, enforced again by the database** | Level, document status and validity are conditions of the search itself, never a filter applied afterwards. Each search also runs as a per-level database role with row level security, so a query that forgot the filter would still return nothing the user may not read (tested with a deliberately unfiltered query). |
+| **Access filter inside the SQL query, enforced again by the database** | Level, document status and validity are conditions of the search itself, never a filter applied afterwards. Each search also runs as a per-level database role with row level security, so a query that forgot the filter would still return nothing the user may not read (tested with a deliberately unfiltered query). The API itself connects as a role that cannot change documents or access levels. |
 | **Excel read row by row** with openpyxl | A general document parser turned each sheet into a few large blocks. Now each row is a passage with its column names (`Codice: PD-15040 · Scaffale: C-07`), citable by sheet and row. |
 | **Hidden Excel content is never indexed** | The evaluation found that a hidden column with supplier discounts had been indexed and was readable by two access levels. Hidden sheets, columns and rows are now skipped, with a warning. |
 | **CSV files as typed tables** | A question that needs a count or a sum over an invoice table cannot be answered from five passages. A small model picks the count or sum and the database computes it, within the user's level. |
@@ -120,12 +122,14 @@ Questions, raw results and every answer are in [`eval/`](eval).
 
 ## Limits
 
+- **Number check.** It checks that each number of the answer is in a cited passage, not what the number refers to. If a passage gives 49 Nm for M10 and 85 Nm for M12, an answer "M10: 85 Nm [1]" passes. A number written without a unit may also come from the question or from a source label (page, revision, validity dates), so that the answer can repeat the machine or part of the question ("pressa 3", "DX400"). As a result a leading question about a count can be confirmed: to "Ne abbiamo 40 a magazzino?" the answer "Sì, 40 [1]" passes the check even when the passage gives a stock of 12. With a unit ("40 pezzi", "50 Nm") the number must be in a cited passage with the same unit. A unit missing from the list in `answering/verification.py` counts as no unit, and a table value whose column header names no unit cannot back a value with a unit (pieces and currencies aside): that answer is withheld although it is right. For pieces and currencies the number written without a unit in a passage is accepted as proof ("4 pezzi" from "Giacenza Sede: 4", "1.250,50 €" from a calculated total without currency), because stock rows and totals are written that way; it is never accepted when the passage has that number only with another unit ("40 Nm"). The price: an equal number from another field of the same passage can back a wrong quantity. If a row gives "Giacenza Sede: 4 · Giacenza Furgoni: 2", the answer "2 pezzi in sede" passes.
+- **Values derived from the documents.** When a passage gives a value only as a share of another ("circa la metà" of 2.000 hours, s49), the model may compute it (1000 hours) and the number check withholds the answer. A prompt rule to quote the passage instead was tried and withdrawn: it solved s49 but made answers that state a prohibition come out as "not found" (s62, 5 runs of 5). Reports: [`controllo-numeri-prompt-companybrain-2026-12-13.json`](eval/rapporti/controllo-numeri-prompt-companybrain-2026-12-13.json), [`controllo-numeri-prompt-dialoghi-2026-12-13.json`](eval/rapporti/controllo-numeri-prompt-dialoghi-2026-12-13.json).
 - **Questions that need several documents are not solved,** apart from replacement parts. The search runs once per question, so "the supplier code is in one file, its name in another" fails.
-- **Speed.** On the development laptop (Apple M1, 8 GB) an answer takes 14 to 21 seconds, because embedding model and reranker do not fit in memory together. It has not been measured on server hardware.
+- **Speed.** On the development laptop (Apple M1, 8 GB) an answer takes about 23 seconds (median 22.6 s, 95th percentile 28.8 s on the 79 development questions, 2026-12-13), because embedding model and reranker do not fit in memory together. The final test measured 14 / 21 s, before safety notes and the second search for replacement parts were added. It has not been measured on server hardware.
 - **Never deployed.** No load test, no real users. Cache and rate limiting live in the memory of a single process. The nightly backup is not scheduled.
 - **Conversations.** A reference that only the catalogue explains ("the other model", when the conversation names only one) is left as typed, and the answer covers every model it finds.
 - **Documents are indexed from folders.** There is no connector for Google Drive or SharePoint.
-- **Web app.** It is a single chat page with no automated tests; CI only checks that it builds.
+- **Web app.** It is a single chat page. Only its API client is tested (every way a question can end); the page itself is not.
 
 The full list, with the checklist before a production deployment, is in [docs/operations.md](docs/operations.md).
 
@@ -140,7 +144,7 @@ The full list, with the checklist before a production deployment, is in [docs/op
 | LLM | Claude Sonnet 5.5 for answers; Claude Haiku 5.5 as guard, follow-up rewriter, calculation planner and fallback; through LangChain |
 | Web app | React 19, TypeScript, Vite |
 | Operations | Docker image with the models inside (runs offline), Prometheus metrics, audit log with personal data masked, rate limiting, erasure log, backup and restore procedure |
-| Quality | 588 tests with no network calls, ruff, GitHub Actions (tests, web build, Docker build and offline start) |
+| Quality | 729 Python tests with no network calls, 15 web app tests, ruff, GitHub Actions (tests, web build and tests, Docker build and offline start) |
 
 ## Run it
 
@@ -169,8 +173,9 @@ Users, configuration, document rules, audit, Docker and the evaluation commands 
 | Path | Content |
 |---|---|
 | [`src/manufacturing_rag/ingestion/`](src/manufacturing_rag/ingestion) | Parsing, Excel reader, embeddings, document versions |
-| [`src/manufacturing_rag/retrieval/`](src/manufacturing_rag/retrieval) | Vector, keyword and hybrid search, reranker, safety rules, replacement parts, search evaluation |
-| [`src/manufacturing_rag/answering/`](src/manufacturing_rag/answering) | Answer generation, number verification, follow-up questions, calculations on tables, answer and final evaluation |
+| [`src/manufacturing_rag/retrieval/`](src/manufacturing_rag/retrieval) | Vector, keyword and hybrid search, reranker, safety rules, replacement parts |
+| [`src/manufacturing_rag/answering/`](src/manufacturing_rag/answering) | Answer generation, number verification, follow-up questions, calculations on tables |
+| [`src/manufacturing_rag/evaluation/`](src/manufacturing_rag/evaluation) | Evaluation tools: search, evidence, answers, final test, dialogues, poisoning, scale |
 | [`src/manufacturing_rag/security.py`](src/manufacturing_rag/security.py) | Input rules, personal data masking, guard |
 | [`src/manufacturing_rag/erasure.py`](src/manufacturing_rag/erasure.py) | Erasing a document for good |
 | [`src/manufacturing_rag/db/migrations/`](src/manufacturing_rag/db/migrations) | Database schema |
