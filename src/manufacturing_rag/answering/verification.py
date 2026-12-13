@@ -95,8 +95,13 @@ _UNIT_PATTERN = "|".join(
     f"(?-i:{re.escape(s)})" if s in _EXACT_UNIT_OF else re.escape(s)
     for s in sorted([*_UNIT_OF, *_EXACT_UNIT_OF], key=len, reverse=True)
 )
-# Not followed by a letter: "3 macchine" is not "3 m", "2 sensori" is not "2 s".
-_UNIT_AFTER = re.compile(rf"\s?({_UNIT_PATTERN})(?![^\W\d_])", re.IGNORECASE)
+# Not followed by a letter: "3 macchine" is not "3 m", "2 sensori" is not "2 s";
+# nor by an apostrophe: in "DX400 l'allarme" the "l" is an elided article
+# (l', un', dell'), not litres.
+_UNIT_AFTER = re.compile(rf"\s?({_UNIT_PATTERN})(?![^\W\d_]|['\u2019])", re.IGNORECASE)
+# A number right after letters, with or without a hyphen, is a code (DX400,
+# M10, MAN-400, F-133, PD-15040): never a measure, whatever follows it.
+_CODE_BEFORE = re.compile(r"[^\W\d_]-?$")
 _UNIT_WORD = re.compile(rf"(?<![^\W\d_])({_UNIT_PATTERN})(?![^\W\d_])", re.IGNORECASE)
 _CURRENCY_BEFORE = re.compile(r"(€|eur|usd)\s?$", re.IGNORECASE)
 
@@ -175,6 +180,9 @@ def _numbers(text: str) -> list[_Number]:
     text = _strip_inline_enumeration(text)
     found = []
     for match in _NUMBER.finditer(text):
+        if _CODE_BEFORE.search(text, max(0, match.start() - 2), match.start()):
+            found.append(_Number(number_value(match.group()), None))
+            continue
         after = _UNIT_AFTER.match(text, match.end())
         before = _CURRENCY_BEFORE.search(text, 0, match.start())
         unit = _unit(after.group(1)) if after else (_unit(before.group(1)) if before else None)

@@ -254,3 +254,50 @@ def test_known_limit_a_count_from_another_field_passes():
     """Documented in README, Limits: for pieces, any bare number of the
     passage is proof. The 2 is the stock in the vans, not at the plant."""
     assert unsupported_numbers("In sede ci sono 2 pezzi [1].", [S69_ROW]) == []
+
+
+# === Codes and elided articles are not units ===
+
+ALARM_TABLE = (
+    "| Grandezza | Valore nominale | Soglia di allarme |\n|---|---|---|\n"
+    "| Temperatura olio idraulico | fino a 55 °C | oltre 60 °C: allarme 3033 |"
+)
+
+
+@pytest.mark.parametrize(
+    "answer, source",
+    [
+        # s13: "400 l'" is the DX400 and an article, not 400 litres
+        ("Per la DX400 l'allarme 3033 scatta oltre 60 °C [1].", ALARM_TABLE + "\nMAC - DX400"),
+        # s29
+        ("Per il DX400 l'elettrovalvola va sostituita [1].", "Elettrovalvola DX400: sostituire."),
+        (
+            "Per il DX400 l\u2019elettrovalvola va sostituita [1].",
+            "Elettrovalvola DX400: sostituire.",
+        ),
+        ("Il MAN-400 l'ha previsto [1].", "MAN-400 manuale"),
+        ("Il fornitore F-133 h sempre ragione [1].", "Fornitore F-133"),  # a code, whatever follows
+        ("Ordinare il PD-15040 pz singolarmente [1].", "Codice: PD-15040"),
+    ],
+)
+def test_codes_and_elided_articles_are_not_measures(answer, source):
+    assert unsupported_numbers(answer, [source]) == []
+
+
+@pytest.mark.parametrize(
+    "answer, source, unsupported",
+    [
+        ("Serbatoio da 400 l [1].", "Pressione 400 bar.", ["400"]),
+        ("Vite M10: 49 Nm [1].", "Pressione M10: 49 bar.", ["49"]),
+        ("Vite M10: 49 Nm [1].", TORQUE_TABLE, []),
+        ("DX400 60 °C [1].", "DX400 soglia 60 bar.", ["60"]),
+        ("DX400 60 °C [1].", ALARM_TABLE + "\nDX400", []),
+    ],
+)
+def test_measures_next_to_codes_are_still_checked(answer, source, unsupported):
+    assert unsupported_numbers(answer, [source]) == unsupported
+
+
+def test_a_code_is_never_a_measure():
+    assert measured_values_in("DX400 l'allarme, MAN-400 bar, F-133 h, PD-15040 pz") == set()
+    assert measured_values_in("DX400 60 °C, serbatoio da 400 l.") == {"60", "400"}
