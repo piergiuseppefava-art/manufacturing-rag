@@ -23,7 +23,8 @@ TORQUES = Passage(
     section="5 Coppie di serraggio",
     page_start=2,
     page_end=2,
-    content="| M10 | 8.8 | 49 |",
+    # As docling writes it: the header is repeated in every passage of a table.
+    content="| Vite | Classe | Coppia (Nm) |\n|---|---|---|\n| M10 | 8.8 | 49 |",
     score=0.03,
 )
 ALARMS = Passage(
@@ -94,7 +95,8 @@ async def test_prompt_contains_numbered_passages_and_question():
     system, human = model.prompts[0]
     assert system.content == SYSTEM_PROMPT
     assert (
-        "[1] SOP-012 | rev. C | 5 Coppie di serraggio | p. 2\n| M10 | 8.8 | 49 |" in human.content
+        "[1] SOP-012 | rev. C | 5 Coppie di serraggio | p. 2\n| Vite | Classe | Coppia (Nm) |"
+        in human.content
     )
     assert "[2] SOP-012 | rev. C | 6 Allarmi | p. 3" in human.content
     assert human.content.endswith("Answer in Italian.\nQuestion: Coppia della vite M10?")

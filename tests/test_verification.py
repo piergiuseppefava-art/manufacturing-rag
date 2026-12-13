@@ -32,8 +32,9 @@ def test_numbers_in(text, numbers):
 
 def test_numbers_must_appear_in_sources():
     answer = "Serrare la vite M10 a 52 Nm [1]."
-    assert unsupported_numbers(answer, ["M10 | 8.8 | 49"]) == ["52"]
-    assert unsupported_numbers(answer, ["M10 | 8.8 | 52"]) == []
+    header = "| Vite | Classe | Coppia (Nm) |\n|---|---|---|\n"
+    assert unsupported_numbers(answer, [header + "| M10 | 8.8 | 49 |"]) == ["52"]
+    assert unsupported_numbers(answer, [header + "| M10 | 8.8 | 52 |"]) == []
 
 
 def test_decimal_comma_and_dot_are_the_same_value():
@@ -70,7 +71,7 @@ def test_a_page_number_cannot_back_a_value():
 
 def test_question_and_labels_back_other_numbers():
     answer = "Per la vite M10 della pressa 3: 49 Nm (rev. C, p. 2) [1]."
-    sources = ["| M10 | 8.8 | 49 |"]
+    sources = ["| Vite | Classe | Coppia (Nm) |\n|---|---|---|\n| M10 | 8.8 | 49 |"]
     assert unsupported_numbers(answer, sources, ["Coppia M10 sulla pressa 3?", "p. 2"]) == []
 
 
@@ -85,3 +86,59 @@ def test_known_limit_a_number_without_unit_from_the_question_passes():
     )
     # With the unit the check holds: "40 pezzi" must be in the passage.
     assert unsupported_numbers("Sì, 40 pezzi [1].", ["Giacenza: 12"], [question]) == ["40"]
+
+
+# === A value needs the same unit in the passage ===
+
+TORQUE_TABLE = "| Vite | Classe | Coppia (Nm) |\n|---|---|---|\n| M10 | 8.8 | 49 |"
+
+
+@pytest.mark.parametrize(
+    "answer, source",
+    [
+        ("La pressione è 45 bar [1].", "Coppia viti mandrino: 45 Nm."),
+        ("Serrare a 6 Nm [1].", "Pressione di esercizio 6 bar."),
+        ("Serrare a 80 Nm [1].", "Rumorosità in lavorazione: 80 dB."),
+        (
+            "Serrare la vite M10 a 49 Nm [1].",
+            "| Vite | Classe | Pressione (bar) |\n|---|---|---|\n| M10 | 8.8 | 49 |",
+        ),
+        ("Serrare la vite M10 a 49 Nm [1].", "| M10 | 8.8 | 49 |"),  # no header: unit unknown
+        ("Serrare a 49 Nm [1].", "Foglio: Coppie, riga 4\nVite: M10 · Pressione (bar): 49"),
+    ],
+)
+def test_a_value_with_another_unit_is_not_supported(answer, source):
+    assert unsupported_numbers(answer, [source]) != []
+
+
+@pytest.mark.parametrize(
+    "answer, source",
+    [
+        ("Serrare la vite M10 a 49 Nm [1].", TORQUE_TABLE),
+        ("Serrare a 49 N·m [1].", TORQUE_TABLE),
+        ("Serrare a 49 Nm [1].", "Foglio: Coppie, riga 4\nVite: M10 · Coppia (Nm): 49 · Note: -"),
+        ("Cambiare l'olio ogni 4000 ore [1].", "Intervallo cambio olio: 4000 h."),
+        ("Alimentazione a 24 V [1].", "Alimentatore 24 Vdc quadro elettrico."),
+        ("La classe della vite è 8.8 [1].", TORQUE_TABLE),  # no unit in the answer
+    ],
+)
+def test_a_value_with_the_same_unit_is_supported(answer, source):
+    assert unsupported_numbers(answer, [source]) == []
+
+
+@pytest.mark.parametrize(
+    "text, values",
+    [
+        ("Fusibile da 16 A, sensore 4-20 mA", {"16", "20"}),
+        ("Rumore 80 dB, isolamento 10 Ω e 5 ohm", {"80", "10", "5"}),
+        ("Acqua sotto 50 ppm, motore da 5 cv, luce 500 lux", {"50", "5", "500"}),
+        ("da 2 a 4", set()),  # lowercase "a": the Italian word, not amperes
+    ],
+)
+def test_more_units(text, values):
+    assert measured_values_in(text) == values
+
+
+def test_a_leading_question_about_amperes_is_withheld():
+    question = "Il fusibile è da 16 A?"
+    assert unsupported_numbers("Sì, 16 A [1].", ["Fusibile F1 quadro: 10 A."], [question]) == ["16"]
