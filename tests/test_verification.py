@@ -186,3 +186,71 @@ def test_known_limit_the_value_of_another_part_passes():
     refer to. The 85 Nm belongs to M12, the answer gives it to M10."""
     table = TORQUE_TABLE + "\n| M12 | 8.8 | 85 |"
     assert unsupported_numbers("Serrare la vite M10 a 85 Nm [1].", [table]) == []
+
+
+# === Pieces and currencies: a number without a unit in the passage is enough ===
+
+S30_ROW = (
+    "Foglio: Distinta, riga 13\nCodice: PD-12030 · Descrizione: Cuscinetto anteriore mandrino"
+    " · Sottosistema: mandrino · Macchine: DX400, DX600 · Stato: Attivo · Unità: pz"
+    " · Scorta minima: 10 · Lead time (giorni lavorativi): 30 · Fornitore: F-120"
+)
+S69_ROW = (
+    "Foglio: inventario, riga 24\nCodice: PD 12030 · Descrizione: Cuscinetto anteriore mandrino"
+    " · Giacenza Sede: 4 · Giacenza Furgoni: 2 · Scaffale: B-03 · Ultima conta: 29-gen"
+)
+
+
+@pytest.mark.parametrize(
+    "answer, source",
+    [
+        ("A magazzino ci sono 4 pezzi [1].", "Giacenza Sede: 4"),
+        (
+            "La scorta minima del cuscinetto anteriore mandrino PD-12030 è di 10 pz [1].",
+            S30_ROW,
+        ),
+        (
+            "Dall'inventario risulta una giacenza in sede di 4 pezzi del cuscinetto (codice"
+            ' riportato come "PD 12030"), scaffale B-03. In più ci sono 2 pezzi sui furgoni [1].',
+            S69_ROW,
+        ),
+        ("Il totale è 1.250,50 € [1].", "tabella fatture: somma di imponibile -> 1250.50"),
+        ("L'ordine minimo è 250 EUR [1].", "Ord. minimo: 250 · Pagamento: 30 gg"),
+    ],
+)
+def test_pieces_and_currencies_are_backed_by_the_number_alone(answer, source):
+    assert unsupported_numbers(answer, [source]) == []
+
+
+@pytest.mark.parametrize(
+    "answer, source",
+    [
+        ("Ne abbiamo 40 pezzi [1].", "Coppia di serraggio: 40 Nm."),
+        ("Ne abbiamo 40 pezzi [1].", "| Vite | Coppia (Nm) |\n|---|---|\n| M10 | 40 |"),
+        ("Ne abbiamo 40 pezzi [1].", "Coppia (Nm): 40 · Note: -"),
+        ("Costa 250 € [1].", "Lotto minimo 250 pz."),
+    ],
+)
+def test_never_backed_by_the_number_with_another_unit_only(answer, source):
+    assert unsupported_numbers(answer, [source]) == [answer.split()[-3]]
+
+
+def test_with_the_number_also_without_unit_the_exception_applies():
+    source = "Coppia di serraggio: 40 Nm. Giacenza: 40"
+    assert unsupported_numbers("Ne abbiamo 40 pezzi [1].", [source]) == []
+
+
+def test_the_question_never_backs_pieces():
+    question = "Ne abbiamo 40 pezzi a magazzino?"
+    assert unsupported_numbers("Sì, 40 pezzi [1].", ["Giacenza: 12"], [question]) == ["40"]
+
+
+def test_the_strict_check_shows_when_the_exception_was_needed():
+    assert unsupported_numbers("Ci sono 4 pezzi [1].", ["Giacenza Sede: 4"], strict=True) == ["4"]
+    assert unsupported_numbers("Ci sono 4 pezzi [1].", ["Giacenza: 4 pz"], strict=True) == []
+
+
+def test_known_limit_a_count_from_another_field_passes():
+    """Documented in README, Limits: for pieces, any bare number of the
+    passage is proof. The 2 is the stock in the vans, not at the plant."""
+    assert unsupported_numbers("In sede ci sono 2 pezzi [1].", [S69_ROW]) == []

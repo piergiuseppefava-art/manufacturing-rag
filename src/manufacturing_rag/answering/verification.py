@@ -7,12 +7,15 @@
 # must be in the text of a cited passage with the same unit: "45 bar" is not
 # backed by "45 Nm". In a table the unit may stand in the column header
 # ("| Coppia (Nm) |" over "| 49 |") or in the label of an Excel row
-# ("Coppia (Nm): 49"). Numbers without a unit, such as the machine of the
-# question ("pressa 3", "M10") or the page in a source label, may also come
-# from the question or the labels; a value may not: "Confermi 50 Nm?" must
-# not confirm itself, nor borrow the 50 of "p. 50".
+# ("Coppia (Nm): 49"). Pieces and currencies are the exception: "4 pezzi" is
+# also backed by a bare "Giacenza Sede: 4", as stock rows and totals are
+# written (see unsupported_numbers). Numbers without a unit, such as the
+# machine of the question ("pressa 3", "M10") or the page in a source label,
+# may also come from the question or the labels; a value may not: "Confermi
+# 50 Nm?" must not confirm itself, nor borrow the 50 of "p. 50".
 
 import re
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
@@ -79,6 +82,12 @@ _UNIT_SPELLINGS: dict[str, tuple[str, ...]] = {
 }
 _CASE_SENSITIVE_UNITS: dict[str, tuple[str, ...]] = {"mA": ("mA",), "A": ("A",)}
 
+# Counts and money: written with a unit in an answer ("4 pezzi", "250 €"), as
+# a bare number in the passage ("Giacenza Sede: 4", a calculated total). For
+# these, the number without a unit is enough: see unsupported_numbers.
+UNITS_BACKED_BY_NUMBER = frozenset({"pcs", "EUR", "USD"})
+CURRENCIES = frozenset({"EUR", "USD"})
+
 _UNIT_OF = {s: unit for unit, spellings in _UNIT_SPELLINGS.items() for s in spellings}
 _EXACT_UNIT_OF = {s: unit for unit, spellings in _CASE_SENSITIVE_UNITS.items() for s in spellings}
 # Longest spelling first: "mm" before "m", "°c" before "°".
@@ -94,6 +103,7 @@ _CURRENCY_BEFORE = re.compile(r"(€|eur|usd)\s?$", re.IGNORECASE)
 # "Coppia (Nm): 49" in an Excel row, "Coppia (Nm) = 49" in a table triplet.
 _FIELD_SEPARATORS = re.compile(r"[\n·;|]")
 _TABLE_RULE = re.compile(r"^\|?\s*:?-{3,}")
+_LABEL_START = re.compile(r"[:=]|(?<=[.!?])\s")
 
 
 def _unit(spelling: str) -> str:
@@ -182,16 +192,19 @@ def measured_values_in(text: str) -> set[str]:
     return {n.value for n in _numbers(text) if n.unit}
 
 
-def _from_fields(text: str) -> set[tuple[str, str]]:
+def _from_fields(text: str) -> list[tuple[str, str]]:
     """(value, unit) for numbers without a unit whose field label names one:
-    "Coppia (Nm): 49" gives ("49", "Nm")."""
-    found = set()
+    "Coppia (Nm): 49" gives ("49", "Nm"). One entry per number."""
+    found = []
     for field in _FIELD_SEPARATORS.split(text):
         label, separator, value = max(field.rpartition(":"), field.rpartition("="), key=len)
-        if not separator:
-            continue
-        for unit in units_in(label):
-            found |= {(n.value, unit) for n in _numbers(value) if n.unit is None}
+        # The label is what comes right before ":" or "=", not the sentence
+        # before it: in "40 Nm. Giacenza: 40" the second 40 has no unit.
+        label = _LABEL_START.split(label)[-1]
+        units = units_in(label) if separator else set()
+        for n in _numbers(value) if units else []:
+            if n.unit is None:
+                found += [(n.value, unit) for unit in sorted(units)][:1]
     return found
 
 
@@ -199,53 +212,74 @@ def _cells(line: str) -> list[str]:
     return [cell.strip() for cell in line.strip().strip("|").split("|")]
 
 
-def _from_tables(text: str) -> set[tuple[str, str]]:
+def _from_tables(text: str) -> list[tuple[str, str]]:
     """(value, unit) for numbers without a unit in a Markdown table column
-    whose header names a unit: "| Coppia (Nm) |" over "| 49 |"."""
-    found = set()
+    whose header names a unit: "| Coppia (Nm) |" over "| 49 |". One entry per
+    number."""
+    found = []
     lines = text.splitlines()
     for i in range(len(lines) - 1):
         if not (lines[i].lstrip().startswith("|") and _TABLE_RULE.match(lines[i + 1].strip())):
             continue
-        header = [units_in(cell) for cell in _cells(lines[i])]
+        header = [sorted(units_in(cell)) for cell in _cells(lines[i])]
         for row in lines[i + 2 :]:
             if not row.lstrip().startswith("|"):
                 break
             for units, cell in zip(header, _cells(row), strict=False):
-                for unit in units:
-                    found |= {(n.value, unit) for n in _numbers(cell) if n.unit is None}
+                if units:
+                    found += [(n.value, units[0]) for n in _numbers(cell) if n.unit is None]
     return found
 
 
-def _supported_values(source: str) -> set[tuple[str, str | None]]:
-    """What a passage backs: each number with the unit written next to it,
-    or named by its table header or field label."""
-    return (
-        {(n.value, n.unit) for n in _numbers(source)} | _from_fields(source) | _from_tables(source)
-    )
+@dataclass
+class _Support:
+    """What the cited passages back."""
+
+    with_unit: set[tuple[str, str]]  # (value, unit): written next to it, or named by header/label
+    without_unit: set[str]  # values written with no unit and under no header or label naming one
+    anywhere: set[str]  # every value, in any form
+
+
+def _support(sources: Iterable[str]) -> _Support:
+    support = _Support(set(), set(), set())
+    for source in sources:
+        numbers = _numbers(source)
+        labelled = _from_fields(source) + _from_tables(source)
+        support.with_unit |= {(n.value, n.unit) for n in numbers if n.unit} | set(labelled)
+        support.anywhere |= {n.value for n in numbers}
+        # A number counts as written without a unit only if some occurrence
+        # of it has none of its own and no header or label gives it one.
+        bare = Counter(n.value for n in numbers if n.unit is None)
+        bare.subtract(Counter(value for value, _ in labelled))
+        support.without_unit |= {value for value, count in bare.items() if count > 0}
+    return support
 
 
 def unsupported_numbers(
-    answer: str, sources: Iterable[str], context: Iterable[str] = ()
+    answer: str, sources: Iterable[str], context: Iterable[str] = (), strict: bool = False
 ) -> list[str]:
     """Numbers in the answer that the sources do not support.
 
-    `sources` (the text of the cited passages) back a number with a unit only
+    `sources` (the text of the cited passages) back a number with a unit
     with the same unit (written next to it, or in its table header or field
-    label), and a number without a unit in any form. `context` (the question,
-    the source labels) backs only numbers the answer writes without a unit:
-    a model, a page, a revision, a date.
+    label), and a number without a unit in any form. Pieces and currencies
+    (UNITS_BACKED_BY_NUMBER) are also backed by the number written without a
+    unit ("Giacenza Sede: 4" backs "4 pezzi"), never by the number with
+    another unit only; `strict=True` leaves this exception out, to see when
+    it was needed. `context` (the question, the source labels) backs only
+    numbers the answer writes without a unit: a model, a page, a revision,
+    a date.
     """
-    backed: set[tuple[str, str | None]] = set()
-    for source in sources:
-        backed |= _supported_values(source)
-    any_unit = {value for value, _ in backed}
+    support = _support(sources)
     in_context: set[str] = set()
     for text in context:
         in_context |= numbers_in(text)
-    unsupported = {
-        n.value
-        for n in _numbers(answer)
-        if ((n.value, n.unit) not in backed if n.unit else n.value not in any_unit | in_context)
-    }
-    return sorted(unsupported)
+
+    def backed(n: _Number) -> bool:
+        if n.unit is None:
+            return n.value in support.anywhere | in_context
+        if (n.value, n.unit) in support.with_unit:
+            return True
+        return not strict and n.unit in UNITS_BACKED_BY_NUMBER and n.value in support.without_unit
+
+    return sorted({n.value for n in _numbers(answer) if not backed(n)})
