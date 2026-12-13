@@ -9,6 +9,7 @@
 # Access level, document status, validity on the day of the question and
 # embedding model are filtered inside each search, never after.
 
+from collections.abc import Sequence
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, replace
 from datetime import date
@@ -190,17 +191,20 @@ class Retriever:
         user_level: int | None,
         on: date | None = None,
         top_k: int | None = None,
+        vector: Sequence[float] | None = None,
     ) -> list[Passage]:
         """Best `top_k` (default: the retriever's) passages for `query` that a
         user of `user_level` may read, from the documents used on day `on`
-        (default: today)."""
+        (default: today). `vector`: the query's embedding, if already computed."""
         if user_level not in LEVELS:  # None or unknown: reads nothing
             return []
+        if vector is None:
+            vector = self.embedder.embed_query(query)
         params = {
             "on": on or date.today(),
             "query": query,
             "stopwords": STOPWORDS,
-            "vector": vector_literal(self.embedder.embed_query(query)),
+            "vector": vector_literal(vector),
             "user_level": user_level,
             "model": self.embedder.model_name,
             "candidates": self.candidates,

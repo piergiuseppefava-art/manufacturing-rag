@@ -12,6 +12,7 @@
 #      safety chapter of the manuals that best matches the question.
 # Always within the reader's access level and the documents in force.
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 
@@ -41,8 +42,14 @@ class SafetyRules:
         passages: list[Passage],
         user_level: int | None,
         on: date | None = None,
+        vector: Sequence[float] | None = None,
     ) -> list[Passage]:
-        """The passages followed by the safety passages they call for."""
+        """The passages followed by the safety passages they call for.
+
+        `vector`: the question's embedding, as the search computed it. Pass
+        it: `conn` is held while this runs, and embedding the question again
+        here would keep the connection busy for nothing.
+        """
         if self.max_passages <= 0 or user_level not in LEVELS or not passages:
             return passages
         on = on or date.today()
@@ -89,7 +96,9 @@ class SafetyRules:
                         "manual": self.manual_pattern,
                         "pattern": self.section_pattern,
                         "model": embedder.model_name,
-                        "vector": vector_literal(embedder.embed_query(question)),
+                        "vector": vector_literal(
+                            vector if vector is not None else embedder.embed_query(question)
+                        ),
                     },
                 ).fetchall()
             general_passages = [

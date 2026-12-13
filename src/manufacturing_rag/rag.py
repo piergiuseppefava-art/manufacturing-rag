@@ -203,7 +203,10 @@ class RagService:
             method=self.method,
             ef_search=self.ef_search,
         )
-        passages = retriever.search(question, user_level)
+        # Embedded once, before any connection is taken: the search and the
+        # safety notes both use this vector.
+        vector = self.embedder.embed_query(question)
+        passages = retriever.search(question, user_level, vector=vector)
         # Replacement parts first: their documents may carry safety notes too.
         passages = self.replacements.extend(
             lambda q, level: retriever.search(q, level, top_k=self.replacements.candidates),
@@ -212,7 +215,9 @@ class RagService:
             user_level,
         )
         with self.pool.connection() as conn:
-            return self.safety.attach(conn, self.embedder, question, passages, user_level)
+            return self.safety.attach(
+                conn, self.embedder, question, passages, user_level, vector=vector
+            )
 
     def _tables(self, user_level: int) -> list[TableInfo]:
         with self.pool.connection() as conn:
