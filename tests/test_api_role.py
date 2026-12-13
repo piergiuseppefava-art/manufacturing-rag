@@ -212,3 +212,115 @@ def test_development_starts_when_the_role_cannot_be_checked(monkeypatch, warning
     monkeypatch.setattr(main.RagService, "from_settings", lambda settings, url: service)
     assert main.build_rag_service(settings_for("development", "postgresql://x@db/p")) is service
     assert any("could not check" in message for message in warnings)
+
+
+# === The whole service, connected as rag_api ===
+
+
+@pytest.fixture
+def plant(api_uri, db_uri, tmp_path):
+    """Documents for every step of an answer, written by the owner: a
+    procedure with its safety section, a manual with the general rule, the
+    stock of a replacement part, a purchases table, and a document of level 3."""
+    from manufacturing_rag.config import get_settings
+    from manufacturing_rag.ingestion.parsing import DocumentParser
+    from manufacturing_rag.ingestion.pipeline import Ingestor
+    from tests.fakes import BagOfWordsEmbedder, WordTokenizer
+    from tests.test_calculations import ACQUISTI
+
+    embedder = BagOfWordsEmbedder()
+    documents = [
+        (
+            "PRO rele",
+            "PRO-001",
+            [1],
+            [
+                (
+                    "Passi",
+                    "rele termico PD-17040 scattato: misurare le tre fasi del sezionatore. "
+                    "Codice obsoleto: PD-17040 · Sostituto: PD-17041",
+                ),
+                ("Attenzione / sicurezza", "quadro in tensione: DPI elettrici e abilitazione PES"),
+            ],
+        ),
+        (
+            "MAN-400 manuale",
+            "MAN-400",
+            [1],
+            [
+                ("2. Sicurezza", "rele sezionatore fasi: bloccare con il lucchetto e attendere"),
+            ],
+        ),
+        ("Giacenze", None, [1], [("Magazzino", "Codice: PD-17041 · rele termico · Giacenza: 7")]),
+        ("Riservato", None, [], [("Note", "rele termico PD-17040 sezionatore fasi riservato")]),
+    ]
+    with connect(db_uri) as owner:
+        for title, code, levels, sections in documents:
+            chunks = [Chunk(f"{title}\n{text}", s, None, None, 10) for s, text in sections]
+            save_version(
+                owner,
+                DocumentVersion(
+                    "filesystem", f"/docs/{title}.md", title, title, levels, doc_code=code
+                ),
+                chunks,
+                embedder.embed_documents([c.content for c in chunks]),
+                embedder.model_name,
+            )
+        settings = get_settings()
+        (tmp_path / "acquisti.csv").write_text(ACQUISTI)
+        Ingestor(
+            owner,
+            DocumentParser(WordTokenizer()),
+            embedder,
+            settings.doc_code_pattern,
+            settings.revision_pattern,
+        ).ingest(tmp_path / "acquisti.csv", [1])
+    pool = create_pool(api_uri, max_size=2)
+    yield pool
+    pool.close()
+
+
+@pytest.mark.anyio
+async def test_the_whole_service_answers_as_rag_api(plant):
+    from manufacturing_rag.answering.calculations import SECTION
+    from manufacturing_rag.rag import RagService
+    from manufacturing_rag.security import SecurePipeline
+    from tests.fakes import BagOfWordsEmbedder
+    from tests.test_calculations import planner_returning, request
+    from tests.test_rag import FakeGuard, RecordingGenerator
+
+    generator = RecordingGenerator()
+    planner, planned = planner_returning(request())
+    service = RagService(
+        SecurePipeline(FakeGuard()),
+        plant,
+        BagOfWordsEmbedder(),
+        generator,
+        planner=planner,
+        top_k=2,
+    )
+    with plant.connection() as conn:
+        assert conn.execute("select current_user").fetchone() == ("rag_api",)
+
+    # Who the user is, as the authenticator finds out.
+    assert AccessLevels(plant).level_of(USER) == 1
+    assert await service.index_version()
+
+    result = await service.ask("Rele termico PD-17040 scattato: tre fasi del sezionatore?", 1)
+
+    assert not result.blocked
+    [sources] = generator.received
+    found = [(p.title, p.section) for p in sources]
+    assert found[0][1] == SECTION and "-> 3" in sources[0].content  # calculation, first
+    assert len(planned) == 1
+    assert ("PRO rele", "Passi") in found  # search
+    assert ("Giacenze", "Magazzino") in found  # replacement PD-17041
+    assert ("PRO rele", "Attenzione / sicurezza") in found  # safety note of the procedure
+    assert ("MAN-400 manuale", "2. Sicurezza") in found  # general rule of the manuals
+    assert "Riservato" not in {title for title, _ in found}  # level 3 only
+
+    log = AuditLog(plant)
+    log.record(
+        AuditEntry("ref-e2e", USER, 1, "domanda", "answered", result.answer.text, thread_id="t-e2e")
+    )
+    assert [t.question for t in log.recent_turns(USER, "t-e2e", 3)] == ["domanda"]
