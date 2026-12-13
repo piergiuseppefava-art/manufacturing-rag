@@ -301,6 +301,15 @@ Each dialogue is played as a user of its level: the earlier turns are really ask
 
 First run (2026-12-04, development set, [`dialoghi-companybrain-2026-12-04.json`](../eval/rapporti/dialoghi-companybrain-2026-12-04.json)): search finds the evidence for 12 of 12 questions as rewritten, against 5 of 12 as typed; no forbidden document among the passages. Read by a person: 13 of 14 correct, including d10 (safety) and d11 (access), with d12 left as typed. d04 is partial: "e sull'altro modello?" after a question on the DX600 stays as typed, because the conversation never names the DX400, and the answer gives both values (DX400 18 kN, DX600 25 kN). Cost 0.29 USD.
 
+### Number check comparison
+
+```bash
+uv run manufacturing-rag-eval-number-check final eval/domande-companybrain.json --output eval/rapporti/controllo-numeri-<date>.json [--compare-with 204d091] [--limit N]
+uv run manufacturing-rag-eval-number-check dialogues eval/dialoghi-companybrain.json --output eval/rapporti/controllo-numeri-dialoghi-<date>.json [--only d01]
+```
+
+A development run (never on the frozen final sets) in which each answer goes through the number check in use, which decides, and, on the same text, through the check of another commit (`--compare-with`, read with `git show`), the check before units existed, and the check in use without the exception for pieces and money. Beside the report, `<output>-divergenze.json` lists the answers where the checks disagree and the answers that pass only thanks to the exception, each with its cited passages. It calls the LLM, so it costs money.
+
 The documents used for the evaluation, from a fictitious company, are in [`data/company-prot/`](../data/company-prot/README.md); questions and results are in [`eval/`](../eval).
 
 ## Docker

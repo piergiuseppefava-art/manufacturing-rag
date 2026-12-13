@@ -39,6 +39,7 @@ manufacturing-rag-users = "manufacturing_rag.users:main"
 manufacturing-rag-audit = "manufacturing_rag.audit:main"
 manufacturing-rag-forget = "manufacturing_rag.erasure:main"
 manufacturing-rag-eval-dialogues = "manufacturing_rag.evaluation.dialogues:main"
+manufacturing-rag-eval-number-check = "manufacturing_rag.evaluation.number_check:main"
 
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14.0"]
