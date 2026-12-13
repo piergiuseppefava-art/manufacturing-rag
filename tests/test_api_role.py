@@ -125,7 +125,7 @@ def warnings(monkeypatch):
     from manufacturing_rag import main
 
     logged = []
-    monkeypatch.setattr(main.logger, "warning", lambda message, *a: logged.append(message))
+    monkeypatch.setattr(main.logger, "warning", lambda message, *a, **k: logged.append(message))
     return logged
 
 
@@ -186,3 +186,29 @@ def test_development_starts_as_the_owner_with_warnings(db_uri, conn, monkeypatch
     assert len(warnings) == 2
     assert "API_DB_URL is not set" in warnings[0]
     assert "can change documents, chunks, user_access" in warnings[1]
+
+
+class BrokenPool:
+    """A pool whose connections cannot run the privilege check."""
+
+    def connection(self):
+        raise psycopg.OperationalError("connection refused")
+
+
+def test_production_does_not_start_when_the_role_cannot_be_checked(monkeypatch):
+    from manufacturing_rag import main
+
+    service = Service(BrokenPool())
+    monkeypatch.setattr(main.RagService, "from_settings", lambda settings, url: service)
+    with pytest.raises(main.UnsafeDatabaseRole, match="could not check"):
+        main.build_rag_service(settings_for("production", "postgresql://rag_api@db/postgres"))
+    assert service.closed
+
+
+def test_development_starts_when_the_role_cannot_be_checked(monkeypatch, warnings):
+    from manufacturing_rag import main
+
+    service = Service(BrokenPool())
+    monkeypatch.setattr(main.RagService, "from_settings", lambda settings, url: service)
+    assert main.build_rag_service(settings_for("development", "postgresql://x@db/p")) is service
+    assert any("could not check" in message for message in warnings)

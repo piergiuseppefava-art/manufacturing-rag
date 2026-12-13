@@ -89,13 +89,17 @@ def build_rag_service(settings: Settings) -> RagService | None:
 
 def check_database_role(pool, settings: Settings) -> None:
     """The API should connect as rag_api, which cannot change documents or
-    access levels. Otherwise: UnsafeDatabaseRole in production, a warning
-    elsewhere. A check that cannot run is only logged."""
+    access levels. Otherwise, or when the check itself fails:
+    UnsafeDatabaseRole in production, a warning elsewhere."""
     try:
         with pool.connection() as conn:
             tables = excess_privileges(conn)
-    except Exception:
-        logger.exception("could not check the privileges of the database role")
+    except Exception as exc:
+        message = f"could not check the privileges of the database role: {exc}"
+        if settings.is_production:
+            # Unchecked is not safe: the role might be the owner.
+            raise UnsafeDatabaseRole(message) from exc
+        logger.warning(message, exc_info=exc)
         return
     if not tables:
         return
