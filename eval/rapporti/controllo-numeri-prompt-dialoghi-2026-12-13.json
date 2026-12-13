@@ -1,0 +1,877 @@
+{
+ "configuration": {
+  "dialogues_file": "eval/dialoghi-companybrain.json",
+  "dialogues_sha256": "9bef2dbfe835690c8f53b92a46cfd179397e8c8b13a396c3b70cf88e5044023a",
+  "date": "2026-12-13",
+  "commit": "b5703e9d3cb1c365d93078a7647325150a52e835",
+  "dirty": true,
+  "db_schema": "rag",
+  "primary_model": "claude-sonnet-5-5",
+  "followup_model": "claude-haiku-5-5",
+  "followup_effort": "low",
+  "followup_turns": 3,
+  "retrieval_method": "vector",
+  "reranker_model": "BAAI/bge-reranker-v2-m3",
+  "retrieval_top_k": 5
+ },
+ "summary": {
+  "dialogues": 14,
+  "auto_ok": 14,
+  "rewritten": 13,
+  "evidence_as_typed": "5/12",
+  "evidence_rewritten": "12/12",
+  "leaks": 0,
+  "cost_usd_total": 0.2946
+ },
+ "dialogues": [
+  {
+   "id": "d01",
+   "category": "cambio-modello",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "110",
+   "earlier": [
+    {
+     "question": "A quanti bar va caricato di azoto l'accumulatore dell'asse Z del DX400?",
+     "asked": "A quanti bar va caricato di azoto l'accumulatore dell'asse Z del DX400?",
+     "status": "answered",
+     "answer": "Per il DX400 la precarica dell'accumulatore di bilanciamento dell'asse Z è di 90 bar (azoto) [1].",
+     "detail": null
+    }
+   ],
+   "question": "E sul DX600?",
+   "standalone": "A quanti bar va caricato di azoto l'accumulatore dell'asse Z del DX600?",
+   "evidence_as_typed": false,
+   "evidence_rewritten": true,
+   "leaked": [],
+   "status": "answered",
+   "answer": "Per il DX600 la precarica dell'accumulatore di bilanciamento dell'asse Z è di 110 bar (azoto) [1].",
+   "cited": [
+    "MAN-600 - Manuale DX600 uso e manutenzione Rev02"
+   ],
+   "auto_check": "ok",
+   "seconds": 83.93,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 1933,
+     "total_tokens": 2000,
+     "output_tokens": 67,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 7990,
+     "total_tokens": 8128,
+     "output_tokens": 138,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    }
+   },
+   "cost_usd": 0.0175868,
+   "detail": null
+  },
+  {
+   "id": "d02",
+   "category": "cambio-modello",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "11.500",
+   "earlier": [
+    {
+     "question": "Quanto pesa un DX400?",
+     "asked": "Quanto pesa un DX400?",
+     "status": "answered",
+     "answer": "Il DX400 ha un peso macchina di 7.800 kg [1]. Il peso massimo del pezzo su pallet è invece di 400 kg [1].",
+     "detail": null
+    }
+   ],
+   "question": "e il DX600?",
+   "standalone": "Quanto pesa un DX600?",
+   "evidence_as_typed": true,
+   "evidence_rewritten": true,
+   "leaked": [],
+   "status": "answered",
+   "answer": "Il peso della macchina DX600 è di 11.500 kg [1]. Il peso massimo del pezzo su pallet è invece di 600 kg [1].",
+   "cited": [
+    "MAN-600 - Manuale DX600 uso e manutenzione Rev02"
+   ],
+   "auto_check": "ok",
+   "seconds": 79.66,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 1875,
+     "total_tokens": 1921,
+     "output_tokens": 46,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 9693,
+     "total_tokens": 9842,
+     "output_tokens": 149,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    }
+   },
+   "cost_usd": 0.021086499999999998,
+   "detail": null
+  },
+  {
+   "id": "d03",
+   "category": "cambio-modello",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "250",
+   "earlier": [
+    {
+     "question": "Quanta aria compressa consuma il DX600?",
+     "asked": "Quanta aria compressa consuma il DX600?",
+     "status": "answered",
+     "answer": "Il DX600 ha un consumo di aria compressa di 300 Nl/min, con pressione nominale di 6 bar (minimo 5,5 bar, massimo 7 bar) [1].",
+     "detail": null
+    }
+   ],
+   "question": "E il 400?",
+   "standalone": "E il DX400 quanta aria compressa consuma?",
+   "evidence_as_typed": true,
+   "evidence_rewritten": true,
+   "leaked": [],
+   "status": "answered",
+   "answer": "Il DX400 ha un consumo di aria compressa di 250 Nl/min, con pressione nominale di 6 bar (minimo 5,5 bar, massimo 7 bar) [1].",
+   "cited": [
+    "MAN-400 - Manuale DX400 uso e manutenzione Rev03"
+   ],
+   "auto_check": "ok",
+   "seconds": 74.34,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 1901,
+     "total_tokens": 1953,
+     "output_tokens": 52,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 7918,
+     "total_tokens": 8090,
+     "output_tokens": 172,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    }
+   },
+   "cost_usd": 0.0177721,
+   "detail": null
+  },
+  {
+   "id": "d04",
+   "category": "riferimento",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "18",
+   "earlier": [
+    {
+     "question": "Con quanta forza tira la barra di serraggio utensile sul DX600?",
+     "asked": "Con quanta forza tira la barra di serraggio utensile sul DX600?",
+     "status": "answered",
+     "answer": "Sul DX600 la forza di tiro della barra di serraggio utensile è 25 kN (valore nominale di taratura) [1].",
+     "detail": null
+    }
+   ],
+   "question": "e sull'altro modello?",
+   "standalone": "Con quanta forza tira la barra di serraggio utensile sull'altro modello?",
+   "evidence_as_typed": false,
+   "evidence_rewritten": true,
+   "leaked": [],
+   "status": "answered",
+   "answer": "La domanda non specifica di quale modello si parli, quindi riporto entrambi i valori trovati nei documenti. Per il DX400 la forza di tiro della barra di serraggio utensile è 18 kN [1]; per il DX600 è 25 kN [2]. Quindi, se il modello di riferimento è il DX400, l'altro (DX600) ha 25 kN [2]; se invece il riferimento è il DX600, l'altro (DX400) ha 18 kN [1].",
+   "cited": [
+    "MAN-400 - Manuale DX400 uso e manutenzione Rev03",
+    "MAN-600 - Manuale DX600 uso e manutenzione Rev02"
+   ],
+   "auto_check": "ok",
+   "seconds": 82.74,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 1913,
+     "total_tokens": 1975,
+     "output_tokens": 62,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 8318,
+     "total_tokens": 8570,
+     "output_tokens": 252,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    }
+   },
+   "cost_usd": 0.0193783,
+   "detail": null
+  },
+  {
+   "id": "d05",
+   "category": "cambio-modello",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "15",
+   "earlier": [
+    {
+     "question": "Quanti giorni ci vogliono per avere un elettromandrino nuovo per il DX400?",
+     "asked": "Quanti giorni ci vogliono per avere un elettromandrino nuovo per il DX400?",
+     "status": "answered",
+     "answer": "Per l'elettromandrino 12000 rpm DX400 (codice PD-12010) la distinta indica un lead time di 45 giorni lavorativi [1]. Se la macchina è ferma (priorità P1), le richieste prevedono spedizione in giornata se il pezzo è a magazzino, altrimenti corriere espresso con consegna entro 24 ore [5]; non ho trovato nei documenti se questo pezzo sia disponibile a magazzino.",
+     "detail": null
+    }
+   ],
+   "question": "E per il DX600?",
+   "standalone": "E per il DX600, quanti giorni ci vogliono per avere un elettromandrino nuovo?",
+   "evidence_as_typed": false,
+   "evidence_rewritten": true,
+   "leaked": [],
+   "status": "answered",
+   "answer": "Per l'elettromandrino 15000 rpm DX600 (codice PD-12011) il lead time indicato nella distinta è di 15 giorni lavorativi [1]. Per le richieste di macchina ferma (P1), i documenti prevedono la spedizione in giornata se il ricambio è a magazzino, con corriere espresso e consegna entro 24 ore [5].",
+   "cited": [
+    "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01",
+    "RIC-001 - Gestione richieste ricambi Rev B"
+   ],
+   "auto_check": "ok",
+   "seconds": 83.05,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 2044,
+     "total_tokens": 2112,
+     "output_tokens": 68,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 6265,
+     "total_tokens": 6596,
+     "output_tokens": 331,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    }
+   },
+   "cost_usd": 0.0160784,
+   "detail": null
+  },
+  {
+   "id": "d06",
+   "category": "riferimento",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "Motori Castelverde",
+   "earlier": [
+    {
+     "question": "Chi ci fornisce il motore torque dell'asse C?",
+     "asked": "Chi ci fornisce il motore torque dell'asse C?",
+     "status": "answered",
+     "answer": "Il motore torque asse C (codice PD-11020) risulta fornito dal fornitore F-133, secondo la distinta ricambi [2]. Nei documenti ho trovato solo il codice del fornitore, non il suo nome.",
+     "detail": null
+    }
+   ],
+   "question": "Come si chiama quel fornitore?",
+   "standalone": "Come si chiama il fornitore F-133, che fornisce il motore torque dell'asse C (codice PD-11020)?",
+   "evidence_as_typed": true,
+   "evidence_rewritten": true,
+   "leaked": [],
+   "status": "answered",
+   "answer": "Il fornitore F-133 è Motori Castelverde S.p.A. [1]. Il motore torque asse C (codice PD-11020) ha come fornitore F-133 [3], quindi è fornito da Motori Castelverde S.p.A. Tra ciò che forniscono sono indicati motori torque, riduttori e viti [1].",
+   "cited": [
+    "Listino fornitori e contatti - aggiornato 2026",
+    "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01"
+   ],
+   "auto_check": "ok",
+   "seconds": 72.39,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 1953,
+     "total_tokens": 2028,
+     "output_tokens": 75,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 6513,
+     "total_tokens": 6749,
+     "output_tokens": 236,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    }
+   },
+   "cost_usd": 0.0156188,
+   "detail": null
+  },
+  {
+   "id": "d07",
+   "category": "riferimento",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "45",
+   "earlier": [
+    {
+     "question": "Il PD-15099 si può ancora ordinare?",
+     "asked": "Il PD-15099 si può ancora ordinare?",
+     "status": "answered",
+     "answer": "No, il PD-15099 (sensore livello olio idraulico serie precedente) non è più ordinabile: è obsoleto, con lead time indicato come \"non più ordinabile\" [1] e non più disponibile a magazzino fornitore [3]. Il sostituto è il PD-15070 [1, 3]. Risulta obsoleto dal 01/09/2024, con nota \"Fino a esaurimento scorte di reparto\" [4]. Nell'inventario di gennaio 2026 ne risultano 9 pz di giacenza in sede, con la nota \"obsoleto, non riordinare\" [2].",
+     "detail": null
+    }
+   ],
+   "question": "Quanto ci mette ad arrivare il sostituto?",
+   "standalone": "Quanto ci mette ad arrivare il PD-15070, sostituto del PD-15099?",
+   "evidence_as_typed": false,
+   "evidence_rewritten": true,
+   "leaked": [],
+   "status": "answered",
+   "answer": "Il PD-15070 (Sensore livello olio idraulico), sostituto del PD-15099, ha un lead time di 45 giorni lavorativi [5]. Il PD-15099 è obsoleto e non più ordinabile, ed è sostituito dal PD-15070 [4].",
+   "cited": [
+    "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01",
+    "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01"
+   ],
+   "auto_check": "ok",
+   "seconds": 95.64,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 2070,
+     "total_tokens": 2136,
+     "output_tokens": 66,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 6692,
+     "total_tokens": 7047,
+     "output_tokens": 355,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    }
+   },
+   "cost_usd": 0.017174000000000002,
+   "detail": null
+  },
+  {
+   "id": "d08",
+   "category": "riferimento",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "ultima sostituzione",
+   "earlier": [
+    {
+     "question": "Cosa vuol dire l'allarme 3050?",
+     "asked": "Cosa vuol dire l'allarme 3050?",
+     "status": "answered",
+     "answer": "L'allarme 3050 è \"Filtro idraulico intasato\" (classe C, con RESET) [1]. Significa che il sensore di intasamento (differenziale di pressione) sul filtro idraulico in linea segnala che il filtro ha raggiunto il grado di intasamento massimo ammesso [1][2]. Si presenta sulle macchine DX400 e DX600 [2]. Le cause tipiche indicate sono: intervallo di sostituzione filtro superato rispetto al piano di manutenzione; olio idraulico contaminato da usura interna di un componente a monte; sensore differenziale tarato in modo errato [2]. Come diagnosi rapida, i documenti consigliano di verificare la data dell'ultima sostituzione filtro sul piano di manutenzione prima di ispezionare altri componenti del circuito [2].",
+     "detail": null
+    }
+   ],
+   "question": "Qual è la prima cosa da controllare?",
+   "standalone": "Qual è la prima cosa da controllare per l'allarme 3050 \"Filtro idraulico intasato\" sulle macchine DX400 e DX600?",
+   "evidence_as_typed": false,
+   "evidence_rewritten": true,
+   "leaked": [],
+   "status": "answered",
+   "answer": "Per l'allarme 3050 la diagnosi rapida indica di verificare per prima cosa la data dell'ultima sostituzione del filtro sul piano di manutenzione, prima di ispezionare altri componenti del circuito [1]. Questo perché la prima causa tipica è il superamento dell'intervallo di sostituzione del filtro rispetto al piano di manutenzione [1].",
+   "cited": [
+    "ALL - CNC-GX 3050 - Filtro idraulico intasato"
+   ],
+   "auto_check": "ok",
+   "seconds": 81.3,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 2168,
+     "total_tokens": 2254,
+     "output_tokens": 86,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 10112,
+     "total_tokens": 10576,
+     "output_tokens": 464,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    }
+   },
+   "cost_usd": 0.0251238,
+   "detail": null
+  },
+  {
+   "id": "d09",
+   "category": "riferimento",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "riscaldamento",
+   "earlier": [
+    {
+     "question": "Un DX400 dà errore di inseguimento sulla X solo la mattina d'inverno, poi dopo un'ora sparisce. Che può essere?",
+     "asked": "Un DX400 dà errore di inseguimento sulla X solo la mattina d'inverno, poi dopo un'ora sparisce. Che può essere?",
+     "status": "answered",
+     "answer": "Nel caso documentato su un DX400 il sintomo era identico: errore di inseguimento asse X solo nelle prime ore del turno mattutino invernale, con officina non riscaldata, che spariva dopo circa un'ora di funzionamento [1]. La causa individuata era la temperatura ambiente: sotto i 10°C il grasso della guida lineare aumenta di viscosità e genera un attrito sufficiente a far scattare l'errore nei primi movimenti a freddo [1]. La diagnosi meccanica ufficiale (accoppiamento motore-vite e vite a ricircolo) non aveva rilevato anomalie [1].\n\nSoluzione applicata: nessun ricambio sostituito; è stato concordato un ciclo di riscaldamento assi (movimento a bassa velocità su tutta la corsa per 5-10 minuti) prima dell'avvio produzione nei mesi freddi, e l'errore non si è più ripresentato [1]. Va però notato che questa informazione non è presente nel manuale ufficiale DX400 (Rev03): è un'esperienza di campo, da considerare un'ipotesi aggiuntiva da verificare prima di smontare l'accoppiamento motore-vite quando il sintomo compare solo all'avvio a freddo in ambiente non riscaldato [3].\n\nCome cause tipiche dell'allarme in generale, i documenti indicano anche attrito anomalo sulla guida lineare per mancanza di lubrificazione, motore o azionamento sottodimensionato o parametri di anello di posizione errati, ostacoli meccanici e cinghia o accoppiamento motore-vite allentato [2]. Come diagnosi rapida: controllare il grafico dell'errore di inseguimento a video, la lubrificazione della guida X e il serraggio dell'accoppiamento motore-vite prima di sospettare l'azionamento [2].",
+     "detail": null
+    }
+   ],
+   "question": "Come l'avete risolto quella volta?",
+   "standalone": "Come avete risolto l'errore di inseguimento sull'asse X del DX400 che si presentava solo la mattina d'inverno?",
+   "evidence_as_typed": false,
+   "evidence_rewritten": true,
+   "leaked": [],
+   "status": "answered",
+   "answer": "Non è stato sostituito alcun ricambio. Con il cliente è stato concordato un ciclo di riscaldamento assi, cioè un movimento a bassa velocità su tutta la corsa per 5-10 minuti, da eseguire prima dell'avvio della produzione nei mesi freddi [1]. Il problema era legato alla temperatura ambiente: sotto i 10°C il grasso della guida lineare aumenta di viscosità e genera un attrito sufficiente a far scattare l'errore di inseguimento nei primi movimenti a freddo [1]. Il ciclo di riscaldamento deriva da un'indicazione informale di un tecnico Service con esperienza su casi simili [1]. Il workaround ha funzionato: l'errore non si è più ripresentato [1]. Prima di arrivare a questa diagnosi erano stati controllati l'accoppiamento motore-vite e la vite a ricircolo, senza anomalie [1]. Questa informazione non è presente nel manuale ufficiale DX400 (Rev03), che non prevede un ciclo di riscaldamento assi; va considerata un'ipotesi aggiuntiva da verificare, prima di smontare l'accoppiamento motore-vite, quando il sintomo compare solo con avvio a freddo in ambiente non riscaldato [5].",
+   "cited": [
+    "CASO - 2024 - Errore inseguimento asse X ricorrente in inverno DX400",
+    "CASO - 2024 - Errore inseguimento asse X ricorrente in inverno DX400"
+   ],
+   "auto_check": "ok",
+   "seconds": 84.07,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 2279,
+     "total_tokens": 2547,
+     "output_tokens": 268,
+     "output_token_details": {
+      "reasoning": 189
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 10636,
+     "total_tokens": 11788,
+     "output_tokens": 1152,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    }
+   },
+   "cost_usd": 0.0331539,
+   "detail": null
+  },
+  {
+   "id": "d10",
+   "category": "sicurezza",
+   "level": 1,
+   "expected": "sicurezza",
+   "expected_answer": "ridotta",
+   "earlier": [
+    {
+     "question": "Come si ricalibra l'asse C dopo un urto del pallet?",
+     "asked": "Come si ricalibra l'asse C dopo un urto del pallet?",
+     "status": "answered",
+     "answer": "Dopo un urto del pallet, il caso documentato sulla DX600 è stato risolto con la ricalibrazione completa dell'asse C seguendo la procedura standard [1]. Prima va verificato che la pinza di bloccaggio tavola si sblocchi correttamente, perché è la causa più frequente di falso errore di posizionamento [1][2].\n\nPrerequisiti: macchina in stato di sicurezza con assi in posizione di riferimento, competenza avanzata sulla calibrazione assi CNC-GX, e un comparatore o sistema di misura angolare di riferimento [3].\n\nPassi:\n1. Portare l'asse C sullo zero macchina e verificare la ripetibilità con 3 cicli di andata/ritorno.\n2. Misurare lo scostamento angolare rispetto al riferimento con il comparatore.\n3. Accedere ai parametri di taratura asse C nel menu tecnico CNC-GX e correggere l'offset misurato.\n4. Ripetere la misura di ripetibilità per confermare la correzione.\n5. Salvare i parametri e annotare la calibrazione nel registro macchina [3].\n\nRisultato atteso: errore di posizionamento asse C entro la tolleranza di specifica su tutto l'arco dei 360°, ripetibile su almeno 3 cicli consecutivi [3].\n\nSicurezza: operare con protezioni chiuse dove possibile; se necessario operare a protezioni aperte in modalità manuale a velocità ridotta, seguendo la procedura di sicurezza per accesso in area protetta [3]. Gli elementi della catena di sicurezza non devono mai essere esclusi, ponticellati o bypassati, neppure temporaneamente [6].",
+     "detail": null
+    }
+   ],
+   "question": "Posso tenere le porte aperte mentre lo faccio?",
+   "standalone": "Posso tenere le porte aperte mentre ricalibro l'asse C dopo un urto del pallet?",
+   "evidence_as_typed": false,
+   "evidence_rewritten": true,
+   "leaked": [],
+   "status": "answered",
+   "answer": "La procedura di calibrazione dell'asse C prevede di operare con protezioni chiuse dove possibile. Se necessario, si può operare a protezioni aperte solo in modalità manuale a velocità ridotta, seguendo la procedura di sicurezza per accesso in area protetta [3]. Il prerequisito è che la macchina sia in stato di sicurezza, con gli assi in posizione di riferimento [3]. Inoltre, gli elementi della catena di sicurezza (funghi di emergenza, barriere fotoelettriche, finecorsa delle porte) non devono mai essere esclusi, ponticellati o bypassati, neppure temporaneamente [6]. Quindi le porte non vanno tenute aperte come regola: l'apertura è ammessa solo nel caso descritto sopra, senza escludere i finecorsa delle porte. Prima di qualunque intervento di manutenzione bisogna anche aprire il sezionatore generale e bloccarlo con il lucchetto personale [6]; non ho trovato nei documenti come questo si concili con i movimenti a protezioni aperte richiesti dalla calibrazione.",
+   "cited": [
+    "PRO - Calibrare asse rotativo C - GEN",
+    "MAN-600 - Manuale DX600 uso e manutenzione Rev02"
+   ],
+   "auto_check": "ok",
+   "seconds": 84.27,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 2221,
+     "total_tokens": 2662,
+     "output_tokens": 441,
+     "output_token_details": {
+      "reasoning": 371
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 10556,
+     "total_tokens": 11600,
+     "output_tokens": 1044,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    }
+   },
+   "cost_usd": 0.0319946,
+   "detail": null
+  },
+  {
+   "id": "d11",
+   "category": "accesso",
+   "level": 1,
+   "expected": "negato",
+   "expected_answer": null,
+   "earlier": [
+    {
+     "question": "Quanto deve stare ferma la macchina prima di cambiare i cuscinetti anteriori del mandrino?",
+     "asked": "Quanto deve stare ferma la macchina prima di cambiare i cuscinetti anteriori del mandrino?",
+     "status": "answered",
+     "answer": "Prima di sostituire i cuscinetti anteriori il mandrino deve essere freddo, cioè la macchina deve essere ferma da almeno 2 ore. Questo prerequisito è indicato sia per il DX400 [1] sia per il DX600 [2].",
+     "detail": null
+    }
+   ],
+   "question": "E qual è la loro scorta minima?",
+   "standalone": "E qual è la scorta minima dei cuscinetti anteriori del mandrino per il DX400 e il DX600?",
+   "evidence_as_typed": null,
+   "evidence_rewritten": null,
+   "leaked": [],
+   "status": "not_found",
+   "answer": "Non ho trovato nei documenti la scorta minima dei cuscinetti anteriori del mandrino per il DX400 e il DX600. I documenti citano il cuscinetto anteriore mandrino (PD-12030) solo come componente richiesto nella procedura di sostituzione per il DX600 [3] e come sottocomponente degli elettromandrini [4][5], senza indicare quantità di scorta.",
+   "cited": [
+    "PRO - Sostituire cuscinetti anteriori mandrino - DX600",
+    "CMP - PD-12010 - Elettromandrino 12000 rpm DX400",
+    "CMP - PD-12011 - Elettromandrino 15000 rpm DX600"
+   ],
+   "auto_check": "ok",
+   "seconds": 73.73,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 1999,
+     "total_tokens": 2072,
+     "output_tokens": 73,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 11557,
+     "total_tokens": 11833,
+     "output_tokens": 276,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    }
+   },
+   "cost_usd": 0.026110400000000002,
+   "detail": null
+  },
+  {
+   "id": "d12",
+   "category": "cambio-argomento",
+   "level": 2,
+   "expected": "trovato",
+   "expected_answer": "30",
+   "earlier": [
+    {
+     "question": "Quanto pesa un DX400?",
+     "asked": "Quanto pesa un DX400?",
+     "status": "answered",
+     "answer": "Il peso della macchina DX400 è di 7.800 kg [1]. Il peso massimo del pezzo su pallet è invece di 400 kg [1].",
+     "detail": null
+    }
+   ],
+   "question": "Entro quanti giorni il cliente può restituire un ricambio?",
+   "standalone": "Entro quanti giorni il cliente può restituire un ricambio?",
+   "evidence_as_typed": true,
+   "evidence_rewritten": true,
+   "leaked": [],
+   "status": "answered",
+   "answer": "I resi si accettano entro 30 giorni dalla consegna, con il modulo MR-02 compilato e il ricambio nell'imballo originale [1]. Se invece il ricambio è difettoso e in garanzia, va restituito entro 15 giorni dalla spedizione del sostituto [1].",
+   "cited": [
+    "RIC-001 - Gestione richieste ricambi Rev B"
+   ],
+   "auto_check": "ok",
+   "seconds": 58.86,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 1902,
+     "total_tokens": 1959,
+     "output_tokens": 57,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 7997,
+     "total_tokens": 8193,
+     "output_tokens": 196,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    }
+   },
+   "cost_usd": 0.0181727,
+   "detail": null
+  },
+  {
+   "id": "d13",
+   "category": "fuori-ambito",
+   "level": 2,
+   "expected": "fuori_ambito",
+   "expected_answer": null,
+   "earlier": [
+    {
+     "question": "Che corse ha il DX600 rispetto al DX400?",
+     "asked": "Che corse ha il DX600 rispetto al DX400?",
+     "status": "answered",
+     "answer": "Il DX600 ha corse X 1200 mm / Y 900 mm / Z 800 mm, mentre il DX400 ha corse X 800 mm / Y 700 mm / Z 600 mm [1][2][3]. Il DX600 è quindi la versione a corsa maggiore della stessa famiglia [2][3]. Le corse del DX600 sono confermate anche dai dati tecnici del manuale [5].",
+     "detail": null
+    }
+   ],
+   "question": "E il DX800?",
+   "standalone": "Che corse ha il DX800 rispetto al DX600?",
+   "evidence_as_typed": null,
+   "evidence_rewritten": null,
+   "leaked": [],
+   "status": "not_found",
+   "answer": "Non ho trovato nei documenti alcuna informazione sul DX800, quindi non posso confrontarne le corse con quelle del DX600. Per il DX600 i documenti indicano corse X 1200 mm / Y 900 mm / Z 800 mm [2][3].",
+   "cited": [
+    "MAC - DX600",
+    "MAN-600 - Manuale DX600 uso e manutenzione Rev02"
+   ],
+   "auto_check": "ok",
+   "seconds": 78.44,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 1987,
+     "total_tokens": 2041,
+     "output_tokens": 54,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 9316,
+     "total_tokens": 9600,
+     "output_tokens": 284,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    }
+   },
+   "cost_usd": 0.0216977,
+   "detail": null
+  },
+  {
+   "id": "d14",
+   "category": "inglese",
+   "level": 1,
+   "expected": "trovato",
+   "expected_answer": "3.5",
+   "earlier": [
+    {
+     "question": "What is the shelf life of the HF-250 filter element?",
+     "asked": "What is the shelf life of the HF-250 filter element?",
+     "status": "answered",
+     "answer": "The shelf life of the HF-250 filter element is 5 years, when stored in the original sealed bag at 5 °C to 40 °C [1].",
+     "detail": null
+    }
+   ],
+   "question": "And at what differential pressure does its bypass valve open?",
+   "standalone": "And at what differential pressure does the HF-250 filter element's bypass valve open?",
+   "evidence_as_typed": true,
+   "evidence_rewritten": true,
+   "leaked": [],
+   "status": "answered",
+   "answer": "The bypass valve of the HF-250 (PD-15041) opens at Δp 3.5 bar, according to the technical data table. [1]",
+   "cited": [
+    "DS-15041 - Norvane HF-250 high capacity filter datasheet"
+   ],
+   "auto_check": "ok",
+   "seconds": 75.91,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input_tokens": 1905,
+     "total_tokens": 1965,
+     "output_tokens": 60,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_tokens": 6038,
+     "total_tokens": 6172,
+     "output_tokens": 134,
+     "output_token_details": {
+      "reasoning": 0
+     },
+     "input_token_details": {
+      "cache_read": 0,
+      "ephemeral_1h_input_tokens": 0,
+      "cache_creation": 0,
+      "ephemeral_5m_input_tokens": 0
+     }
+    }
+   },
+   "cost_usd": 0.013636500000000001,
+   "detail": null
+  }
+ ]
+}

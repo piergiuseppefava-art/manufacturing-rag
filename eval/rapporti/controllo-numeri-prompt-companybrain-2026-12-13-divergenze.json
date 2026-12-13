@@ -1,0 +1,84 @@
+{
+ "previous_revision": "204d091",
+ "answers_checked": 79,
+ "divergences": [],
+ "passed_only_by_exception": [
+  {
+   "question": "Qual è la scorta minima dei cuscinetti anteriori mandrino PD-12030?",
+   "answer": "La scorta minima del cuscinetto anteriore mandrino PD-12030 è 10 pz [1].",
+   "backed_only_by_the_bare_number": [
+    "10"
+   ],
+   "cited": [
+    {
+     "number": 1,
+     "label": "ERP-001 | rev. 2026-01 | Distinta",
+     "content": "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01\nFoglio: Distinta, riga 13\nCodice: PD-12030 · Descrizione: Cuscinetto anteriore mandrino · Sottosistema: mandrino · Macchine: DX400, DX600 · Stato: Attivo · Unità: pz · Scorta minima: 10 · Lead time (giorni lavorativi): 30 · Fornitore: F-120"
+    }
+   ]
+  },
+  {
+   "question": "Quanto costa un elettromandrino PD-12010?",
+   "answer": "Non ho trovato il prezzo dell'elettromandrino PD-12010 nei documenti. Riportano solo altri dati, come scorta minima 1 pz, lead time di 45 giorni lavorativi e fornitore F-101 [2], ma nessun costo.",
+   "backed_only_by_the_bare_number": [
+    "1"
+   ],
+   "cited": [
+    {
+     "number": 2,
+     "label": "ERP-001 | rev. 2026-01 | Distinta",
+     "content": "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01\nFoglio: Distinta, riga 11\nCodice: PD-12010 · Descrizione: Elettromandrino 12000 rpm DX400 · Sottosistema: mandrino · Macchine: DX400 · Stato: Attivo · Unità: pz · Scorta minima: 1 · Lead time (giorni lavorativi): 45 · Fornitore: F-101"
+    }
+   ]
+  },
+  {
+   "question": "Quanti cuscinetti PD-12030 abbiamo a magazzino in sede?",
+   "answer": "Nell'inventario di gennaio 2026 la giacenza in sede del cuscinetto anteriore mandrino PD 12030 è di 4 pezzi (scaffale B-03, ultima conta il 29-gen) [1]. Altri 2 pezzi risultano sui furgoni [1].",
+   "backed_only_by_the_bare_number": [
+    "2",
+    "4"
+   ],
+   "cited": [
+    {
+     "number": 1,
+     "label": "Scorte magazzino ricambi - inventario gennaio 2026 | inventario",
+     "content": "Scorte magazzino ricambi - inventario gennaio 2026\nFoglio: inventario, riga 24\nCodice: PD 12030 · Descrizione: Cuscinetto anteriore mandrino · Giacenza Sede: 4 · Giacenza Furgoni: 2 · Scaffale: B-03 · Ultima conta: 29-gen"
+    }
+   ]
+  },
+  {
+   "question": "Posso ordinare adesso i cuscinetti anteriori mandrino?",
+   "answer": "Secondo i documenti, non conviene ordinarli adesso: nell'inventario di gennaio 2026 c'è l'avvertenza di non ordinare i cuscinetti anteriori mandrino prima di marzo, perché è in arrivo dal fornitore un lotto di 20 pz [2]. Il codice corrente è PD-12030, non obsoleto, e va ordinato sempre in coppia, mai singolarmente, perché il precarico back-to-back richiede cuscinetti abbinati dallo stesso lotto di produzione [1]. Il vecchio PD-12099 (serie 2019) è obsoleto e non più ordinabile; è sostituito da PD-12030 [3][4]. In magazzino risultano ancora 6 pz in sede e 3 sui furgoni di PD-12099, con nota \"obsoleto, non riordinare\" [5]. Se si usa un kit PD-12099, va verificata la compatibilità di precarico, e i due kit non vanno mescolati sullo stesso mandrino [4].",
+   "backed_only_by_the_bare_number": [
+    "6"
+   ],
+   "cited": [
+    {
+     "number": 1,
+     "label": "PD-12030 | CMP - PD-12030 - Cuscinetto anteriore mandrino > Descrizione | Montato su | Equivalenze | Obsolescenza | Procedure che lo richiedono | Allarmi collegati | Note | Fonte",
+     "content": "CMP - PD-12030 - Cuscinetto anteriore mandrino – CMP - PD-12030 - Cuscinetto anteriore mandrino\nCMP - PD-12030 - Cuscinetto anteriore mandrino\n\nDescrizione\nCuscinetto a sfere ad alta precisione per il precarico anteriore del gruppo elettromandrino, coppia montata in configurazione back-to-back. Versione corrente, sostituisce la serie 2019.\n\nMontato su\n- [[MAC - DX400]]\n- [[MAC - DX600]]\n\nEquivalenze\nNessuna equivalenza nota tra fornitori attivi.\n\nObsolescenza\nNon obsoleto. Sostituisce [[CMP - PD-12099 - Cuscinetto anteriore mandrino serie 2019]] dal 2023, con precarico rivisto per maggiore durata a regimi sostenuti.\n\nProcedure che lo richiedono\n- [[PRO - Sostituire cuscinetti anteriori mandrino - DX400]]\n- [[PRO - Sostituire cuscinetti anteriori mandrino - DX600]]\n\nAllarmi collegati\n- [[ALL - CNC-GX 2040 - Sovratemperatura cuscinetti mandrino]]\n\nNote\nDa ordinare sempre in coppia, mai singolarmente: il precarico back-to-back richiede cuscinetti abbinati dallo stesso lotto di produzione.\n\nFonte\n- [[FONTE - Distinta - Ricambi DX400-DX600 Export ERP - Rev2026-01]]"
+    },
+    {
+     "number": 2,
+     "label": "Scorte magazzino ricambi - inventario gennaio 2026 | inventario",
+     "content": "Scorte magazzino ricambi - inventario gennaio 2026\nFoglio: inventario, note fuori tabella\nA1: MAGAZZINO RICAMBI - INVENTARIO\nA2: aggiornato da M. il 30/01/2026 - conta fisica sede + furgoni\nA6: ASSI LINEARI\nI9: ATTENZIONE: cuscinetti anteriori mandrino NON ordinare prima di marzo, lotto di 20 pz in arrivo dal fornitore\nA14: ASSI ROTATIVI\nA21: MANDRINO\nA29: IDRAULICA\nA38: PNEUMATICA\nA45: ELETTRICO"
+    },
+    {
+     "number": 3,
+     "label": "ERP-001 | rev. 2026-01 | Distinta",
+     "content": "ERP-001 - Distinta ricambi DX400-DX600 Rev2026-01\nFoglio: Distinta, riga 15\nCodice: PD-12099 · Descrizione: Cuscinetto anteriore mandrino serie 2019 · Sottosistema: mandrino · Macchine: DX400, DX600 · Stato: Obsoleto · Sostituito da: PD-12030 · Unità: pz · Scorta minima: 0 · Lead time (giorni lavorativi): non più ordinabile · Fornitore: F-117"
+    },
+    {
+     "number": 4,
+     "label": "PD-12099 | CMP - PD-12099 - Cuscinetto anteriore mandrino serie 2019 > Descrizione | Montato su | Equivalenze | Obsolescenza | Procedure che lo richiedono | Allarmi collegati | Note | Fonte",
+     "content": "CMP - PD-12099 - Cuscinetto anteriore mandrino serie 2019 – CMP - PD-12099 - Cuscinetto anteriore mandrino serie 2019\nCMP - PD-12099 - Cuscinetto anteriore mandrino serie 2019\n\nDescrizione\nCuscinetto a sfere ad alta precisione per il precarico anteriore del gruppo elettromandrino, coppia montata in configurazione back-to-back. Serie di produzione 2019, montata di primo impianto sulle macchine più datate del parco.\n\nMontato su\n- [[MAC - DX400]]\n- [[MAC - DX600]]\n\nEquivalenze\nNessuna equivalenza tra fornitori: vedi invece il sostituto in Obsolescenza.\n\nObsolescenza\nObsoleto dal 2023. Sostituto consigliato: [[CMP - PD-12030 - Cuscinetto anteriore mandrino]], con precarico rivisto per maggiore durata a regimi sostenuti. Non più disponibile a magazzino fornitore: alla richiesta viene fornito automaticamente il sostituto.\n\nProcedure che lo richiedono\n- [[PRO - Sostituire cuscinetti anteriori mandrino - DX400]]\n- [[PRO - Sostituire cuscinetti anteriori mandrino - DX600]]\n\nAllarmi collegati\n- [[ALL - CNC-GX 2040 - Sovratemperatura cuscinetti mandrino]]\n\nNote\nSe in officina è ancora presente un kit PD-12099 a magazzino, verificare comunque la compatibilità di precarico con il sostituto prima di montarlo su una macchina che aveva già ricevuto un kit PD-12030 in un intervento precedente: non mescolare i due kit sullo stesso mandrino.\n\nFonte\n- [[FONTE - Distinta - Ricambi DX400-DX600 Export ERP - Rev2026-01]]"
+    },
+    {
+     "number": 5,
+     "label": "Scorte magazzino ricambi - inventario gennaio 2026 | inventario",
+     "content": "Scorte magazzino ricambi - inventario gennaio 2026\nFoglio: inventario, riga 26\nCodice: PD 12099 · Descrizione: Cuscinetto anteriore mandrino serie 2019 · Giacenza Sede: 6 · Giacenza Furgoni: 3 · Scaffale: B-15 · Ultima conta: 29-gen · Note: obsoleto, non riordinare"
+    }
+   ]
+  }
+ ]
+}
