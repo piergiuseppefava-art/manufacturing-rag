@@ -179,3 +179,10 @@ def test_the_same_value_in_another_notation_is_supported(answer, source):
 def test_a_decimal_is_not_read_as_thousands():
     assert unsupported_numbers("Pressione 2.5 bar [1].", ["Pressione 25 bar."]) == ["2.5"]
     assert unsupported_numbers("Pressione 2.5 bar [1].", ["Pressione 2500 bar."]) == ["2.5"]
+
+
+def test_known_limit_the_value_of_another_part_passes():
+    """Documented in README, Limits: the check finds numbers, not what they
+    refer to. The 85 Nm belongs to M12, the answer gives it to M10."""
+    table = TORQUE_TABLE + "\n| M12 | 8.8 | 85 |"
+    assert unsupported_numbers("Serrare la vite M10 a 85 Nm [1].", [table]) == []

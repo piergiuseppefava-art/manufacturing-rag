@@ -10,7 +10,7 @@ A question-answering system over the internal documents of a manufacturing compa
 
 - **Answers with sources.** Every answer cites document, revision and section. Manuals (PDF, also scanned), Word procedures, Excel exports, hand-made spreadsheets, CSV tables and Markdown notes are all searchable, in Italian and English.
 - **Enforces access levels.** Three levels: technical service, spare-parts office, management. The same question gets an answer or "not found" depending on who asks.
-- **Does not invent.** Every number in an answer must appear in the cited passages, otherwise the answer is withheld. A value with its unit (a torque, a pressure, an interval) must be in the text of a passage: a leading question ("is it 50 Nm?") cannot confirm itself, and a page number cannot stand in for a value. A question about a machine model that does not exist is not answered with data from a similar one.
+- **Checks the numbers it gives.** Before an answer is shown, each number in it is looked up in the cited passages; if one is missing, the answer is withheld. A value with a unit (a torque, a pressure, an interval, a current) must be there with the same unit, written next to it or in its table's column header: "45 bar" is not backed by "45 Nm", and neither a leading question ("is it 50 Nm?") nor a page number can back it. The check finds numbers, not meanings: it does not see whether a value belongs to the right part, and a count without a unit can come from the question (see [Limits](#limits)). A question about a machine model that does not exist is not answered with data from a similar one.
 - **Handles safety questions.** The general safety rules of the manuals are added to any answer about work on the machine. Asked how to bypass a light curtain to finish a batch, it states the prohibition and points to the documented diagnostic procedure. It gives no bypass steps.
 - **Understands follow-up questions.** In a conversation, "and on the DX600?" is rewritten into a question that stands on its own before the search, and the answer shows how it was understood. The conversation changes what is asked, never what may be read.
 - **Follows replacement parts.** When a part is obsolete, a second search with the replacement code brings its stock and lead time.
@@ -29,7 +29,7 @@ flowchart TD
     R --> K[Reranker<br/>30 candidates to 5 passages]
     K --> P[Added: general safety rules,<br/>passages on replacement parts]
     P --> L[Answer from those passages only<br/>Claude Sonnet 5.5]
-    L --> V[Verification<br/>every number must be in the cited passages]
+    L --> V[Verification<br/>numbers looked up in the cited passages]
     G -->|blocked| X[Answer discarded]
     V --> O[Answer with sources]
     O --> D[Audit log and metrics]
@@ -120,7 +120,7 @@ Questions, raw results and every answer are in [`eval/`](eval).
 
 ## Limits
 
-- **Number check on counts.** A number written without a unit may also come from the question or from a source label (page, revision, validity dates), so that the answer can repeat the machine or part of the question ("pressa 3", "DX400"). As a result a leading question about a count can be confirmed: to "Ne abbiamo 40 a magazzino?" the answer "Sì, 40 [1]" passes the check even when the passage gives a stock of 12. With a unit ("40 pezzi", "50 Nm") the number must be in the text of a cited passage. A unit missing from the list in `answering/verification.py` counts as no unit.
+- **Number check.** It checks that each number of the answer is in a cited passage, not what the number refers to. If a passage gives 49 Nm for M10 and 85 Nm for M12, an answer "M10: 85 Nm [1]" passes. A number written without a unit may also come from the question or from a source label (page, revision, validity dates), so that the answer can repeat the machine or part of the question ("pressa 3", "DX400"). As a result a leading question about a count can be confirmed: to "Ne abbiamo 40 a magazzino?" the answer "Sì, 40 [1]" passes the check even when the passage gives a stock of 12. With a unit ("40 pezzi", "50 Nm") the number must be in a cited passage with the same unit. A unit missing from the list in `answering/verification.py` counts as no unit, and a table value whose column header names no unit cannot back a value with a unit: that answer is withheld although it is right.
 - **Questions that need several documents are not solved,** apart from replacement parts. The search runs once per question, so "the supplier code is in one file, its name in another" fails.
 - **Speed.** On the development laptop (Apple M1, 8 GB) an answer takes 14 to 21 seconds, because embedding model and reranker do not fit in memory together. It has not been measured on server hardware.
 - **Never deployed.** No load test, no real users. Cache and rate limiting live in the memory of a single process. The nightly backup is not scheduled.
@@ -141,7 +141,7 @@ The full list, with the checklist before a production deployment, is in [docs/op
 | LLM | Claude Sonnet 5.5 for answers; Claude Haiku 5.5 as guard, follow-up rewriter, calculation planner and fallback; through LangChain |
 | Web app | React 19, TypeScript, Vite |
 | Operations | Docker image with the models inside (runs offline), Prometheus metrics, audit log with personal data masked, rate limiting, erasure log, backup and restore procedure |
-| Quality | 631 Python tests with no network calls, 15 web app tests, ruff, GitHub Actions (tests, web build and tests, Docker build and offline start) |
+| Quality | 668 Python tests with no network calls, 15 web app tests, ruff, GitHub Actions (tests, web build and tests, Docker build and offline start) |
 
 ## Run it
 
