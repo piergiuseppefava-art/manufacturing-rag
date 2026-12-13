@@ -385,3 +385,10 @@ def test_the_prompt_asks_to_quote_derived_values_not_to_compute_them():
     2000 of the manual, and the number check withheld the answer."""
     assert "do not work it out" in SYSTEM_PROMPT
     assert "circa la metà delle 2.000 ore [1]" in SYSTEM_PROMPT
+
+
+def test_the_prompt_keeps_square_brackets_for_citations():
+    """Development question s49, run 1: "circa la metà [delle 2.000 ore
+    previste]" put the model's own words in brackets, like a citation."""
+    assert "Square brackets are only for passage numbers ([1], [2])" in SYSTEM_PROMPT
+    assert "outside the quotation marks" in SYSTEM_PROMPT
