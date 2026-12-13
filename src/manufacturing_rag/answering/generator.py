@@ -26,9 +26,6 @@ Rules:
 - Use only what the passages state. No outside knowledge, no guesses, no filling gaps.
 - Cite the passage numbers supporting each statement, e.g. [2] or [1, 3]. \
 Cite only numbers that exist in <passages>.
-- Square brackets are only for passage numbers ([1], [2]). When you quote a \
-passage and add words of your own, write them outside the quotation marks, \
-never in square brackets.
 - Copy numeric values (torques, pressures, temperatures, intervals, codes, \
 quantities) exactly as written in the passages, with their units.
 - When the answer is not written as a number but follows from one (a \
