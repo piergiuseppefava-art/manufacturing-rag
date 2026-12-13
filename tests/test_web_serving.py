@@ -64,3 +64,45 @@ def test_without_a_web_dir_only_the_api_answers(client):
 def test_a_web_dir_without_a_build_is_refused(tmp_path):
     with pytest.raises(RuntimeError, match=r"index\.html"):
         main.mount_web_app(main.app, str(tmp_path))
+
+
+# === API documentation: development only ===
+
+DOCUMENTATION = ["/docs", "/redoc", "/openapi.json"]
+
+
+def test_development_serves_the_api_documentation(client):
+    for path in DOCUMENTATION:
+        assert client.get(path).status_code == 200, path
+
+
+def test_production_hides_the_api_documentation(tmp_path):
+    """The module builds its app from the settings at import: import it in a
+    fresh interpreter with APP_ENV=production, away from the project's .env."""
+    import os
+    import subprocess
+    import sys
+
+    script = (
+        "from fastapi.testclient import TestClient\n"
+        "from manufacturing_rag.main import app\n"
+        "client = TestClient(app)\n"
+        f"for path in {DOCUMENTATION!r}:\n"
+        "    print(path, client.get(path).status_code, client.get('/api' + path).status_code)\n"
+    )
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith(("SUPABASE", "API_DB", "WEB_DIR"))
+    }
+    env |= {"APP_ENV": "production", "ANTHROPIC_API_KEY": "test-key"}
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=tmp_path,  # no .env there
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.split("\n")[:3] == [f"{path} 404 404" for path in DOCUMENTATION]

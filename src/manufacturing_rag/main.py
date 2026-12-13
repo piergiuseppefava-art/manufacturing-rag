@@ -174,7 +174,16 @@ def mount_web_app(app: FastAPI, directory: str) -> Mount:
     return app.routes[-1]
 
 
-app = FastAPI(title="Manufacturing RAG", version="1.0.0", lifespan=lifespan)
+# The interactive documentation and the schema describe every endpoint and
+# field: useful in development, nothing a user of the deployed API needs.
+DOCUMENTATION_OFF = {"docs_url": None, "redoc_url": None, "openapi_url": None}
+
+app = FastAPI(
+    title="Manufacturing RAG",
+    version="1.0.0",
+    lifespan=lifespan,
+    **(DOCUMENTATION_OFF if settings.is_production else {}),
+)
 app.state.limiter = limiter
 app.add_middleware(ApiPrefix)
 

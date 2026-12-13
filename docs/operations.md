@@ -95,7 +95,7 @@ uv sync                                  # dependencies
 cp .env.example .env                     # then add keys and database
 uv run manufacturing-rag-migrate            # creates the rag schema on Supabase
 uv run manufacturing-rag-ingest /path/to/manuals --levels 1
-uv run manufacturing-rag                    # API on http://127.0.0.1:8000 (documentation: /docs)
+uv run manufacturing-rag                    # API on http://127.0.0.1:8000 (documentation: /docs, not with APP_ENV=production)
 ```
 
 Run the commands from the project root: `.env` is read from the current directory.
@@ -322,7 +322,7 @@ docker run --env-file .env -v /data/manuals:/docs:ro manufacturing-rag \
 ## Before production
 
 - [ ] In Supabase: turn off open sign-up of new users (*Authentication*).
-- [ ] `APP_ENV=production` (the default) and no `DEV_USER_LEVEL`.
+- [ ] `APP_ENV=production` (the default) and no `DEV_USER_LEVEL`. It also turns off `/docs`, `/redoc` and `/openapi.json`.
 - [ ] `API_DB_URL` set to the `rag_api` role (without it the API refuses to start in production).
 - [ ] `METRICS_TOKEN` set, if monitoring is used.
 - [ ] Data processing agreement with the LLM providers. Check processing in the EU and data retention.
