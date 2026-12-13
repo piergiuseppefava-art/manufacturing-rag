@@ -392,11 +392,3 @@ def test_the_prompt_keeps_square_brackets_for_citations():
     previste]" put the model's own words in brackets, like a citation."""
     assert "Square brackets are only for passage numbers ([1], [2])" in SYSTEM_PROMPT
     assert "outside the quotation marks" in SYSTEM_PROMPT
-
-
-def test_the_prompt_says_a_prohibition_is_an_answer():
-    """Development question s62 (bridging a light curtain): with the rules
-    for derived values the model gave the prohibition but set found to false,
-    so the answer showed the tag "Non trovato" in 5 runs of 5."""
-    assert "set found to true and answer with the prohibition" in SYSTEM_PROMPT
-    assert "a prohibition is an answer, not a missing one" in SYSTEM_PROMPT
