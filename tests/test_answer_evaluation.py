@@ -186,3 +186,29 @@ def test_usage_cost_uses_list_prices_and_ignores_unlisted_models():
 
     assert usage_cost(usage, prices) == pytest.approx(3.0)
     assert usage_cost({"local-model": {"input_tokens": 5}}, prices) is None
+
+
+# === Expected words: case, accents and endings do not matter ===
+
+S32_ANSWER = (
+    "Sì. Il filtro alta capacità PD-15041 è un equivalente del PD-15040 confermato a sistema"
+    ' ERP, con uso "Proponibile senza autorizzazione" [5].'
+)
+
+
+@pytest.mark.parametrize(
+    "text, expected, found",
+    [
+        (S32_ANSWER, "Confermata", True),  # s32: "confermato"
+        ("La spia resta ACCESO [1].", "accesa", True),
+        ("Circa la meta delle ore [1].", "metà", True),
+        ("Le registrazioni storiche [1].", "storico", True),
+        ("Sono a Motore Castelverde [1].", "Motori Castelverde", True),
+        ("Il fornitore è Castelverde Motori [1].", "Motori Castelverde", False),  # order kept
+        ("Si monta con il grasso [1].", "cono", False),  # a short word is not stemmed
+        ("Non è confermabile [1].", "Confermata", False),
+        ("Equivalenza non confermata [1].", "PD-15041", False),
+    ],
+)
+def test_expected_words_ignore_case_accents_and_endings(text, expected, found):
+    assert contains_expected(text, expected) is found

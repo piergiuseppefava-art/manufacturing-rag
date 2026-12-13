@@ -310,6 +310,14 @@ uv run manufacturing-rag-eval-number-check dialogues eval/dialoghi-companybrain.
 
 A development run (never on the frozen final sets) in which each answer goes through the number check in use, which decides, and, on the same text, through the check of another commit (`--compare-with`, read with `git show`), the check before units existed, and the check in use without the exception for pieces and money. Beside the report, `<output>-divergenze.json` lists the answers where the checks disagree and the answers that pass only thanks to the exception, each with its cited passages. It calls the LLM, so it costs money.
 
+### Scoring saved reports again
+
+```bash
+uv run manufacturing-rag-eval-rescore eval/rapporti/<report>.json [more reports]
+```
+
+The automatic first check is plain code. When it changes, saved reports of final runs or dialogues can be scored again without calling the model. The report is never changed; `<report>-ricalcolo.json` beside it has the new summary and every answer whose check changed. Expected words are compared whatever their case, accents and Italian endings ("confermato" for "Confermata"), in the same order.
+
 The documents used for the evaluation, from a fictitious company, are in [`data/company-prot/`](../data/company-prot/README.md); questions and results are in [`eval/`](../eval).
 
 ## Docker
