@@ -3,6 +3,13 @@
 # A torque, pressure or interval that does not appear in the cited passages
 # is treated as invented: the answer is withheld.
 #
+# Principle: the text of the SOURCES is read generously, the text of the
+# ANSWER strictly. A source may be badly extracted ("per12mesi") or write a
+# unit once for two numbers ("6 bar (min 5,5)", "5,5-6 bar"): reading it
+# generously finds every value it really states. The answer is what the user
+# reads: each value in it must be what it looks like, so "DX400" in an
+# answer is a code and nothing else.
+#
 # A measured value (a number with its unit: "50 Nm", "6 bar", "4.000 ore")
 # must be in the text of a cited passage with the same unit: "45 bar" is not
 # backed by "45 Nm". In a table the unit may stand in the column header
@@ -174,14 +181,23 @@ def number_value(raw: str) -> str:
     return format(value.normalize(), "f")
 
 
-def _numbers(text: str) -> list[_Number]:
-    """Every number in `text` with its unit; citations and step markers left out."""
+def _numbers(text: str, generous: bool = False) -> list[_Number]:
+    """Every number in `text` with its unit; citations and step markers left out.
+
+    A number glued to letters before it is a code, without a unit. With
+    `generous` (a source), it is also a value with the unit that follows:
+    "per12mesi" gives both 12 and 12 months.
+    """
     text = _LIST_MARKER.sub(" ", _CITATION.sub(" ", text))
     text = _strip_inline_enumeration(text)
     found = []
     for match in _NUMBER.finditer(text):
         if _CODE_BEFORE.search(text, max(0, match.start() - 2), match.start()):
-            found.append(_Number(number_value(match.group()), None))
+            value = number_value(match.group())
+            found.append(_Number(value, None))
+            after = _UNIT_AFTER.match(text, match.end()) if generous else None
+            if after:
+                found.append(_Number(value, _unit(after.group(1))))
             continue
         after = _UNIT_AFTER.match(text, match.end())
         before = _CURRENCY_BEFORE.search(text, 0, match.start())
@@ -239,6 +255,31 @@ def _from_tables(text: str) -> list[tuple[str, str]]:
     return found
 
 
+# A unit written once for two numbers of the same expression, in a source:
+# "6 bar (min 5,5)", "5,5-6 bar", "da 5,5 a 6 bar", "5,5/6 bar",
+# "min 5,5 max 6 bar". The first number takes the unit of the second, or the
+# number in brackets the unit of the measure before them.
+_NUM = r"(?<![\d.,])\d+(?:[.,]\d+)*"
+_IN_BRACKETS = re.compile(
+    rf"{_NUM}\s?({_UNIT_PATTERN})\s*\(\s*(?:(?:min|max|minimo|massimo|circa|fino\s+a)\.?\s*)?"
+    rf"({_NUM})\s*\)",
+    re.IGNORECASE,
+)
+_RANGE = re.compile(
+    rf"({_NUM})\s*(?:[-\u2013\u2014/]|\s(?:a|e|max\.?|massimo)\s)\s*{_NUM}\s?({_UNIT_PATTERN})"
+    r"(?![^\W\d_]|['\u2019])",
+    re.IGNORECASE,
+)
+
+
+def _from_expressions(text: str) -> list[tuple[str, str]]:
+    """(value, unit) for numbers without a unit that share the unit of the
+    measure in the same expression. One entry per number."""
+    found = [(number_value(m.group(2)), _unit(m.group(1))) for m in _IN_BRACKETS.finditer(text)]
+    found += [(number_value(m.group(1)), _unit(m.group(2))) for m in _RANGE.finditer(text)]
+    return found
+
+
 @dataclass
 class _Support:
     """What the cited passages back."""
@@ -251,8 +292,8 @@ class _Support:
 def _support(sources: Iterable[str]) -> _Support:
     support = _Support(set(), set(), set())
     for source in sources:
-        numbers = _numbers(source)
-        labelled = _from_fields(source) + _from_tables(source)
+        numbers = _numbers(source, generous=True)
+        labelled = _from_fields(source) + _from_tables(source) + _from_expressions(source)
         support.with_unit |= {(n.value, n.unit) for n in numbers if n.unit} | set(labelled)
         support.anywhere |= {n.value for n in numbers}
         # A number counts as written without a unit only if some occurrence

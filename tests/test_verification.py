@@ -301,3 +301,40 @@ def test_measures_next_to_codes_are_still_checked(answer, source, unsupported):
 def test_a_code_is_never_a_measure():
     assert measured_values_in("DX400 l'allarme, MAN-400 bar, F-133 h, PD-15040 pz") == set()
     assert measured_values_in("DX400 60 °C, serbatoio da 400 l.") == {"60", "400"}
+
+
+# === Sources are read generously, the answer strictly ===
+
+
+def test_a_number_glued_to_letters_in_a_source_is_a_code_and_a_value():
+    source = "La checklist compilatasi conserva in reparto per12mesi."  # s40, PDF text
+    assert unsupported_numbers("Si conserva per 12 mesi [1].", [source]) == []
+    assert unsupported_numbers("Si conserva per 12 ore [1].", [source]) == ["12"]
+    # Still a code: "pd-15041" backs the number of the code PD-15041.
+    assert unsupported_numbers("Il PD-15041 va bene [1].", ["Codice: pd-15041"]) == []
+
+
+def test_a_number_glued_to_letters_in_the_answer_is_only_a_code():
+    assert measured_values_in("Si conserva per12mesi") == set()
+    assert unsupported_numbers("Vale per12mesi [1].", ["12 ore"]) == []  # the 12 of a code
+
+
+SAME_EXPRESSION = [
+    "Pressione aria al manometro: 6 bar (min 5,5)",  # s67
+    "Pressione aria: 5,5–6 bar",
+    "Pressione aria: 5,5-6 bar",
+    "Pressione aria: da 5,5 a 6 bar",
+    "Pressione aria: 5,5/6 bar",
+    "Pressione aria: min 5,5 max 6 bar",
+]
+
+
+@pytest.mark.parametrize("source", SAME_EXPRESSION)
+def test_a_number_takes_the_unit_of_its_expression_in_a_source(source):
+    assert unsupported_numbers("Minimo 5,5 bar [1].", [source]) == []
+    assert unsupported_numbers("Minimo 5,5 Nm [1].", [source]) == ["5.5"]
+
+
+def test_a_number_out_of_the_expression_takes_no_unit():
+    source = "Riga 5,5: controllare. Pressione 6 bar"
+    assert unsupported_numbers("Minimo 5,5 bar [1].", [source]) == ["5.5"]

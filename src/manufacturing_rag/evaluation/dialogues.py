@@ -93,6 +93,7 @@ class DialogueRecord:
     seconds: float
     tokens: dict = field(default_factory=dict)
     cost_usd: float | None = None
+    detail: str | None = None  # why the last answer was withheld or blocked
 
     @property
     def rewritten(self) -> bool:
@@ -114,7 +115,15 @@ async def play(service, dialogue: Dialogue) -> DialogueRecord:
             result = await service.ask(asked, q.level)
             status = "blocked" if result.blocked else result.answer.status
             text = "" if result.blocked else result.answer.text
-            earlier.append({"question": turn, "asked": asked, "status": status, "answer": text})
+            earlier.append(
+                {
+                    "question": turn,
+                    "asked": asked,
+                    "status": status,
+                    "answer": text,
+                    "detail": _detail(result),
+                }
+            )
             if status in USABLE:
                 history.append(Turn(asked, text))
 
@@ -152,7 +161,16 @@ async def play(service, dialogue: Dialogue) -> DialogueRecord:
         round(seconds, 2),
         dict(usage.usage_metadata),
         usage_cost(usage.usage_metadata),
+        _detail(result),
     )
+
+
+def _detail(result) -> str | None:
+    """Why an answer was withheld or blocked: unsupported numbers, citations,
+    the guard's reason. None for an answer shown as written."""
+    if result.blocked:
+        return "; ".join(result.notes) or None
+    return result.answer.detail
 
 
 def summary(records: list[DialogueRecord]) -> dict:

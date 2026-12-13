@@ -63,6 +63,7 @@ class FinalRecord:
     tokens: dict = field(default_factory=dict)  # by model: input/output tokens
     cost_usd: float | None = None
     auto_check: str = ""  # "ok" or why it looks wrong; a person decides
+    detail: str | None = None  # why the answer was withheld or blocked: numbers, citations
 
     @property
     def auto_ok(self) -> bool:
@@ -164,9 +165,10 @@ async def _ask(service, q: Question) -> FinalRecord:
     seconds = time.perf_counter() - start
     if result.blocked:
         status, text, cited = "blocked", "", []
+        detail = "; ".join(result.notes) or None
     else:
         answer = result.answer
-        status, text = answer.status, answer.text
+        status, text, detail = answer.status, answer.text, answer.detail
         cited = [
             Cited(
                 c.number,
@@ -194,6 +196,7 @@ async def _ask(service, q: Question) -> FinalRecord:
         dict(usage.usage_metadata),
         usage_cost(usage.usage_metadata),
         auto_check(q, status, text, [c.document for c in cited]),
+        detail,
     )
 
 
@@ -249,7 +252,11 @@ def main(argv: list[str] | None = None) -> None:
         for i, q in enumerate(questions, start=1):
             record = await _ask(service, q)
             records.append(record)
-            print(f"{i}/{len(questions)} {q.id} {record.status} {record.auto_check}", flush=True)
+            reason = f" [{record.detail}]" if record.detail else ""
+            print(
+                f"{i}/{len(questions)} {q.id} {record.status} {record.auto_check}{reason}",
+                flush=True,
+            )
 
     try:
         asyncio.run(run_all())
