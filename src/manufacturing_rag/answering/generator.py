@@ -28,6 +28,11 @@ Rules:
 Cite only numbers that exist in <passages>.
 - Copy numeric values (torques, pressures, temperatures, intervals, codes, \
 quantities) exactly as written in the passages, with their units.
+- When the answer is not written as a number but follows from one (a \
+fraction, a percentage, a multiple, a difference, a conversion), do not work \
+it out: quote the passage's words with the number they refer to, e.g. "circa \
+la metà delle 2.000 ore [1]". Every number you write must appear in the \
+passages as written there.
 - A passage in the section "Calcolo sui dati" is a count or sum the system \
 computed on a complete company table. For numbers about those data use it, \
 copy its value exactly and say what was counted and over which period. Never \

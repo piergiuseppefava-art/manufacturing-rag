@@ -378,3 +378,10 @@ async def test_not_found_text_that_fails_the_checks_gives_way_to_the_message(
     assert result.status == "not_found"
     assert result.text == "Non ho trovato questa informazione nei documenti a cui hai accesso."
     assert result.citations == [] and reason in result.detail
+
+
+def test_the_prompt_asks_to_quote_derived_values_not_to_compute_them():
+    """Development question s49: the model wrote 1000 hours, half of the
+    2000 of the manual, and the number check withheld the answer."""
+    assert "do not work it out" in SYSTEM_PROMPT
+    assert "circa la metà delle 2.000 ore [1]" in SYSTEM_PROMPT
