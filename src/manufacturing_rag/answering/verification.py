@@ -15,6 +15,7 @@
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 
 _CITATION = re.compile(r"\[\d+(?:\s*,\s*\d+)*\]")
 _LIST_MARKER = re.compile(r"^\s*\d+[.)]\s", re.MULTILINE)  # "1. Stop the press"
@@ -133,9 +134,29 @@ def citation_numbers(text: str) -> set[int]:
     return {int(n) for marker in _CITATION.findall(text) for n in re.findall(r"\d+", marker)}
 
 
-def _value(raw: str) -> str:
-    """The number as compared: decimal comma normalised to a dot."""
-    return raw.replace(",", ".")
+# Dots as thousands separators: one to three digits, not starting with 0, then
+# groups of exactly three ("4.000", "1.234.567"). "2.5" and "0.125" are decimals.
+_THOUSANDS = re.compile(r"[1-9]\d{0,2}(?:\.\d{3})+")
+
+
+def number_value(raw: str) -> str:
+    """The number as compared: "4.000" and "4000" are one value, so are "2,5",
+    "2.5" and "2,50". A comma is a decimal comma, unless a dot comes after it
+    ("1,234.5"); with both, the last one is the decimal separator."""
+    if "," in raw and "." in raw:
+        if raw.rfind(",") > raw.rfind("."):  # 1.234,5
+            raw = raw.replace(".", "").replace(",", ".")
+        else:  # 1,234.5
+            raw = raw.replace(",", "")
+    elif _THOUSANDS.fullmatch(raw):
+        raw = raw.replace(".", "")
+    else:
+        raw = raw.replace(",", ".")
+    try:
+        value = Decimal(raw)
+    except InvalidOperation:  # "1.2.3": a version, not a number; compared as written
+        return raw
+    return format(value.normalize(), "f")
 
 
 def _numbers(text: str) -> list[_Number]:
@@ -147,12 +168,12 @@ def _numbers(text: str) -> list[_Number]:
         after = _UNIT_AFTER.match(text, match.end())
         before = _CURRENCY_BEFORE.search(text, 0, match.start())
         unit = _unit(after.group(1)) if after else (_unit(before.group(1)) if before else None)
-        found.append(_Number(_value(match.group()), unit))
+        found.append(_Number(number_value(match.group()), unit))
     return found
 
 
 def numbers_in(text: str) -> set[str]:
-    """Numeric values in `text`, decimal comma normalised to a dot."""
+    """Numeric values in `text`, as number_value() writes them."""
     return {n.value for n in _numbers(text)}
 
 

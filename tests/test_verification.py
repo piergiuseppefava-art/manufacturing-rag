@@ -45,7 +45,7 @@ def test_decimal_comma_and_dot_are_the_same_value():
     "text, values",
     [
         ("Serrare a 49 Nm, pressione 2,5 bar", {"49", "2.5"}),
-        ("Ogni 4.000 ore o 12 mesi, 10 % di sconto, € 35", {"4.000", "12", "10", "35"}),
+        ("Ogni 4.000 ore o 12 mesi, 10 % di sconto, € 35", {"4000", "12", "10", "35"}),
         ("Temperatura 45°C, motore 15000 rpm, filtro 10 µm", {"45", "15000", "10"}),
         ("Pressa 3, vite M10, DX400, rev. 2, p. 50", set()),
         ("3 macchine, 2 sensori, 4 manuali", set()),  # not "3 m", "2 s"
@@ -142,3 +142,40 @@ def test_more_units(text, values):
 def test_a_leading_question_about_amperes_is_withheld():
     question = "Il fusibile è da 16 A?"
     assert unsupported_numbers("Sì, 16 A [1].", ["Fusibile F1 quadro: 10 A."], [question]) == ["16"]
+
+
+# === Thousands separator ===
+
+
+@pytest.mark.parametrize(
+    "raw, value",
+    [
+        ("4.000", "4000"),  # one group of three digits after the dot: thousands
+        ("1.234.567", "1234567"),
+        ("2.5", "2.5"),  # otherwise a decimal point
+        ("2,5", "2.5"),
+        ("8.8", "8.8"),
+        ("0.125", "0.125"),  # a leading 0 is never thousands
+        ("1.234,5", "1234.5"),  # Italian: dots for thousands, comma for decimals
+        ("2,50", "2.5"),  # same value, written with a trailing zero
+    ],
+)
+def test_number_values(raw, value):
+    assert numbers_in(f"valore {raw} unità") == {value}
+
+
+@pytest.mark.parametrize(
+    "answer, source",
+    [
+        ("Cambiare l'olio ogni 4.000 ore [1].", "Cambio olio: ogni 4000 h."),
+        ("Cambiare l'olio ogni 4000 ore [1].", "Cambio olio: ogni 4.000 ore."),
+        ("Pressione 2.5 bar [1].", "Pressione di esercizio 2,5 bar."),
+    ],
+)
+def test_the_same_value_in_another_notation_is_supported(answer, source):
+    assert unsupported_numbers(answer, [source]) == []
+
+
+def test_a_decimal_is_not_read_as_thousands():
+    assert unsupported_numbers("Pressione 2.5 bar [1].", ["Pressione 25 bar."]) == ["2.5"]
+    assert unsupported_numbers("Pressione 2.5 bar [1].", ["Pressione 2500 bar."]) == ["2.5"]

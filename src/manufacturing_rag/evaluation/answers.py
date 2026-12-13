@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from manufacturing_rag.answering.generator import GeneratedAnswer
-from manufacturing_rag.answering.verification import numbers_in
+from manufacturing_rag.answering.verification import number_value, numbers_in
 from manufacturing_rag.evaluation.retrieval import (
     DENIED,
     EXPECTATIONS,
@@ -86,11 +86,9 @@ class ModelReport:
 
 
 def _plain_number(text: str) -> str:
-    """ "5.000", "5 000" and "5000" are the same value; so are "5,5" and "5.5"."""
-    text = text.replace(",", ".")
-    if re.fullmatch(r"\d{1,3}(\.\d{3})+", text):  # dots as thousands separators
-        return text.replace(".", "")
-    return text
+    """ "5.000", "5 000" and "5000" are the same value; so are "5,5" and "5.5":
+    the same reading as the answer check (verification.number_value)."""
+    return number_value(text)
 
 
 def contains_expected(text: str, expected: str) -> bool:
