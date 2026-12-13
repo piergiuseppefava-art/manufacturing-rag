@@ -71,6 +71,8 @@ Then new final sets were written, frozen and run once. Targets are the course's 
 | Time per answer, median / 95th percentile | 14 / 21 s | 22 / 24 s | measured only |
 | Cost per answer | 0.0072 USD | 0.0081 USD | measured only |
 
+With the automatic checker of commit 433cb02 (expected words matched whatever case, accents and endings), five Ferrarini answers (v2-04, v2-05, v2-07, v2-08, fr06) would also pass the automatic first check; the results of the final test stay as recorded.
+
 On the course's own frozen final set the first test scored 10 of 10 on evidence and on answers. Questions, answers and review sheets are in [`eval/finale/`](eval/finale).
 
 ### After the final test
