@@ -67,7 +67,7 @@ def build_rag_service(settings: Settings) -> RagService | None:
     """None without a database: /chat then answers 503.
 
     In production, raises UnsafeDatabaseRole without API_DB_URL, or when its
-    role could change documents or access levels: the API does not start.
+    role could change documents, access levels or logs: the API does not start.
     Elsewhere it starts and logs a warning.
     """
     if settings.supabase_db_url is None and settings.api_db_url is None:
@@ -88,8 +88,9 @@ def build_rag_service(settings: Settings) -> RagService | None:
 
 
 def check_database_role(pool, settings: Settings) -> None:
-    """The API should connect as rag_api, which cannot change documents or
-    access levels. Otherwise, or when the check itself fails:
+    """The API should connect as rag_api, which cannot change documents,
+    their tables, access levels or logs (it only adds to the query log).
+    Otherwise, or when the check itself fails:
     UnsafeDatabaseRole in production, a warning elsewhere."""
     try:
         with pool.connection() as conn:

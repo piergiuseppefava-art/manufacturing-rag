@@ -92,9 +92,38 @@ def test_cannot_go_beyond_answering(api, statement):
         api.execute(statement)
 
 
+GUARDED = [
+    "documents",
+    "chunks",
+    "user_access",
+    "query_log",
+    "data_tables",
+    "data_rows",
+    "access_log",
+    "erasure_log",
+]
+
+
 def test_excess_privileges(conn, api):
-    assert excess_privileges(conn) == ["documents", "chunks", "user_access"]  # the owner
-    assert excess_privileges(api) == []
+    assert excess_privileges(conn) == GUARDED  # the owner
+    assert excess_privileges(api) == []  # rag_api inserts into query_log: allowed
+
+
+@pytest.mark.parametrize(
+    "grant, table",
+    [
+        ("update on query_log", "query_log"),
+        ("delete on query_log", "query_log"),
+        ("insert on data_rows", "data_rows"),
+        ("update on data_tables", "data_tables"),
+        ("insert on access_log", "access_log"),
+        ("delete on erasure_log", "erasure_log"),
+    ],
+)
+def test_a_role_that_could_rewrite_logs_or_tables_is_flagged(conn, api, grant, table):
+    conn.execute(f"grant {grant} to rag_api")
+    conn.commit()
+    assert excess_privileges(api) == [table]
 
 
 # === Start-up: which role the API accepts ===

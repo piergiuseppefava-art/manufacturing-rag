@@ -37,7 +37,7 @@ Once per database, as the owner (the password stays out of the repository):
 alter role rag_api login password '<a long random password>';
 ```
 
-Then set `API_DB_URL` to the same connection string as `SUPABASE_DB_URL`, with user and password of `rag_api`. On the Supabase Session pooler the user name carries the project reference: `rag_api.<project-ref>`. With `APP_ENV=production` the API **does not start** without `API_DB_URL`, nor when that connection's role could change documents, passages or access levels, nor when that check cannot be run (database unreachable, wrong password): it stops with `UnsafeDatabaseRole`. Without `API_DB_URL` it stops before loading the models. In any other environment it starts with `SUPABASE_DB_URL` and writes a warning.
+Then set `API_DB_URL` to the same connection string as `SUPABASE_DB_URL`, with user and password of `rag_api`. On the Supabase Session pooler the user name carries the project reference: `rag_api.<project-ref>`. With `APP_ENV=production` the API **does not start** without `API_DB_URL`, nor when that connection's role could change documents, passages, data tables, access levels or the logs (`access_log`, `erasure_log`, and `query_log` beyond adding to it), nor when that check cannot be run (database unreachable, wrong password): it stops with `UnsafeDatabaseRole`. Without `API_DB_URL` it stops before loading the models. In any other environment it starts with `SUPABASE_DB_URL` and writes a warning.
 
 ## Requirements
 

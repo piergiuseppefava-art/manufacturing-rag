@@ -75,8 +75,21 @@ def as_level(
         yield conn
 
 
-# Tables the API must never change: what users may read, and who they are.
-_GUARDED_TABLES = ("documents", "chunks", "user_access")
+# Tables the API must never change, with the privileges it must not hold:
+# what users may read (documents and their tables), who they are, and the
+# logs that prove what happened. The API writes the query log, so for that
+# one only rewriting it (UPDATE, DELETE) is excess.
+_ANY_CHANGE = "INSERT, UPDATE, DELETE"
+_GUARDED_TABLES = (
+    ("documents", _ANY_CHANGE),
+    ("chunks", _ANY_CHANGE),
+    ("user_access", _ANY_CHANGE),
+    ("query_log", "UPDATE, DELETE"),
+    ("data_tables", _ANY_CHANGE),
+    ("data_rows", _ANY_CHANGE),
+    ("access_log", _ANY_CHANGE),
+    ("erasure_log", _ANY_CHANGE),
+)
 
 
 def excess_privileges(conn: psycopg.Connection) -> list[str]:
@@ -84,9 +97,8 @@ def excess_privileges(conn: psycopg.Connection) -> list[str]:
     rag_api role (0012_api_role.sql), the whole list for the owner."""
     return [
         table
-        for table in _GUARDED_TABLES
+        for table, privileges in _GUARDED_TABLES
         if conn.execute(
-            "select has_table_privilege(%s::regclass, 'INSERT, UPDATE, DELETE')",
-            (table,),
+            "select has_table_privilege(%s::regclass, %s)", (table, privileges)
         ).fetchone()[0]
     ]
