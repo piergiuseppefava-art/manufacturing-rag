@@ -1,0 +1,9 @@
+# Fake credentials in the tests of the credential detector
+# (tests/test_credentials.py): an api_key made of readable words and an
+# AWS-style key with a consecutive letter sequence. Neither is a real secret.
+# Scan of the history (gitleaks detect / gitleaks git)
+bbfb06ff2a0abf16c2ead15a642b79c6cf8b30e8:tests/test_credentials.py:generic-api-key:18
+bbfb06ff2a0abf16c2ead15a642b79c6cf8b30e8:tests/test_credentials.py:aws-access-token:21
+# Scan of the files as they are now (gitleaks dir)
+tests/test_credentials.py:generic-api-key:18
+tests/test_credentials.py:aws-access-token:21
