@@ -444,3 +444,17 @@ def test_a_range_in_the_answer_shares_its_unit(answer, source):
 )
 def test_a_range_takes_no_unit_from_outside_its_expression(answer, source, unsupported):
     assert unsupported_numbers(answer, [source]) == unsupported
+
+
+# === A range in a source: "e" only after "tra" ===
+
+
+def test_e_without_tra_in_a_source_is_two_values_not_a_range():
+    """ "4 e 45 Nm" lists two things: the 4 is not a torque."""
+    source = "Viti di fissaggio: 4 e 45 Nm di coppia"
+    assert unsupported_numbers("La coppia è 4 Nm [1].", [source]) == ["4"]
+    assert unsupported_numbers("La coppia è 45 Nm [1].", [source]) == []
+
+
+def test_tra_and_e_in_a_source_is_a_range():
+    assert unsupported_numbers("Basta 4 bar [1].", ["Pressione tra 4 e 6 bar"]) == []

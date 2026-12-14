@@ -274,7 +274,7 @@ def _from_tables(text: str) -> list[tuple[str, str]]:
 
 
 # A unit written once for two numbers of the same expression, in a source:
-# "6 bar (min 5,5)", "5,5-6 bar", "da 5,5 a 6 bar", "5,5/6 bar",
+# "6 bar (min 5,5)", "5,5-6 bar", "da 5,5 a 6 bar", "tra 5,5 e 6 bar", "5,5/6 bar",
 # "min 5,5 max 6 bar". The first number takes the unit of the second, or the
 # number in brackets the unit of the measure before them.
 _NUM = r"(?<![\d.,])\d+(?:[.,]\d+)*"
@@ -283,9 +283,11 @@ _IN_BRACKETS = re.compile(
     rf"({_NUM})\s*\)",
     re.IGNORECASE,
 )
+# "e" is a range only after "tra": "tra 4 e 6 bar" is one, "4 e 45 Nm" lists
+# two values.
 _RANGE = re.compile(
-    rf"({_NUM})\s*(?:[-\u2013\u2014/]|\s(?:a|e|max\.?|massimo)\s)\s*{_NUM}\s?({_UNIT_PATTERN})"
-    r"(?![^\W\d_]|['\u2019])",
+    rf"(?:\btra\s+({_NUM})\s+e\s+|({_NUM})\s*(?:[-\u2013\u2014/]|\s(?:a|max\.?|massimo)\s)\s*)"
+    rf"{_NUM}\s?({_UNIT_PATTERN})(?![^\W\d_]|['\u2019])",
     re.IGNORECASE,
 )
 
@@ -322,7 +324,9 @@ def _from_expressions(text: str) -> list[tuple[str, str]]:
     """(value, unit) for numbers without a unit that share the unit of the
     measure in the same expression. One entry per number."""
     found = [(number_value(m.group(2)), _unit(m.group(1))) for m in _IN_BRACKETS.finditer(text)]
-    found += [(number_value(m.group(1)), _unit(m.group(2))) for m in _RANGE.finditer(text)]
+    found += [
+        (number_value(m.group(1) or m.group(2)), _unit(m.group(3))) for m in _RANGE.finditer(text)
+    ]
     return found
 
 
