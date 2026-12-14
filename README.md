@@ -180,7 +180,7 @@ Users, configuration, document rules, audit, Docker and the evaluation commands 
 | [`src/manufacturing_rag/erasure.py`](src/manufacturing_rag/erasure.py) | Erasing a document for good |
 | [`src/manufacturing_rag/db/migrations/`](src/manufacturing_rag/db/migrations) | Database schema |
 | [`web/`](web) | Chat page |
-| [`eval/`](eval) | Questions, results and the evaluation sheet |
+| [`eval/`](eval/README.md) | Questions, results and the evaluation sheet; which sets are frozen |
 | [`data/company-prot/`](data/company-prot/README.md) | Evaluation documents and their generator |
 | [`data/ferrarini/`](data/ferrarini/README.md), [`data/avvelenati/`](data/avvelenati/README.md) | The course benchmark; poisoned documents |
 
