@@ -337,11 +337,40 @@ docker run --env-file .env -v /data/manuals:/docs:ro manufacturing-rag \
 - The reranker is included. For an image without it: `--build-arg RERANKER_MODEL=` (about 2 GB smaller, clearly worse search).
 - **Checked by CI on every push:** the build succeeds, embedding model and reranker load without network, the API starts, and it serves the page at `/` and the API under `/api`.
 
+## HTTPS
+
+The API speaks plain HTTP: put it behind a reverse proxy that holds the certificate, and never expose port 8000 to the network. Login tokens and answers travel in every request, and with `APP_ENV=production` every response carries `Strict-Transport-Security`, which tells browsers to use only HTTPS for this site for a year.
+
+The simplest proxy is [Caddy](https://caddyserver.com): it gets and renews a Let's Encrypt certificate by itself. On the server, with a DNS name pointing to it and ports 80 and 443 open:
+
+```bash
+docker run --env-file .env -p 127.0.0.1:8000:8000 manufacturing-rag   # reachable only from the server itself
+```
+
+`/etc/caddy/Caddyfile`:
+
+```
+rag.example.com {
+    reverse_proxy 127.0.0.1:8000
+}
+```
+
+```bash
+sudo systemctl reload caddy
+curl -sI https://rag.example.com/api/health   # 200, with strict-transport-security
+curl -sI http://rag.example.com/              # 308 to https://
+```
+
+Caddy redirects HTTP to HTTPS. The page and the API stay on one origin, as without a proxy (see *Web app*), so the content security policy and the login work unchanged. In Supabase, add `https://rag.example.com` to the allowed URLs (*Authentication*, *URL Configuration*).
+
+The API sets these headers itself, on every response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin` and a `Content-Security-Policy` that lets the page load only its own scripts, styles and fonts and call only the API and the Supabase project (`SUPABASE_URL`, or the project in `SUPABASE_DB_URL`; any `*.supabase.co` project when neither names it). `/docs` and `/redoc`, which exist only outside production, go without the policy: they load their scripts from a CDN.
+
 ## Before production
 
 - [ ] In Supabase: turn off open sign-up of new users (*Authentication*).
 - [ ] `APP_ENV=production` (the default) and no `DEV_USER_LEVEL`. It also turns off `/docs`, `/redoc` and `/openapi.json`.
 - [ ] `API_DB_URL` set to the `rag_api` role (without it the API refuses to start in production).
+- [ ] The API reached only over HTTPS, through a reverse proxy (see *HTTPS*), with port 8000 closed to the network.
 - [ ] `METRICS_TOKEN` set, if monitoring is used.
 - [ ] Data processing agreement with the LLM providers. Check processing in the EU and data retention.
 - [ ] Audit log retention agreed with the data protection officer, and `manufacturing-rag-audit purge` scheduled.
