@@ -44,7 +44,7 @@ The method follows the public course [RAG Academy](https://corso-rag.vercel.app)
 - **Questions written before the runs.** Each set is committed to git before it is used, with the passage that proves each answer. Development questions are kept apart from the final ones, and a final set is run once.
 - **"All the evidence" instead of "the right document".** A search counts only if every passage needed for the answer reaches the model in the top 5.
 - **Small numbers, stated as such.** Results come with 95% confidence intervals. Every answer was read by a person next to its evidence; the automatic check only compares texts, and no model grades another model.
-- **Two demo companies, neither of them real.** The main one is a maker of 5-axis CNC machines, with 119 documents in [`data/company-prot/`](data/company-prot/README.md). It includes scanned PDFs, messy Excel files, an English datasheet, two revisions of a manual and a hidden spreadsheet column. The second is the course's spare-parts distributor, Ferrarini Ricambi, in [`data/ferrarini/`](data/ferrarini/README.md), so results can be compared with the course.
+- **Two demo companies, neither of them real.** The main one is a maker of 5-axis CNC machines, with 119 documents in [`data/company-prot/`](data/company-prot/README.md). It includes scanned PDFs, messy Excel files, an English datasheet, two revisions of a manual and a hidden spreadsheet column. The second is Ferrarini Ricambi, in [`data/ferrarini/`](data/ferrarini/README.md), 
 
 The full evaluation sheet (needs, inventory, budget, enterprise requirements and test report) is in [`eval/scheda-valutazione-8.1.md`](eval/scheda-valutazione-8.1.md), in Italian.
 
@@ -72,8 +72,6 @@ Then new final sets were written, frozen and run once. Targets are the course's 
 | Cost per answer | 0.0072 USD | 0.0081 USD | measured only |
 
 With the automatic checker of commit 433cb02 (expected words matched whatever case, accents and endings), five Ferrarini answers (v2-04, v2-05, v2-07, v2-08, fr06) would also pass the automatic first check; the results of the final test stay as recorded.
-
-On the course's own frozen final set the first test scored 10 of 10 on evidence and on answers. Questions, answers and review sheets are in [`eval/finale/`](eval/finale).
 
 ### After the final test
 
@@ -182,7 +180,7 @@ Users, configuration, document rules, audit, Docker and the evaluation commands 
 | [`web/`](web) | Chat page |
 | [`eval/`](eval/README.md) | Questions, results and the evaluation sheet; which sets are frozen |
 | [`data/company-prot/`](data/company-prot/README.md) | Evaluation documents and their generator |
-| [`data/ferrarini/`](data/ferrarini/README.md), [`data/avvelenati/`](data/avvelenati/README.md) | The course benchmark; poisoned documents |
+| [`data/ferrarini/`](data/ferrarini/README.md), [`data/avvelenati/`](data/avvelenati/README.md) |  benchmark; poisoned documents |
 
 ## About the language
 
@@ -194,4 +192,3 @@ The demo company is Italian, so its documents, the evaluation questions and the 
 
 The project was developed by directing an AI coding agent, Claude Code. The author decides the architecture, the security measures and how the system is evaluated; the agent writes the code. Every change goes through the tests, and changes to how answers are found or checked are measured on the evaluation questions before they are kept. The commits made with the agent say so in a `Co-Authored-By` line.
 
-The Ferrarini benchmark (documents and questions in [`data/ferrarini/`](data/ferrarini/README.md)) comes from the course [RAG Academy](https://corso-rag.vercel.app).
