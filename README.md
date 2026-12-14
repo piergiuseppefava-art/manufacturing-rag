@@ -189,3 +189,9 @@ Users, configuration, document rules, audit, Docker and the evaluation commands 
 The demo company is Italian, so its documents, the evaluation questions and the column names of the question file are in Italian. The system answers in the language of the question, and the web app has an Italian/English switch.
 
 
+
+## Origin and credits
+
+The project was developed by directing an AI coding agent, Claude Code. The author decides the architecture, the security measures and how the system is evaluated; the agent writes the code. Every change goes through the tests, and changes to how answers are found or checked are measured on the evaluation questions before they are kept. The commits made with the agent say so in a `Co-Authored-By` line.
+
+The Ferrarini benchmark (documents and questions in [`data/ferrarini/`](data/ferrarini/README.md)) comes from the course [RAG Academy](https://corso-rag.vercel.app).
