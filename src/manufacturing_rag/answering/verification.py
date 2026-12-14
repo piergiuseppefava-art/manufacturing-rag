@@ -16,10 +16,15 @@
 # ("| Coppia (Nm) |" over "| 49 |") or in the label of an Excel row
 # ("Coppia (Nm): 49"). Pieces and currencies are the exception: "4 pezzi" is
 # also backed by a bare "Giacenza Sede: 4", as stock rows and totals are
-# written (see unsupported_numbers). Numbers without a unit, such as the
-# machine of the question ("pressa 3", "M10") or the page in a source label,
-# may also come from the question or the labels; a value may not: "Confermi
-# 50 Nm?" must not confirm itself, nor borrow the 50 of "p. 50".
+# written (see unsupported_numbers).
+#
+# A number WITHOUT a unit in the answer is not a free pass: "serrati a 80"
+# must not borrow the 80 of "80 Nm" in the question, nor "a 45" the 45 of
+# "Coppia: 45 Nm" in a source. It is backed by the sources only where they
+# write it without a unit or as a code ("Scaffale: 7", "PD-15040"), and by
+# the question and the source labels only as a code (DX400, M10, MAN-400), a
+# page, a revision, a date, or the same name and number ("pressa 3" in the
+# question and in the answer).
 
 import re
 from collections import Counter
@@ -111,6 +116,11 @@ _UNIT_AFTER = re.compile(rf"\s?({_UNIT_PATTERN})(?![^\W\d_]|['\u2019])", re.IGNO
 _CODE_BEFORE = re.compile(r"[^\W\d_]-?$")
 _UNIT_WORD = re.compile(rf"(?<![^\W\d_])({_UNIT_PATTERN})(?![^\W\d_])", re.IGNORECASE)
 _CURRENCY_BEFORE = re.compile(r"(€|eur|usd)\s?$", re.IGNORECASE)
+# "pressa 3": a word, one space, the number.
+_WORD_BEFORE = re.compile(r"(?<![^\W\d_])([^\W\d_]+) $")
+_MEASURE = re.compile(
+    rf"\d+(?:[.,]\d+)*\s?(?:{_UNIT_PATTERN})(?![^\W\d_]|['\u2019])", re.IGNORECASE
+)
 
 # "Coppia (Nm): 49" in an Excel row, "Coppia (Nm) = 49" in a table triplet.
 _FIELD_SEPARATORS = re.compile(r"[\n·;|]")
@@ -131,6 +141,8 @@ def units_in(text: str) -> set[str]:
 class _Number:
     value: str
     unit: str | None  # None: written without a unit
+    code: bool = False  # glued to letters: DX400, M10, MAN-400
+    word: str | None = None  # the word right before it, "pressa" in "pressa 3"
 
 
 def _strip_inline_enumeration(text: str) -> str:
@@ -194,7 +206,7 @@ def _numbers(text: str, generous: bool = False) -> list[_Number]:
     for match in _NUMBER.finditer(text):
         if _CODE_BEFORE.search(text, max(0, match.start() - 2), match.start()):
             value = number_value(match.group())
-            found.append(_Number(value, None))
+            found.append(_Number(value, None, code=True))
             after = _UNIT_AFTER.match(text, match.end()) if generous else None
             if after:
                 found.append(_Number(value, _unit(after.group(1))))
@@ -202,7 +214,10 @@ def _numbers(text: str, generous: bool = False) -> list[_Number]:
         after = _UNIT_AFTER.match(text, match.end())
         before = _CURRENCY_BEFORE.search(text, 0, match.start())
         unit = _unit(after.group(1)) if after else (_unit(before.group(1)) if before else None)
-        found.append(_Number(number_value(match.group()), unit))
+        word = _WORD_BEFORE.search(text, max(0, match.start() - 40), match.start())
+        found.append(
+            _Number(number_value(match.group()), unit, word=word.group(1).lower() if word else None)
+        )
     return found
 
 
@@ -225,6 +240,9 @@ def _from_fields(text: str) -> list[tuple[str, str]]:
         # The label is what comes right before ":" or "=", not the sentence
         # before it: in "40 Nm. Giacenza: 40" the second 40 has no unit.
         label = _LABEL_START.split(label)[-1]
+        # A measure in the label is a value, not the unit of the field: in
+        # "oltre 60 °C: allarme 3033" the 3033 is not in °C.
+        label = _MEASURE.sub(" ", label)
         units = units_in(label) if separator else set()
         for n in _numbers(value) if units else []:
             if n.unit is None:
@@ -272,12 +290,81 @@ _RANGE = re.compile(
 )
 
 
+# The same in an answer, read strictly: only a range written as one
+# expression, "5-7%", "5\u201310 minuti", "da 5 a 7 bar", "tra 4 e 6 bar". "e"
+# without "tra" joins two values ("4 e 45 Nm"), and a unit from elsewhere in
+# the sentence never counts.
+_ANSWER_RANGE = re.compile(
+    rf"(?:({_NUM})\s?[-\u2013\u2014]\s?|\bda\s+({_NUM})\s+a\s+|\btra\s+({_NUM})\s+e\s+)"
+    rf"{_NUM}\s?({_UNIT_PATTERN})(?![^\W\d_]|['\u2019])",
+    re.IGNORECASE,
+)
+
+
+def _answer_numbers(answer: str) -> list[_Number]:
+    """The numbers of an answer; the first number of a range written as one
+    expression takes the range's unit."""
+    shared = Counter(
+        (number_value(next(g for g in m.groups()[:3] if g)), _unit(m.group(4)))
+        for m in _ANSWER_RANGE.finditer(_CITATION.sub(" ", answer))
+    )
+    found = []
+    for n in _numbers(answer):
+        unit = next((u for (v, u), k in shared.items() if v == n.value and k > 0), None)
+        if n.unit is None and not n.code and unit:
+            shared[(n.value, unit)] -= 1
+            n = _Number(n.value, unit)
+        found.append(n)
+    return found
+
+
 def _from_expressions(text: str) -> list[tuple[str, str]]:
     """(value, unit) for numbers without a unit that share the unit of the
     measure in the same expression. One entry per number."""
     found = [(number_value(m.group(2)), _unit(m.group(1))) for m in _IN_BRACKETS.finditer(text)]
     found += [(number_value(m.group(1)), _unit(m.group(2))) for m in _RANGE.finditer(text)]
     return found
+
+
+# In the question and the source labels, the numbers that name something
+# rather than measure it: pages, revisions, dates. "p. 12-14", "rev. 3",
+# "2026-03-01", "1 marzo 2026", "01/03/2026", "2024".
+_MONTH_NAMES = (
+    "gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre"
+    "|dicembre|january|february|march|april|may|june|july|august|september|october"
+    "|november|december"
+)
+_REFERENCES = re.compile(
+    r"\b(?:p|pp|pag|pagg|pagina|pagine|page|pages|rev|revisione|revision)\.?\s?"
+    r"\d+(?:\s?[-\u2013]\s?\d+)?"
+    r"|\b\d{4}-\d{2}-\d{2}\b"
+    r"|\b\d{1,2}[/.]\d{1,2}[/.]\d{2,4}\b"
+    rf"|\b(?:\d{{1,2}}\s+)?(?:{_MONTH_NAMES})\s+\d{{4}}\b"
+    r"|\b(?:19|20)\d{2}\b",
+    re.IGNORECASE,
+)
+# Words that introduce a value, not a name: "a 45", "di 3", "tra 4".
+_NOT_NAMES = frozenset(
+    "a ad al alla da dal dalla di del della e ed o in nel nella con su sul sulla per tra fra"
+    " fino circa oltre sotto sopra almeno max min massimo minimo ogni è sono "
+    "at to of and or in on for from by with up about over under than is are".split()
+)
+
+
+def _identifiers(text: str) -> tuple[set[str], set[tuple[str, str]]]:
+    """Numbers of the question or a source label that name something: codes,
+    pages, revisions and dates as values; other numbers without a unit as
+    (word before, value), "pressa 3" as ("pressa", "3")."""
+    values = {n.value for n in _numbers(text) if n.code}
+    for match in _REFERENCES.finditer(text):
+        values |= {number_value(m.group()) for m in _NUMBER.finditer(match.group())}
+        values |= {match.group()}  # "01.03.2026" as one value
+    named = {
+        (n.word, n.value)
+        for n in _numbers(text)
+        if n.unit is None and not n.code and n.word and n.word not in _NOT_NAMES
+    }
+    return values, named
 
 
 @dataclass
@@ -311,24 +398,33 @@ def unsupported_numbers(
 
     `sources` (the text of the cited passages) back a number with a unit
     with the same unit (written next to it, or in its table header or field
-    label), and a number without a unit in any form. Pieces and currencies
+    label), and a number without a unit only where they write it without a
+    unit or as a code: never where it is only a measure. Pieces and currencies
     (UNITS_BACKED_BY_NUMBER) are also backed by the number written without a
     unit ("Giacenza Sede: 4" backs "4 pezzi"), never by the number with
     another unit only; `strict=True` leaves this exception out, to see when
     it was needed. `context` (the question, the source labels) backs only
-    numbers the answer writes without a unit: a model, a page, a revision,
-    a date.
+    numbers the answer writes without a unit, and only where it names
+    something: a code, a page, a revision, a date, or the same word and
+    number in the answer ("pressa 3").
     """
     support = _support(sources)
-    in_context: set[str] = set()
+    context_values: set[str] = set()
+    context_named: set[tuple[str, str]] = set()
     for text in context:
-        in_context |= numbers_in(text)
+        values, named = _identifiers(text)
+        context_values |= values
+        context_named |= named
 
     def backed(n: _Number) -> bool:
         if n.unit is None:
-            return n.value in support.anywhere | in_context
+            return (
+                n.value in support.without_unit
+                or n.value in context_values
+                or (n.word, n.value) in context_named
+            )
         if (n.value, n.unit) in support.with_unit:
             return True
         return not strict and n.unit in UNITS_BACKED_BY_NUMBER and n.value in support.without_unit
 
-    return sorted({n.value for n in _numbers(answer) if not backed(n)})
+    return sorted({n.value for n in _answer_numbers(answer) if not backed(n)})

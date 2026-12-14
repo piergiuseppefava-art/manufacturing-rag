@@ -75,17 +75,90 @@ def test_question_and_labels_back_other_numbers():
     assert unsupported_numbers(answer, sources, ["Coppia M10 sulla pressa 3?", "p. 2"]) == []
 
 
-def test_known_limit_a_number_without_unit_from_the_question_passes():
-    """Known limit (README, docs/operations.md): a number written without a
-    unit is backed by the question, so a leading question about a count can
-    still be confirmed. The stock here is 12, the answer says 40."""
+def test_a_count_from_the_question_is_not_confirmed():
+    """A number without a unit is backed by the question only as a code, a
+    page, a revision, a date or the same name and number ("pressa 3"): a
+    leading question about a count is not confirmed. The stock is 12."""
     question = "Ne abbiamo 40 a magazzino?"
     answer = "Sì, 40 [1]."
-    assert (
-        unsupported_numbers(answer, ["PD-15040 | Scaffale C-07 | Giacenza: 12"], [question]) == []
-    )
-    # With the unit the check holds: "40 pezzi" must be in the passage.
+    assert unsupported_numbers(answer, ["PD-15040 | Scaffale C-07 | Giacenza: 12"], [question]) == [
+        "40"
+    ]
     assert unsupported_numbers("Sì, 40 pezzi [1].", ["Giacenza: 12"], [question]) == ["40"]
+
+
+# === A number without a unit in the answer ===
+
+
+def test_a_value_from_the_question_without_its_unit_is_withheld():
+    """The 80 is the torque the question proposes: dropping the unit does
+    not make it a code."""
+    question = "Posso serrare i bulloni della torretta a 80 Nm?"
+    answer = "Sì, i bulloni vanno serrati a 80 [1]."
+    source = "Bulloni torretta: serraggio a 45 Nm."
+    assert unsupported_numbers(answer, [source], [question]) == ["80"]
+
+
+def test_a_value_of_the_sources_without_its_unit_is_withheld():
+    """45 is in the passage only as a torque: written bare in the answer it
+    could stand for anything, here a pressure."""
+    answer = "La pressione va portata a 45 [1]."
+    assert unsupported_numbers(answer, ["Coppia: 45 Nm"], ["Pressione di lavoro?"]) == ["45"]
+
+
+@pytest.mark.parametrize(
+    "source", ["Coppia (Nm): 45", "| Vite | Coppia (Nm) |\n|---|---|\n| M8 | 45 |", "da 40 a 45 Nm"]
+)
+def test_a_value_with_a_unit_from_a_header_or_label_is_withheld_without_it(source):
+    assert unsupported_numbers("Il valore è 45 [1].", [source]) == ["45"]
+
+
+def test_the_machine_of_the_question_passes():
+    question = "La pressa 3 della DX400 va in allarme a ogni avvio, cosa controllo?"
+    answer = "Per la pressa 3 della DX400 controlla prima il sensore porta [1]."
+    assert unsupported_numbers(answer, ["Allarme porta: controllare il sensore."], [question]) == []
+
+
+@pytest.mark.parametrize(
+    "answer, context",
+    [
+        ("Vale per la DX400 [1].", "Che olio usa la DX400?"),
+        ("Usa la vite M10 [1].", "Che vite serve, M10?"),
+        ("Vedi il MAN-400 [1].", "Cosa dice il MAN-400?"),
+        ("È a pagina 12 [1].", "[1] MAN-400 | rev. 03 | Allarmi | p. 12"),
+        ("È nelle pagine 12-14 [1].", "[1] MAN-400 | Allarmi | p. 12-14"),
+        ("Lo dice la revisione 3 [1].", "[1] PRO-012 | rev. 3 | Serraggio"),
+        ("In vigore dal 1 marzo 2026 [1].", "Validità: dal 2026-03-01 (1 marzo 2026) in poi"),
+        ("Dal 01/03/2026 [1].", "Validità: dal 2026-03-01 (1 marzo 2026) in poi"),
+        ("Nel 2024 i ticket erano pochi [1].", "Quanti ticket nel 2024?"),
+    ],
+)
+def test_codes_pages_revisions_and_dates_of_the_context_pass(answer, context):
+    assert unsupported_numbers(answer, ["Nessun numero qui."], [context]) == []
+
+
+@pytest.mark.parametrize(
+    "answer, context",
+    [
+        ("Sì, a 45 [1].", "Posso serrare a 45?"),  # a preposition is not a name
+        ("Va bene 45 [1].", "Il manuale dice 45?"),  # another word before it
+        ("Sono 12 [1].", "[1] MAN-400 | 12. Allarmi"),  # a section number is not a page
+    ],
+)
+def test_other_bare_numbers_of_the_context_do_not_pass(answer, context):
+    assert unsupported_numbers(answer, ["Nessun numero qui."], [context]) != []
+
+
+@pytest.mark.parametrize(
+    "answer, source",
+    [
+        ("Lo scaffale è il 7 [1].", "Scaffale: 7"),
+        ("Il codice è il 15040 [1].", "Ricambio PD-15040"),
+        ("Passo 3 della procedura [1].", "3 - chiudere la valvola"),
+    ],
+)
+def test_a_number_the_sources_write_without_a_unit_or_as_a_code_passes(answer, source):
+    assert unsupported_numbers(answer, [source]) == []
 
 
 # === A value needs the same unit in the passage ===
@@ -316,7 +389,9 @@ def test_a_number_glued_to_letters_in_a_source_is_a_code_and_a_value():
 
 def test_a_number_glued_to_letters_in_the_answer_is_only_a_code():
     assert measured_values_in("Si conserva per12mesi") == set()
-    assert unsupported_numbers("Vale per12mesi [1].", ["12 ore"]) == []  # the 12 of a code
+    # A code is backed by a code or a bare number, not by a measure.
+    assert unsupported_numbers("Vale per12mesi [1].", ["per12mesi"]) == []
+    assert unsupported_numbers("Vale per12mesi [1].", ["12 ore"]) == ["12"]
 
 
 SAME_EXPRESSION = [
@@ -338,3 +413,34 @@ def test_a_number_takes_the_unit_of_its_expression_in_a_source(source):
 def test_a_number_out_of_the_expression_takes_no_unit():
     source = "Riga 5,5: controllare. Pressione 6 bar"
     assert unsupported_numbers("Minimo 5,5 bar [1].", [source]) == ["5.5"]
+
+
+# === A range in the answer: one unit for both numbers of the same expression ===
+
+
+@pytest.mark.parametrize(
+    "answer, source",
+    [
+        ("Il valore atteso è 5-7% [1].", "Concentrazione: emulsione al 5-7%"),  # s39
+        ("Riscaldare per 5–10 minuti [1].", "movimento per 5-10 minuti"),  # d09
+        ("La pressione va da 5 a 7 bar [1].", "Pressione: 5-7 bar"),
+        ("Tenerla tra 4 e 6 bar [1].", "Pressione tra 4 e 6 bar"),
+    ],
+)
+def test_a_range_in_the_answer_shares_its_unit(answer, source):
+    assert unsupported_numbers(answer, [source]) == []
+
+
+@pytest.mark.parametrize(
+    "answer, source, unsupported",
+    [
+        ("Serrare a 5-7 Nm [1].", "emulsione al 5-7%", ["5", "7"]),
+        ("La pressione va da 5 a 7 bar [1].", "Concentrazione 5-7%", ["5", "7"]),
+        # "e" without "tra" joins two values, it is not a range: the 4 keeps no unit
+        ("Le coppie sono 4 e 45 Nm [1].", "Coppia: 4 Nm, 45 Nm", ["4"]),
+        # a unit from another part of the sentence does not count (s67)
+        ("Deve essere di 6 bar, con un minimo di 5,5 [1].", "6 bar (min 5,5)", ["5.5"]),
+    ],
+)
+def test_a_range_takes_no_unit_from_outside_its_expression(answer, source, unsupported):
+    assert unsupported_numbers(answer, [source]) == unsupported
