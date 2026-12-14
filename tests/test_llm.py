@@ -62,7 +62,7 @@ def test_configure_langsmith_exports_settings(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "app_env, hidden", [("production", "true"), ("staging", "true"), ("development", "false")]
+    "app_env, hidden", [("production", "true"), ("test", "true"), ("development", "false")]
 )
 def test_traces_hide_content_outside_development(monkeypatch, app_env, hidden):
     # Registered with monkeypatch so the originals are restored afterwards.

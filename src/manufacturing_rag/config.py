@@ -6,8 +6,10 @@ import os
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+APP_ENVIRONMENTS = ("development", "test", "production")
 
 
 class Settings(BaseSettings):
@@ -142,7 +144,9 @@ class Settings(BaseSettings):
     # Application
     # Production unless stated: a server where APP_ENV was forgotten must not
     # accept development shortcuts.
-    app_env: str = "production"
+    # Exactly one of the three: "prod" or "Production" would turn off every
+    # check made for production (role, /docs, HSTS) without a word.
+    app_env: Literal["development", "test", "production"] = "production"
     # Development only (APP_ENV=development): level for requests without a
     # login token, to try the API without the web app.
     dev_user_level: int | None = Field(default=None, ge=1, le=3)
@@ -158,6 +162,13 @@ class Settings(BaseSettings):
     # USD per million tokens, as JSON: {"model": [input, output]}. Unset: the
     # list prices in monitoring.DEFAULT_MODEL_PRICES.
     model_prices: dict[str, tuple[float, float]] | None = None
+
+    @field_validator("app_env", mode="before")
+    @classmethod
+    def _known_environment(cls, value: object) -> object:
+        if value not in APP_ENVIRONMENTS:
+            raise ValueError(f"APP_ENV must be development, test or production, not {value!r}")
+        return value
 
     @property
     def is_production(self) -> bool:

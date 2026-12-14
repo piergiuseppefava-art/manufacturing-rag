@@ -10,6 +10,7 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from manufacturing_rag import main
 from manufacturing_rag.auth import AccessLevels, Authenticator, TokenVerifier, supabase_url
@@ -245,7 +246,7 @@ def test_dev_level_only_in_development_without_token(api, monkeypatch):
     monkeypatch.setattr(main.settings, "dev_user_level", 3)
     monkeypatch.setattr(main.settings, "app_env", "production")
     assert ask(client).status_code == 401
-    monkeypatch.setattr(main.settings, "app_env", "staging")
+    monkeypatch.setattr(main.settings, "app_env", "test")
     assert ask(client).status_code == 401
     monkeypatch.setattr(main.settings, "app_env", "development")
     assert ask(client).status_code == 200
@@ -270,3 +271,16 @@ def test_rate_limit_is_per_user(api):
 
 def test_app_env_defaults_to_production():
     assert Settings.model_fields["app_env"].default == "production"
+
+
+@pytest.mark.parametrize("value", ["development", "test", "production"])
+def test_app_env_accepts_the_three_environments(value):
+    assert Settings(_env_file=None, app_env=value).app_env == value
+
+
+@pytest.mark.parametrize("value", ["prod", "Production", "staging", "dev", "", " production"])
+def test_any_other_app_env_stops_the_start(value):
+    """A typo must not start a server whose checks for production (role,
+    /docs, HSTS) are silently off."""
+    with pytest.raises(ValidationError, match="APP_ENV must be development, test or production"):
+        Settings(_env_file=None, app_env=value)
