@@ -67,7 +67,7 @@ def build_rag_service(settings: Settings) -> RagService | None:
     """None without a database: /chat then answers 503.
 
     In production, raises UnsafeDatabaseRole without API_DB_URL, or when its
-    role could change documents or access levels: the API does not start.
+    role could change documents, access levels or logs: the API does not start.
     Elsewhere it starts and logs a warning.
     """
     if settings.supabase_db_url is None and settings.api_db_url is None:
@@ -88,8 +88,9 @@ def build_rag_service(settings: Settings) -> RagService | None:
 
 
 def check_database_role(pool, settings: Settings) -> None:
-    """The API should connect as rag_api, which cannot change documents or
-    access levels. Otherwise, or when the check itself fails:
+    """The API should connect as rag_api, which cannot change documents,
+    their tables, access levels or logs (it only adds to the query log).
+    Otherwise, or when the check itself fails:
     UnsafeDatabaseRole in production, a warning elsewhere."""
     try:
         with pool.connection() as conn:
@@ -165,6 +166,71 @@ class ApiPrefix:
         await self.app(scope, receive, send)
 
 
+def content_security_policy(supabase: str | None) -> str:
+    """What the page this API serves may load: its own scripts, styles and
+    fonts (built by Vite, no inline code) and calls to the API and to
+    Supabase for the login. Unknown project: any Supabase project."""
+    origins = [supabase] if supabase else ["https://*.supabase.co"]
+    sockets = [origin.replace("https://", "wss://", 1) for origin in origins]
+    directives = {
+        "default-src": ["'self'"],
+        "script-src": ["'self'"],
+        "style-src": ["'self'"],
+        "img-src": ["'self'", "data:"],
+        "font-src": ["'self'"],
+        "connect-src": ["'self'", *origins, *sockets],
+        "frame-ancestors": ["'none'"],
+        "object-src": ["'none'"],
+        "base-uri": ["'self'"],
+        "form-action": ["'self'"],
+    }
+    return "; ".join(f"{name} {' '.join(values)}" for name, values in directives.items())
+
+
+# Swagger UI and ReDoc load scripts from a CDN and run an inline one; they
+# exist only outside production (DOCUMENTATION_OFF), so they go without the
+# policy rather than weaken it for the page.
+_WITHOUT_POLICY = ("/docs", "/redoc")
+
+
+class SecurityHeaders:
+    """On every response: no MIME sniffing, no framing, the referrer only to
+    this origin, the content security policy, and in production
+    Strict-Transport-Security (the API must then be reached over HTTPS,
+    see docs/operations.md)."""
+
+    def __init__(self, app, policy: str, hsts: bool):
+        self.app = app
+        self.headers = [
+            (b"x-content-type-options", b"nosniff"),
+            (b"x-frame-options", b"DENY"),
+            (b"referrer-policy", b"same-origin"),
+        ]
+        if hsts:
+            self.headers.append(
+                (b"strict-transport-security", b"max-age=31536000; includeSubDomains")
+            )
+        self.policy = (b"content-security-policy", policy.encode())
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        path = scope["path"].removeprefix("/api")
+        headers = self.headers
+        if not path.startswith(_WITHOUT_POLICY):
+            headers = [*headers, self.policy]
+
+        async def send_with_headers(message):
+            if message["type"] == "http.response.start":
+                present = {name.lower() for name, _ in message.get("headers", [])}
+                extra = [(name, value) for name, value in headers if name not in present]
+                message = {**message, "headers": [*message.get("headers", []), *extra]}
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)
+
+
 def mount_web_app(app: FastAPI, directory: str) -> Mount:
     """Serve the built web app (npm run build, web/dist) at /, after the API
     routes: one origin for page and API, so no cross-origin requests."""
@@ -185,6 +251,8 @@ app = FastAPI(
     **(DOCUMENTATION_OFF if settings.is_production else {}),
 )
 app.state.limiter = limiter
+SECURITY_POLICY = content_security_policy(supabase_url(settings))
+app.add_middleware(SecurityHeaders, policy=SECURITY_POLICY, hsts=settings.is_production)
 app.add_middleware(ApiPrefix)
 
 
