@@ -133,7 +133,7 @@ class MetricsCollector:
         )
 
     def record_request(self, status: str, duration_seconds: float, cached: bool = False) -> None:
-        """status: an answer status, "blocked" or "error"."""
+        """status: an answer status, "blocked", "busy" or "error"."""
         self.requests.labels(status=status, cached=str(cached).lower()).inc()
         self.duration.observe(duration_seconds)
 

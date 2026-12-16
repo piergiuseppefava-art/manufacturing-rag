@@ -1,5 +1,7 @@
 # manufacturing-rag
 
+[![CI](https://github.com/piergiuseppefava-art/manufacturing-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/piergiuseppefava-art/manufacturing-rag/actions/workflows/ci.yml)
+
 A question-answering system over the internal documents of a manufacturing company. It answers **only from the documents**, cites the source of every statement, and shows each employee only what their access level allows.
 
 > **Status: prototype.** It has never run in a company. It was evaluated on the documents of a **demo company**, an invented maker of 5-axis CNC machines, published in this repository together with the questions and the results, failures included.
@@ -35,7 +37,7 @@ flowchart TD
     O --> D[Audit log and metrics]
 ```
 
-The guard runs in parallel with search and generation, so it adds no waiting time. If it blocks the question, the answer is discarded before it reaches the user.
+The guard runs in parallel with search and generation, so it adds no waiting time. If it blocks the question, the answer is discarded before it reaches the user. In a conversation it checks both the message as typed and its rewrite, since the rewriter is a model too and could drop what made the message unsafe.
 
 ## How it was evaluated
 
@@ -124,7 +126,7 @@ Questions, raw results and every answer are in [`eval/`](eval).
 - **Values derived from the documents.** When a passage gives a value only as a share of another ("circa la metà" of 2.000 hours, s49), the model may compute it (1000 hours) and the number check withholds the answer. A prompt rule to quote the passage instead was tried and withdrawn: it solved s49 but made answers that state a prohibition come out as "not found" (s62, 5 runs of 5). Reports: [`controllo-numeri-prompt-companybrain-2026-12-13.json`](eval/rapporti/controllo-numeri-prompt-companybrain-2026-12-13.json), [`controllo-numeri-prompt-dialoghi-2026-12-13.json`](eval/rapporti/controllo-numeri-prompt-dialoghi-2026-12-13.json).
 - **Questions that need several documents are not solved,** apart from replacement parts. The search runs once per question, so "the supplier code is in one file, its name in another" fails.
 - **Speed.** On the development laptop (Apple M1, 8 GB) an answer takes about 23 seconds (median 22.6 s, 95th percentile 28.8 s on the 79 development questions, 2026-12-13), because embedding model and reranker do not fit in memory together. The final test measured 14 / 21 s, before safety notes and the second search for replacement parts were added. It has not been measured on server hardware.
-- **Never deployed.** No load test, no real users. Cache and rate limiting live in the memory of a single process. The nightly backup is not scheduled.
+- **Never deployed.** No load test, no real users. Cache and rate limiting are shared through Redis when `REDIS_URL` is set, otherwise kept in each process. The searches that use the local models at once are capped per process (`INFERENCE_CONCURRENCY`), and the rest wait or get "busy, retry shortly". The nightly backup is not scheduled.
 - **Conversations.** A reference that only the catalogue explains ("the other model", when the conversation names only one) is left as typed, and the answer covers every model it finds.
 - **Documents are indexed from folders.** There is no connector for Google Drive or SharePoint.
 - **Web app.** It is a single chat page. Only its API client is tested (every way a question can end); the page itself is not.

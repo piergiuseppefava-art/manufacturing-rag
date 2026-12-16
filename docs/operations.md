@@ -5,7 +5,7 @@ How to configure, run and operate manufacturing-rag. For what the project is and
 ## How a question is answered
 
 1. The API checks the user's login (Supabase Auth) and reads their level (1, 2 or 3).
-2. **Follow-up questions:** in a conversation (the web app sends one `thread_id` per conversation), a question such as "E sul DX600?" is rewritten by a small model (`FOLLOWUP_MODEL`) into one that stands on its own, from the user's own last turns. The answer shows how it was understood ("Ho inteso: …"). A question that already stands on its own is left as typed. The conversation changes what is asked, never what may be read: the rewritten question goes through every step below.
+2. **Follow-up questions:** in a conversation (the web app sends one `thread_id` per conversation), a question such as "E sul DX600?" is rewritten by a small model (`FOLLOWUP_MODEL`) into one that stands on its own, from the user's own last turns. The answer shows how it was understood ("Ho inteso: …"). A question that already stands on its own is left as typed. The conversation changes what is asked, never what may be read: the rewritten question goes through every step below, and the guard also checks the message as typed.
 3. It applies the security filters: rules against manipulation, masking of personal data sent to external models, and an LLM guard that runs in parallel with the answer.
 4. It searches the relevant passages among the documents **in force** and **visible at that level**: semantic search (bge-m3), then a reranker keeps the 5 best passages. Hybrid search (semantic + keyword) is available with `RETRIEVAL_METHOD=hybrid`.
    - When a passage about a part code of the question names its replacement ("Sostituto: PD-17041"), the question is searched again with the new code and up to 2 passages about the replacement are added, such as its stock or lead time. A question about an obsolete part usually needs them, and a single search cannot find them because the question does not contain the new code.
@@ -82,6 +82,9 @@ Main optional settings:
 | `METRICS_TOKEN` | — | Token for `/metrics`. Without it the endpoint is disabled. |
 | `AUDIT_RETENTION_DAYS` | `365` | Retention of the audit log: to be agreed with the data protection officer |
 | `RATE_LIMIT` | `20/minute` | Requests per user |
+| `REDIS_URL` | — | Redis shared by every process and instance for the answer cache and the rate limits, e.g. `redis://:<password>@redis:6379/0` (`rediss://` for TLS). Required with more than one process or instance. If Redis is unreachable, answers are not cached and each process counts requests in memory until it is back. Give Redis a `maxmemory` with an LRU policy. |
+| `INFERENCE_CONCURRENCY` | `2` | Searches that use the local models (embedding, reranker) at once, per process. On CPU more at a time only makes each slower. Raise it with more cores or a GPU. |
+| `INFERENCE_WAIT_SECONDS` | `30` | How long a question waits for a free search slot before the API answers 503 "busy, retry shortly" (with `Retry-After`) |
 | `LOG_LEVEL` | `INFO` | |
 | `LANGSMITH_TRACING` | `false` | Outside development, traces contain neither questions nor documents |
 | `MODEL_PRICES` | price list | JSON `{"model": [input, output]}` in USD per million tokens |
@@ -380,7 +383,8 @@ The API sets these headers itself, on every response: `X-Content-Type-Options: n
 
 ## Known limits
 
-- **Cache and rate limits** live in the memory of a single process. With several instances Redis is needed.
+- **Cache and rate limits** live in the memory of each process unless `REDIS_URL` is set: set it before running more than one process or instance.
+- **Search capacity:** each process runs at most `INFERENCE_CONCURRENCY` searches at once; past that, questions queue and, after `INFERENCE_WAIT_SECONDS`, get 503. A question the guard blocks while its search is still queued frees its place only when the search has run. Not measured under load.
 - **One process per instance:** each process loads its own models (about 4 GB).
 - **Borderless tables in PDFs** may be read as plain text: to be checked on real documents.
 - **Excel:** meaning carried by colours is lost. The same code written in different ways (`PD 12030`, `PD-12030`) is not normalised. Questions about many rows at once ("which tickets are open?") receive only the most relevant rows. Old `.xls` files are not supported.

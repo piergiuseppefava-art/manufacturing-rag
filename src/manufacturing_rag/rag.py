@@ -4,6 +4,7 @@
 
 import asyncio
 import logging
+import threading
 from dataclasses import dataclass, field, replace
 
 from psycopg_pool import ConnectionPool
@@ -20,7 +21,7 @@ from manufacturing_rag.retrieval.reranker import Reranker, build_reranker
 from manufacturing_rag.retrieval.safety import SafetyRules
 from manufacturing_rag.retrieval.search import Passage, Retriever, supports_iterative_scan
 from manufacturing_rag.retrieval.tables import TableInfo, readable_tables
-from manufacturing_rag.security import SecurePipeline
+from manufacturing_rag.security import GuardVerdict, SecurePipeline
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +36,50 @@ async def _cancel(task: asyncio.Task) -> None:
     await asyncio.wait({task})
     if not task.cancelled():
         task.exception()  # retrieved, so asyncio does not report it as lost
+
+
+class ServiceBusy(Exception):
+    """Every slot for the local models is taken and none freed up in time:
+    the caller should retry shortly (the API answers 503)."""
+
+
+class InferenceSlots:
+    """At most `limit` searches use the local models (embedding, reranker) at
+    once. They run on the CPU: past a few at a time each one only gets
+    slower, and with enough of them every request times out. A search that
+    waits longer than `wait_seconds` for a slot raises ServiceBusy instead.
+
+    A thread semaphore, not an asyncio one: the searches run in worker
+    threads, and evaluations call search() without an event loop."""
+
+    def __init__(self, limit: int = 2, wait_seconds: float = 30):
+        if limit < 1:
+            raise ValueError("limit must be at least 1")
+        self.limit = limit
+        self.wait_seconds = wait_seconds
+        self._slots = threading.BoundedSemaphore(limit)
+
+    def __enter__(self) -> "InferenceSlots":
+        if not self._slots.acquire(timeout=self.wait_seconds):
+            raise ServiceBusy(f"all {self.limit} inference slots busy for {self.wait_seconds:g} s")
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self._slots.release()
+
+
+async def _first_unsafe(checks: list) -> GuardVerdict:
+    """Run the guard checks together: the first unsafe verdict, or a safe
+    one when all agree. A failing check cancels the others and raises."""
+    tasks = [asyncio.ensure_future(check) for check in checks]
+    try:
+        verdicts = await asyncio.gather(*tasks)
+    except BaseException:
+        for task in tasks:
+            if not task.done():
+                await _cancel(task)
+        raise
+    return next((v for v in verdicts if not v.safe), verdicts[0])
 
 
 @dataclass(frozen=True)
@@ -60,6 +105,7 @@ class RagService:
         safety: SafetyRules | None = None,
         replacements: ReplacementSearch | None = None,
         rewriter: FollowUpRewriter | None = None,
+        slots: InferenceSlots | None = None,
     ):
         self.security = security
         self.pool = pool
@@ -74,6 +120,7 @@ class RagService:
         self.safety = safety or SafetyRules()
         self.replacements = replacements or ReplacementSearch()
         self.rewriter = rewriter  # None: follow-up questions are not rewritten
+        self.slots = slots or InferenceSlots()
         with pool.connection() as conn:
             self._iterative_scan = supports_iterative_scan(conn)
 
@@ -105,6 +152,7 @@ class RagService:
                 settings.replacement_max_passages,
             ),
             FollowUpRewriter.from_settings(settings),
+            InferenceSlots(settings.inference_concurrency, settings.inference_wait_seconds),
         )
 
     def close(self) -> None:
@@ -132,11 +180,26 @@ class RagService:
         # Unchanged apart from sanitizing: the question as typed.
         return question if standalone == checked.text else standalone
 
-    async def ask(self, question: str, user_level: int) -> RagResult:
-        """Raises GuardUnavailable if the input cannot be checked."""
+    async def ask(self, question: str, user_level: int, original: str | None = None) -> RagResult:
+        """Answer `question` for a user of `user_level`.
+
+        `original`: the message as the user typed it, when `question` is its
+        rewrite from the conversation (standalone_question). The guard then
+        checks both: the rewriter is a model, and its output may have lost
+        what made the message unsafe.
+
+        Raises GuardUnavailable if the input cannot be checked, and
+        ServiceBusy when the local models stay busy too long.
+        """
         checked = self.security.prepare_input(question)
         if checked.blocked:
             return RagResult(True, None, checked.notes)
+        to_guard = [checked.llm_text]
+        if original is not None and original != question:
+            typed = self.security.prepare_input(original)
+            if typed.blocked:
+                return RagResult(True, None, typed.notes)
+            to_guard.append(typed.llm_text)
 
         # The guard (about a second) runs alongside search and generation
         # instead of before them. An answer to a question the guard blocks is
@@ -144,7 +207,7 @@ class RagService:
         # the user. The cost: blocked questions may still pay for a generation.
         answering = asyncio.create_task(self._answer(checked.text, checked.llm_text, user_level))
         try:
-            verdict = await self.security.guard.check(checked.llm_text)
+            verdict = await _first_unsafe([self.security.guard.check(t) for t in to_guard])
         except BaseException:
             await _cancel(answering)
             raise
@@ -191,6 +254,11 @@ class RagService:
         return self._search(question, user_level)
 
     def _search(self, question: str, user_level: int):
+        """Raises ServiceBusy when no inference slot frees up in time."""
+        with self.slots:
+            return self._search_in_slot(question, user_level)
+
+    def _search_in_slot(self, question: str, user_level: int):
         # The retriever takes a connection from the pool only for its queries:
         # none is held while the reranker runs, so another request can search.
         retriever = Retriever(

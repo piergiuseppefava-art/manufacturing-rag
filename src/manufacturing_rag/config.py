@@ -108,6 +108,13 @@ class Settings(BaseSettings):
     # On by default: on the evaluation set it takes hit@5 from 75% to 96%, and
     # Excel rows are rarely found without it. Empty (RERANKER_MODEL=): off.
     reranker_model: str | None = "BAAI/bge-reranker-v2-m3"
+    # Searches that may use the local models (embedding, reranker) at once,
+    # per process. They run on the CPU: more at a time only makes each one
+    # slower. A search that waits longer than inference_wait_seconds for its
+    # turn gets 503 "busy, retry shortly" instead of a timeout. Raise it with
+    # more cores or a GPU.
+    inference_concurrency: int = Field(default=2, ge=1, le=64)
+    inference_wait_seconds: float = Field(default=30, gt=0, le=300)
 
     # Ingestion
     chunk_tokenizer: str = "BAAI/bge-m3"
@@ -158,7 +165,12 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     rate_limit: str = "20/minute"
     cache_ttl_seconds: int = 300
-    cache_max_entries: int = 1000
+    cache_max_entries: int = 1000  # in-memory cache only; Redis uses its maxmemory policy
+    # Shared store for the answer cache and the rate limits, e.g.
+    # redis://:<password>@redis:6379/0 (rediss:// for TLS). Needed with more
+    # than one process or instance: otherwise each keeps its own cache and
+    # its own count of requests per user. Unset: both stay in memory.
+    redis_url: SecretStr | None = None
     # USD per million tokens, as JSON: {"model": [input, output]}. Unset: the
     # list prices in monitoring.DEFAULT_MODEL_PRICES.
     model_prices: dict[str, tuple[float, float]] | None = None
