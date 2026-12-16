@@ -6,9 +6,11 @@ A question-answering system over the internal documents of a manufacturing compa
 
 > **Status: prototype.** It has never run in a company. It was evaluated on the documents of a **demo company**, an invented maker of 5-axis CNC machines, published in this repository together with the questions and the results, failures included.
 
-<p align="center">
-  <img src="docs/media/demo-teaser.gif" alt="Demo: the question &quot;Cosa vuol dire l'allarme 3050?&quot; answered from the company documents, with its two sources" width="720">
-</p>
+
+
+https://github.com/user-attachments/assets/99b9ab42-3642-4b46-adcd-230fa1425090
+
+
 
 ## What it does
 
