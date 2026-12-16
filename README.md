@@ -39,9 +39,7 @@ flowchart TD
 
 The guard runs in parallel with search and generation, so it adds no waiting time. If it blocks the question, the answer is discarded before it reaches the user. In a conversation it checks both the message as typed and its rewrite, since the rewriter is a model too and could drop what made the message unsafe.
 
-## How it was evaluated
-
-The method follows the public course [RAG Academy](https://corso-rag.vercel.app):
+## How it was evalua
 
 - **Questions written before the runs.** Each set is committed to git before it is used, with the passage that proves each answer. Development questions are kept apart from the final ones, and a final set is run once.
 - **"All the evidence" instead of "the right document".** A search counts only if every passage needed for the answer reaches the model in the top 5.
@@ -190,7 +188,4 @@ The demo company is Italian, so its documents, the evaluation questions and the 
 
 
 
-## Origin and credits
-
-The project was developed by directing an AI coding agent, Claude Code. The author decides the architecture, the security measures and how the system is evaluated; the agent writes the code. Every change goes through the tests, and changes to how answers are found or checked are measured on the evaluation questions before they are kept. The commits made with the agent say so in a `Co-Authored-By` line.
 
