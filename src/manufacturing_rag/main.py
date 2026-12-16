@@ -21,7 +21,7 @@ from starlette.routing import Mount
 from manufacturing_rag.answering.generator import Citation
 from manufacturing_rag.audit import AuditEntry, AuditLog
 from manufacturing_rag.auth import AccessLevels, Authenticator, TokenVerifier, User, supabase_url
-from manufacturing_rag.cache import ResponseCache
+from manufacturing_rag.cache import build_cache
 from manufacturing_rag.config import Settings, configure_langsmith, get_settings
 from manufacturing_rag.db.connection import excess_privileges
 from manufacturing_rag.models import (
@@ -33,14 +33,17 @@ from manufacturing_rag.models import (
     Source,
 )
 from manufacturing_rag.monitoring import MetricsCollector, request_context, setup_logging
-from manufacturing_rag.rag import RagService
+from manufacturing_rag.rag import RagService, ServiceBusy
 from manufacturing_rag.security import GuardUnavailable
 
 settings = get_settings()
 configure_langsmith(settings)
 logger = setup_logging(settings.log_level)
 metrics = MetricsCollector(settings.model_prices)
-cache = ResponseCache(settings.cache_ttl_seconds, settings.cache_max_entries)
+# With REDIS_URL, the answer cache and the rate limits are shared by every
+# process and instance; without it, each process keeps its own.
+_redis_url = settings.redis_url.get_secret_value() if settings.redis_url else None
+cache = build_cache(_redis_url, settings.cache_ttl_seconds, settings.cache_max_entries)
 
 
 def _rate_limit_key(request: Request) -> str:
@@ -48,7 +51,12 @@ def _rate_limit_key(request: Request) -> str:
     return getattr(request.state, "user_id", None) or get_remote_address(request)
 
 
-limiter = Limiter(key_func=_rate_limit_key)
+# If Redis cannot be reached, each process counts in memory until it is back.
+limiter = Limiter(
+    key_func=_rate_limit_key,
+    storage_uri=_redis_url or "memory://",
+    in_memory_fallback_enabled=_redis_url is not None,
+)
 bearer = HTTPBearer(auto_error=False)
 
 # Only complete outcomes are cached; failures are retried on the next request.
@@ -455,7 +463,7 @@ async def chat(
                 cached["status"],
                 elapsed_ms,
                 answer=cached["response"],
-                sources=[s.model_dump() for s in cached["sources"]],
+                sources=cached["sources"],
                 model_used=cached["model_used"],
                 cached=True,
             ),
@@ -473,7 +481,15 @@ async def chat(
     # and answer, also when they run in parallel).
     with get_usage_metadata_callback() as usage:
         try:
-            result = await rag.ask(question, user.level)
+            result = await rag.ask(question, user.level, original=body.message)
+        except ServiceBusy as exc:
+            metrics.record_request("busy", time.perf_counter() - start)
+            logger.warning(f"Search capacity exhausted: {exc}")
+            raise HTTPException(
+                status_code=503,
+                detail="Too many questions at once, retry shortly",
+                headers={"Retry-After": "5"},
+            ) from exc
         except GuardUnavailable as exc:
             metrics.record_request("error", time.perf_counter() - start)
             logger.error(f"Security check unavailable: {exc}")
@@ -505,10 +521,11 @@ async def chat(
     if answer.detail:
         logger.info(f"Answer {answer.status}: {answer.detail}")
     metrics.record_request(answer.status, elapsed_ms / 1000)
+    # Plain JSON: the cache may be Redis.
     content = {
         "response": answer.text,
         "status": answer.status,
-        "sources": [_source(c) for c in answer.citations],
+        "sources": [_source(c).model_dump() for c in answer.citations],
         "model_used": answer.model_used,
     }
     if answer.status in CACHEABLE:
@@ -520,7 +537,7 @@ async def chat(
             answer.status,
             elapsed_ms,
             answer=answer.text,
-            sources=[s.model_dump() for s in content["sources"]],
+            sources=content["sources"],
             model_used=answer.model_used,
             detail=answer.detail,
         ),

@@ -1,4 +1,7 @@
-from manufacturing_rag.cache import ResponseCache
+import fakeredis
+import redis
+
+from manufacturing_rag.cache import RedisResponseCache, ResponseCache, build_cache
 
 
 def test_miss_returns_none():
@@ -55,3 +58,49 @@ def test_setting_an_existing_key_does_not_grow_the_cache():
     cache.set("a", "1")
     cache.set("a", "2")
     assert len(cache) == 1 and cache.get("a") == "2"
+
+
+# === Redis ===
+
+
+def redis_cache(server=None, ttl_seconds=60):
+    return RedisResponseCache(fakeredis.FakeRedis(server=server), ttl_seconds)
+
+
+def test_redis_set_then_get_round_trips_json():
+    cache = redis_cache()
+    answer = {"response": "49 Nm [1].", "sources": [{"number": 1, "doc_code": "SOP-012"}]}
+    cache.set("Coppia M10?", answer)
+    assert cache.get(" coppia m10? ") == answer
+
+
+def test_redis_cache_is_shared_between_processes():
+    server = fakeredis.FakeServer()
+    redis_cache(server).set("domanda", {"response": "risposta"})
+    assert redis_cache(server).get("domanda") == {"response": "risposta"}
+
+
+def test_redis_entries_expire_with_the_ttl():
+    client = fakeredis.FakeRedis()
+    RedisResponseCache(client, ttl_seconds=60).set("domanda", {"response": "r"})
+    (key,) = client.keys("manufacturing-rag:answer:*")
+    assert 0 < client.ttl(key) <= 60
+
+
+class DownRedis:
+    def get(self, key):
+        raise redis.ConnectionError("unreachable")
+
+    def set(self, key, value, ex=None):
+        raise redis.ConnectionError("unreachable")
+
+
+def test_unreachable_redis_is_a_miss_not_an_error():
+    cache = RedisResponseCache(DownRedis())
+    cache.set("domanda", {"response": "r"})
+    assert cache.get("domanda") is None
+
+
+def test_build_cache_picks_the_backend():
+    assert isinstance(build_cache(None), ResponseCache)
+    assert isinstance(build_cache("redis://localhost:6379/0"), RedisResponseCache)

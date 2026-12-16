@@ -8,7 +8,7 @@ from manufacturing_rag.audit import Turn
 from manufacturing_rag.auth import User
 from manufacturing_rag.cache import ResponseCache
 from manufacturing_rag.monitoring import MetricsCollector
-from manufacturing_rag.rag import RagResult
+from manufacturing_rag.rag import RagResult, ServiceBusy
 from manufacturing_rag.retrieval.search import Passage
 from manufacturing_rag.security import GuardUnavailable
 
@@ -60,13 +60,15 @@ class FakeRag:
         self.rewriter = None  # set to anything to enable follow-up rewriting
         self.rewrites = {}  # follow-up -> question as understood
         self.rewrite_calls = []
+        self.originals = []  # the message as typed, passed along with each question
 
     async def standalone_question(self, question, history):
         self.rewrite_calls.append((question, history))
         return self.rewrites.get(question, question) if history else question
 
-    async def ask(self, question, user_level):
+    async def ask(self, question, user_level, original=None):
         self.calls.append((question, user_level))
+        self.originals.append(original)
         if self.error:
             raise self.error
         if self.blocked:
@@ -162,6 +164,20 @@ def test_blocked_request_returns_400_without_the_reason(client, rag):
 def test_guard_unavailable_returns_503(client, rag):
     rag.error = GuardUnavailable("timeout")
     assert ask(client).status_code == 503
+
+
+def test_busy_search_returns_503_with_retry_after(client, rag):
+    rag.error = ServiceBusy("all 2 inference slots busy for 30 s")
+    response = ask(client)
+
+    assert response.status_code == 503
+    assert response.headers["retry-after"] == "5"
+    assert "slots" not in response.text
+
+
+def test_the_message_as_typed_reaches_the_service(client, rag):
+    ask(client, "Coppia M10?")
+    assert rag.originals == ["Coppia M10?"]
 
 
 def test_unhandled_error_returns_500_with_request_id(client, rag):
@@ -302,9 +318,9 @@ def test_tokens_of_every_model_call_are_counted(client, monkeypatch, rag):
     )
     original_ask = rag.ask
 
-    async def ask_calling_a_model(question, level):
+    async def ask_calling_a_model(question, level, original=None):
         await model.ainvoke(question)
-        return await original_ask(question, level)
+        return await original_ask(question, level, original)
 
     rag.ask = ask_calling_a_model
     ask(client)
@@ -400,6 +416,7 @@ def test_follow_up_is_answered_as_understood(client, rag, audit, conversation):
     body = follow_up(client).json()
 
     assert rag.calls == [(UNDERSTOOD, 1)]
+    assert rag.originals == ["E sul DX600?"]  # for the guard as well
     assert body["interpreted_as"] == UNDERSTOOD
     assert body["thread_id"] == "t1"
     assert audit.turn_reads == [("u1", "t1", main.settings.followup_turns)]
